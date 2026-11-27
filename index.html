@@ -4758,11 +4758,16 @@
             AppState.renderedCount = 0;
             SUB_WIN_START = 0; SUB_WIN_END = 0;
             _resetSpacers();
+            // 換檔／重繪時，上一輪自動跟句捲動可能還在跑（_autoScrolling=true）。
+            // 若不清掉，renderNextBatch() 會跳過第一批，字幕框清空後再也補不回，
+            // 只剩 #emptyState 首页卡——手机上就是「載入字幕／音訊就跳回首頁」。
+            _autoScrolling = false; _pendingTrimIdx = null;
+
             const container = document.getElementById('subtitles');
             container.innerHTML = ''; 
 
-            // 渲染第一批资料
-            renderNextBatch();
+            // 渲染第一批资料：即使字幕框暫時被內嵌視圖隱藏也要補，否則切回首頁只剩首页卡。
+            renderNextBatch(true);
 
             
             document.body.classList.toggle('single-language', !AppState.bilingualEnabled);
@@ -5061,13 +5066,14 @@
             }
         }
 
-        function renderNextBatch() {
-            if (subBoxHidden()) return;   // 內嵌視圖開啟中不渲染；切回首頁時由 hide() 補回
+        function renderNextBatch(force) {
+            if (!force && subBoxHidden()) return;   // 內嵌視圖開啟中不渲染；切回首頁時由 hide() 補回
             if (AppState.renderedCount >= AppState.filteredData.length) return; // 已全部渲染完毕
 
             // windowing 模式下，播放自動跟句進行中（_autoScrolling）時不在此處 append：
             // 改由 ensureRowRendered 精確控制向前補、trimAbove 裁上方，避免下方無限累積把 iPhone 記憶體灌爆
-            if (!AppState.searchActive && _autoScrolling) return;
+            // force=true 只用於「清空後補第一批」（換檔／syncEmptyState  Healing）；這時跳過會讓字幕框永久空白。
+            if (!force && !AppState.searchActive && _autoScrolling) return;
 
             const chunkSize = 50; // 每次触底加载的句数
             const nextBatch = AppState.filteredData.slice(AppState.renderedCount, AppState.renderedCount + chunkSize);
