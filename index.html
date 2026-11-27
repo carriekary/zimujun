@@ -2485,6 +2485,10 @@
 
           hydrateNotesFromVocabBook();   // 重開同一字幕檔時還原生詞本裡的筆記
           updateNoteCount();
+          // 換檔後清掉殘留搜尋條件：舊關鍵字若還在搜尋框，會把新檔濾成 0 筆，
+          // 手機上看起來就像「字幕不見、跳回首頁」。
+          try { const _sb = document.getElementById('searchBox'); if (_sb) _sb.value = ''; } catch (e) {}
+          AppState.currentQuery = '';
           updateDisplay();   // 立即渲染第一屏，避免大档案时整页卡死
 
           // 后台分块生成平假名注音（不阻塞主线程，开着进度条）
@@ -4780,14 +4784,37 @@
         function subBoxHidden() { var b = subBox(); return !b || b.style.display === 'none' || b.hidden; }
         // 依字幕框實際內容決定空白引導頁（#emptyState）顯示——與下方 MutationObserver 的 sync 邏輯一致。
         // 內嵌視圖 hide() 還原字幕後直接呼叫，避免引導頁先閃現在字幕上方（有內容就該讓位）。
+        var _emptyHealBusy = false;
         function syncEmptyState() {
             var box = subBox(), es = document.getElementById('emptyState');
             if (!es) return;
             var has = box && (box.children.length > 0 || box.textContent.trim().length > 0);
             var first = box && box.children[0];
             var onlyEngine = box && box.children.length === 1 && first && first.classList && first.classList.contains('engine-loading');
-            es.style.display = (has && !onlyEngine) ? 'none' : '';
+            var showEmpty = !(has && !onlyEngine);
+
+            // 防護：字幕資料還在、也不是搜尋空結果，但字幕框卻被清空。
+            // 這種情況下與其顯示首頁卡，不如自動重繪一次，避免手機上誤以為「跳回首頁」。
+            if (showEmpty && !_emptyHealBusy && AppState.processedSubtitles.length > 0 &&
+                !AppState.searchActive && !subBoxHidden()) {
+                _emptyHealBusy = true;
+                try {
+                    console.warn('[emptyState] 字幕資料仍在但畫面為空，自動重繪一次');
+                    updateDisplay();
+                } catch (e) {
+                    console.warn('[emptyState] 自動重繪失敗', e);
+                } finally {
+                    _emptyHealBusy = false;
+                }
+                has = box.children.length > 0 || box.textContent.trim().length > 0;
+                onlyEngine = box.children.length === 1 && box.children[0] &&
+                    box.children[0].classList && box.children[0].classList.contains('engine-loading');
+                showEmpty = !(has && !onlyEngine);
+            }
+            es.style.display = showEmpty ? '' : 'none';
         }
+        // 讓後面那段獨立 script 的 MutationObserver 也走同一套防護邏輯
+        window.__xiaoyeSyncEmptyState = syncEmptyState;
         var SUB_WIN_START = 0;     // 當前 DOM 中最小的 originalIndex
         var SUB_WIN_END = 0;       // 已向前渲染到的最大 originalIndex（不含）
         var SUB_KEEP_ABOVE = 60;   // 當前句上方最多保留的行數
@@ -7187,6 +7214,10 @@
         var box = document.getElementById('subtitles');
         if (es && box) {
           var sync = function () {
+            if (typeof window.__xiaoyeSyncEmptyState === 'function') {
+              window.__xiaoyeSyncEmptyState();   // 共用「资料还在就自动重绘」的防护
+              return;
+            }
             var has = box.children.length > 0 || box.textContent.trim().length > 0;
             var first = box.children[0];
             var onlyEngine = box.children.length === 1 && first && first.classList && first.classList.contains('engine-loading');
