@@ -357,7 +357,7 @@
         .note-box {
           width: 100%; min-height: 34px; padding: 8px 12px; border-radius: 6px;
           border: 1px solid #ddd; background: #fff; font-size: 13px; line-height: 1.4; color: #333;
-          resize: none; font-family: inherit; transition: all 0.2s ease; overflow-y: auto;
+          resize: none; font-family: inherit; transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease; overflow-y: auto;
           max-height: 100px;
           display: block;
         }
@@ -2304,7 +2304,7 @@
         
         // ==================== UI 互动逻辑 ====================
         // 笔记框高度 = 左侧字幕框（.text-box）的高度，让左右两框对齐；
-        // 若笔记内容本身更高，则取较大值，避免长笔记被裁切。
+        // 长笔记在文字框内滚动，不把字幕行撑高。
         function autoResizeTextarea(textarea) {
           if (!AppState.notesVisible) return;
           const subtitleRow = textarea.closest('.subtitle');
@@ -2318,10 +2318,8 @@
           textBox.style.alignSelf = 'flex-start';
           const boxH = Math.max(textBox.scrollHeight, 34);
           textBox.style.alignSelf = prevAlign;
-          textarea.style.height = 'auto';
-          const noteH = Math.max(textarea.scrollHeight, 34);
-          const finalH = Math.max(boxH, noteH);
-          textarea.style.height = finalH + 'px';
+          textarea.style.height = boxH + 'px';
+          textarea.style.maxHeight = boxH + 'px';
           textarea.style.overflowY = 'auto';
         }
 
@@ -2342,12 +2340,12 @@
           for (var j = 0; j < items.length; j++) {
             var it = items[j];
             it.boxH = Math.max(it.tb.scrollHeight, 34);
-            it.noteH = Math.max(it.ta.scrollHeight, 34);
           }
           for (var k = 0; k < items.length; k++) {
             var it2 = items[k];
             it2.tb.style.alignSelf = it2.prevAlign;
-            it2.ta.style.height = Math.max(it2.boxH, it2.noteH) + 'px';
+            it2.ta.style.height = it2.boxH + 'px';
+            it2.ta.style.maxHeight = it2.boxH + 'px';
             it2.ta.style.overflowY = 'auto';
           }
         }
@@ -6548,7 +6546,7 @@
           if (!notes.length) return alert('目前没有笔记');
           const items = notes.map(([idx, note], i) => {
             const s = AppState.processedSubtitles[idx];
-            return `<div style="page-break-inside: avoid;"><div style="display:flex; align-items:baseline; gap:8px;"><div style="font-weight:bold;">${i+1}.</div><div style="font-weight:bold; color:#2c3e50;">${escapeHtml(s.chinese ? `${s.japanese} | ${s.chinese}` : s.japanese)}</div></div><div style="color:#e67e22; white-space:pre-wrap; background:#fff8e1 !important; padding:10px; border-radius:4px; border-left:4px solid #ff9800; margin-bottom: 16px; -webkit-print-color-adjust: exact; print-color-adjust: exact;">${escapeHtml(note)}</div></div>`;
+            return `<div style="page-break-inside: avoid;"><div style="display:flex; align-items:baseline; gap:8px;"><div style="font-weight:bold;">${i+1}.</div><div style="font-weight:bold; color:#2c3e50;">${escapeHtml(s.chinese ? `${s.japanese}　${s.chinese}` : s.japanese)}</div></div><div style="color:#e67e22; white-space:pre-wrap; background:#fff8e1 !important; padding:10px; border-radius:4px; border-left:4px solid #ff9800; margin-bottom: 16px; -webkit-print-color-adjust: exact; print-color-adjust: exact;">${escapeHtml(note)}</div></div>`;
           }).join('<hr style="border:0; border-top:1px dashed #eee; margin:16px 0;" />');
           triggerPrint(`<!doctype html><html lang="zh"><head><meta charset="utf-8"><title>${escapeHtml(AppState.currentFileName)} - 笔记讲义</title><style>@page{margin:20mm 15mm;}body{font-family:sans-serif; line-height:1.6; margin:0; padding:20px;}</style></head><body><div style="text-align:center; margin-bottom:30px;"><h1 style="margin:0 0 10px 0;">${escapeHtml(getSafeFileName())} - 笔记整理</h1><p style="margin:0; color:#666; font-size:12px;">总计：${notes.length} 条</p></div><hr style="border:0; border-top:2px solid #2c3e50; margin-bottom:20px;"/>${items}</body></html>`);
         });
@@ -6561,7 +6559,7 @@
             const jpContent = sub.rubyHtml || escapeHtml(sub.japanese || sub.originalText);
             return `<div class="row-item"><div class="biling"><div class="jp ${hasZh ? 'divi' : 'full'}">${jpContent}</div>${hasZh ? `<div class="zh">${escapeHtml(sub.chinese)}</div>` : ''}</div>${note ? `<div class="note-box"><div class="note-label">📝 笔记</div><div class="note-content">${escapeHtml(note)}</div></div>` : ''}</div>`;
           }).join('');
-          triggerPrint(`<!doctype html><html lang="zh"><head><meta charset="utf-8"><title>${escapeHtml(AppState.currentFileName)} - 全文讲义</title><style>@page{margin:20mm 15mm;}body{font-family:sans-serif; background:#fdfdfd; padding:20px;}.row-item{background:#fff; padding:16px 20px; margin-bottom:12px; border-radius:8px; page-break-inside:avoid; border:1px solid #f0f0f0;}.biling{display:flex; gap:24px; align-items:flex-start;}.jp{font-size:16px; font-weight:600; color:#2c3e50; line-height:1.9;}.zh{flex:1; width:50%; font-size:15px; color:#555; line-height:1.7;}.divi{flex:1; width:50%; border-right:1px solid #eaeaea; padding-right:24px;}.full{width:100%;}.note-box{background:#fffaf0; border-left:4px solid #f39c12; padding:12px 16px; margin-top:12px;}.note-label{font-size:12px; font-weight:bold; color:#d35400; margin-bottom:6px;}.note-content{font-size:14px; white-space:pre-wrap;} rt{color:#7f8c8d; font-size:0.55em; padding-bottom:2px;} ruby{ruby-position:over; ruby-align:center;} body.hide-furigana rt{display:none !important;} @media print{body{background:#fff; padding:0;}.row-item{border:none; border-bottom:1px solid #eee; margin-bottom:15px; padding:15px 0; border-radius:0;}.note-box{-webkit-print-color-adjust:exact; print-color-adjust:exact; background:#fffaf0 !important; border-color:#f39c12 !important; padding:10px 14px;}}</style></head><body class="${AppState.furiganaEnabled ? '' : 'hide-furigana'}"><div style="text-align:center; margin-bottom:40px; padding-bottom:20px; border-bottom:1px solid #e0e0e0;"><h1 style="margin:0; font-size:26px;">${escapeHtml(getSafeFileName())}</h1></div>${items}</body></html>`);
+          triggerPrint(`<!doctype html><html lang="zh"><head><meta charset="utf-8"><title>${escapeHtml(AppState.currentFileName)} - 全文讲义</title><style>@page{margin:20mm 15mm;}body{font-family:sans-serif; background:#fdfdfd; padding:20px;}.row-item{background:#fff; padding:16px 20px; margin-bottom:12px; border-radius:8px; page-break-inside:avoid; border:1px solid #f0f0f0;}.biling{display:flex; gap:24px; align-items:flex-start;}.jp{font-size:16px; font-weight:600; color:#2c3e50; line-height:1.9;}.zh{flex:1; width:50%; font-size:15px; color:#555; line-height:1.7;}.divi{flex:1; width:50%; padding-right:24px;}.full{width:100%;}.note-box{background:#fffaf0; border-left:4px solid #f39c12; padding:12px 16px; margin-top:12px;}.note-label{font-size:12px; font-weight:bold; color:#d35400; margin-bottom:6px;}.note-content{font-size:14px; white-space:pre-wrap;} rt{color:#7f8c8d; font-size:0.55em; padding-bottom:2px;} ruby{ruby-position:over; ruby-align:center;} body.hide-furigana rt{display:none !important;} @media print{body{background:#fff; padding:0;}.row-item{border:none; border-bottom:1px solid #eee; margin-bottom:15px; padding:15px 0; border-radius:0;}.note-box{-webkit-print-color-adjust:exact; print-color-adjust:exact; background:#fffaf0 !important; border-color:#f39c12 !important; padding:10px 14px;}}</style></head><body class="${AppState.furiganaEnabled ? '' : 'hide-furigana'}"><div style="text-align:center; margin-bottom:40px; padding-bottom:20px; border-bottom:1px solid #e0e0e0;"><h1 style="margin:0; font-size:26px;">${escapeHtml(getSafeFileName())}</h1></div>${items}</body></html>`);
         });
 
         // 大屏左欄「複習計劃」下的匯出按鈕：直接觸發既有的匯出邏輯（不重複實作）
