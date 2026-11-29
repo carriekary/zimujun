@@ -345,6 +345,12 @@
           cursor: pointer; font-size: 13px; color: #475569; transition: all 0.2s; font-weight: bold;
         }
         .action-btn:hover { background: #e2e8f0; color: #0f172a; }
+        .copy-action {
+          background: #fff; border: none; border-radius: 4px; padding: 3px 7px;
+          cursor: pointer; font-size: 12px; line-height: 1.2; color: #666; font-weight: 400;
+        }
+        .copy-action:hover { background: #f5f5f5; color: #333; }
+        .copy-action:active { background: #eee; }
         
         .note-area { display: flex; flex-direction: row; gap: 8px; flex: 1; }
         .note-container { flex: 1; display: flex; flex-direction: column; gap: 4px; align-items: stretch; }
@@ -2440,6 +2446,37 @@
              alert('您的浏览器不支援语音朗读功能');
            }
         }
+
+        window.copySubtitleText = function(index) {
+          const sub = AppState.processedSubtitles[index];
+          const text = sub && (sub.japanese || sub.originalText || '');
+          if (!text) return;
+          const done = () => showGlobalStatus('已复制日语文字', 1600);
+          const fallback = () => {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.setAttribute('readonly', '');
+            ta.style.position = 'fixed';
+            ta.style.left = '-9999px';
+            ta.style.top = '0';
+            document.body.appendChild(ta);
+            ta.focus();
+            ta.select();
+            ta.setSelectionRange(0, ta.value.length);
+            let ok = false;
+            try { ok = document.execCommand('copy'); } catch (e) { }
+            document.body.removeChild(ta);
+            if (ok) done();
+            else showGlobalStatus('复制失败，请长按日文文字手动复制', 2600);
+          };
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            try {
+              navigator.clipboard.writeText(text).then(done).catch(fallback);
+              return;
+            } catch (e) { }
+          }
+          fallback();
+        };
 
         // ==================== 数据处理核心 ====================
         async function processAndDisplayData(restoreState) {
@@ -4964,7 +5001,7 @@
                 <div class="text-box">
                   <div class="jp-row">
                     <div class="japanese-text">${jp}</div>
-<div class="row-actions"><button class="action-btn" data-text="${escapeHtml(sub.japanese || sub.originalText)}" onclick="speakText(this)" title="朗读这句">🔊</button></div>
+<div class="row-actions"><button type="button" class="action-btn" data-text="${escapeHtml(sub.japanese || sub.originalText)}" onclick="speakText(this)" title="朗读这句">🔊</button><button type="button" class="copy-action" onclick="copySubtitleText(${originalIndex})" title="复制这句日语">复制</button></div>
                   </div>
                   ${sub.chinese ? `<div class="chinese-text">${highlightZh}</div>` : ''}
                 </div>
