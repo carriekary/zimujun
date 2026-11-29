@@ -2442,9 +2442,10 @@
         }
 
         // ==================== 数据处理核心 ====================
-        async function processAndDisplayData() {
+        async function processAndDisplayData(restoreState) {
+          const restoring = !!restoreState;
           const epoch = AppState.renderEpoch || 0;   // 渲染世代：移除档案后会 +1，旧的渲染流程直接作废
-          AppState.notesData = {};
+          if (!restoring) AppState.notesData = {};
           AppState.allSubtitles = [];
           AppState.filteredData = [];
           let rawSubs = [];
@@ -2465,9 +2466,12 @@
 
             AppState.currentFileName = `${file1Data.name} + ${file2Data.name}`;
             // 新載入雙檔時先把偏移歸零，並顯示微調控制
-            AppState.mergeOffsetSec = 0;
+            AppState.mergeOffsetSec = restoring ? (Number(restoreState.mergeOffsetSec) || 0) : 0;
             const slider = document.getElementById('offsetSlider');
-            if (slider) { slider.value = '0'; document.getElementById('offsetValue').textContent = '0.0s'; }
+            if (slider) {
+              slider.value = String(AppState.mergeOffsetSec);
+              document.getElementById('offsetValue').textContent = (AppState.mergeOffsetSec > 0 ? '+' : '') + AppState.mergeOffsetSec.toFixed(1) + 's';
+            }
             document.getElementById('offsetControl').classList.add('show');
             const zhShifted = shiftTimecodes(zhSubs, AppState.mergeOffsetSec);
             rawSubs = mergeSubtitlesArrays(jpSubs, zhShifted);
@@ -2482,18 +2486,27 @@
           AppState.processedSubtitles = rawSubs;
           // 先初始化 rubyHtml（空 = 用纯文本 fallback），让画面能立刻渲染第一屏
           AppState.processedSubtitles.forEach(sub => { sub.rubyHtml = ''; });
+          if (restoring) applyRestoredReadingSettings(restoreState);
 
           hydrateNotesFromVocabBook();   // 重開同一字幕檔時還原生詞本裡的筆記
+          if (restoring && restoreState.notesData && typeof restoreState.notesData === 'object') {
+            AppState.notesData = Object.assign({}, restoreState.notesData);
+          }
           updateNoteCount();
           // 換檔後清掉殘留搜尋條件：舊關鍵字若還在搜尋框，會把新檔濾成 0 筆，
           // 手機上看起來就像「字幕不見、跳回首頁」。
           try { const _sb = document.getElementById('searchBox'); if (_sb) _sb.value = ''; } catch (e) {}
           AppState.currentQuery = '';
           updateDisplay();   // 立即渲染第一屏，避免大档案时整页卡死
+          if (!restoring) scheduleSessionSave(true);
 
           // 后台分块生成平假名注音（不阻塞主线程，开着进度条）
           if (isKuroshiroReady && AppState.processedSubtitles.length > 0) {
             await generateFuriganaInChunks(epoch);
+          }
+          if (restoring && restoreState.position) restoreReadingWindow(restoreState.position);
+          if (restoring && isMobileView() && AppState.furiganaEnabled && !isAudioPlaying()) {
+            try { initKuromoji(); } catch (e) { }
           }
         }
 
@@ -2647,25 +2660,259 @@
           const y = window.scrollY || window.pageYOffset || 0;
           updateDisplay('');
           window.scrollTo(0, y);
+          scheduleSessionSave(false);
           if (isKuroshiroReady && merged.length) generateFuriganaInChunks(epoch);
           showGlobalStatus('已套用偏移 ' + (AppState.mergeOffsetSec > 0 ? '+' : '') + AppState.mergeOffsetSec.toFixed(1) + 's，重新對齊', 2200);
         }
 
         // ==================== 档案解析 ====================
-        const parseSRT = (content) => content ? content.replace(/\r/g, '').split(/\n\n+/).map(block => {
-            const lines = block.split('\n').filter(Boolean);
-            if (lines.length >= 3) {
-              const match = lines[1].match(/(\d{2}:\d{2}:\d{2},\d{3})\s*-->\s*(\d{2}:\d{2}:\d{2},\d{3})/);
-              return { startTime: match ? match[1] : '', endTime: match ? match[2] : '', text: lines.slice(2).join('\n') };
-            } return null;
-          }).filter(Boolean) : [];
-          
-        const parseASS = (content) => content ? content.replace(/\r/g, '').split('\n').filter(l => l.trim().startsWith('Dialogue:')).map(line => {
-            const parts = line.split(',');
-            return parts.length >= 10 ? { startTime: parts[1], endTime: parts[2], text: parts.slice(9).join(',').replace(/\\N/g, '\n').replace(/\{.*?\}/g, '').trim() } : null;
-          }).filter(item => item && item.text) : [];
-          
-        const parseTXT = (content) => content ? content.split('\n').map(l => l.trim()).filter(Boolean).map(text => ({ text })) : [];
+        function createSubtitleParser(format) {
+          var pending = '';
+          var items = [];
+
+          function addSRT(block) {
+            var lines = block.split('\n').filter(Boolean);
+            if (lines.length < 3) return;
+            var match = lines[1].match(/(\d{2}:\d{2}:\d{2},\d{3})\s*-->\s*(\d{2}:\d{2}:\d{2},\d{3})/);
+            items.push({
+              startTime: match ? match[1] : '',
+              endTime: match ? match[2] : '',
+              text: lines.slice(2).join('\n')
+            });
+          }
+
+          function addLine(raw) {
+            var line = raw.trim();
+            if (format === 'txt') {
+              if (line) items.push({ text: line });
+              return;
+            }
+            if (!line.startsWith('Dialogue:')) return;
+            var parts = line.split(',');
+            if (parts.length < 10) return;
+            var text = parts.slice(9).join(',').replace(/\\N/g, '\n').replace(/\{.*?\}/g, '').trim();
+            if (text) items.push({ startTime: parts[1], endTime: parts[2], text: text });
+          }
+
+          return {
+            push: function (text) {
+              if (!text) return;
+              pending += text.replace(/\r/g, '');
+              if (format === 'srt') {
+                var match;
+                while ((match = /\n\n+/.exec(pending))) {
+                  addSRT(pending.slice(0, match.index));
+                  pending = pending.slice(match.index + match[0].length);
+                }
+                return;
+              }
+              var newline;
+              while ((newline = pending.indexOf('\n')) >= 0) {
+                addLine(pending.slice(0, newline));
+                pending = pending.slice(newline + 1);
+              }
+            },
+            finish: function () {
+              if (format === 'srt') addSRT(pending);
+              else addLine(pending);
+              pending = '';
+              return items;
+            },
+            count: function () { return items.length; }
+          };
+        }
+
+        const parseSRT = (content) => {
+          if (!content) return [];
+          var parser = createSubtitleParser('srt');
+          parser.push(content);
+          return parser.finish();
+        };
+        const parseASS = (content) => {
+          if (!content) return [];
+          var parser = createSubtitleParser('ass');
+          parser.push(content);
+          return parser.finish();
+        };
+        const parseTXT = (content) => {
+          if (!content) return [];
+          var parser = createSubtitleParser('txt');
+          parser.push(content);
+          return parser.finish();
+        };
+
+        var _activeSubtitleParse = null;
+        function cancelSubtitleParsing() {
+          var job = _activeSubtitleParse;
+          _activeSubtitleParse = null;
+          if (!job) return;
+          job.cancelled = true;
+          if (job.worker) { try { job.worker.terminate(); } catch (e) { } }
+          if (job.workerUrl) { try { URL.revokeObjectURL(job.workerUrl); } catch (e) { } }
+          if (job.reader && job.reader.readyState === 1) {
+            try { job.reader.abort(); } catch (e) { }
+          }
+          var err = new Error('字幕解析已取消');
+          err.cancelled = true;
+          job.reject(err);
+        }
+
+        function parseSubtitleTextFile(file, format) {
+          cancelSubtitleParsing();
+          return new Promise(function (resolve, reject) {
+            var job = { cancelled: false, worker: null, workerUrl: null, reader: null, reject: reject };
+            _activeSubtitleParse = job;
+            var chunkSize = 256 * 1024;
+            var offset = 0;
+            var parser = null;
+            var decoder = typeof TextDecoder !== 'undefined' ? new TextDecoder('utf-8') : null;
+
+            function isCurrent() { return !job.cancelled && _activeSubtitleParse === job; }
+            function releaseWorker() {
+              if (job.worker) { try { job.worker.terminate(); } catch (e) { } }
+              job.worker = null;
+              if (job.workerUrl) { try { URL.revokeObjectURL(job.workerUrl); } catch (e) { } }
+              job.workerUrl = null;
+            }
+            function finish(items) {
+              if (!isCurrent()) return;
+              releaseWorker();
+              _activeSubtitleParse = null;
+              updateProgress(100, '字幕解析完成');
+              resolve(items);
+            }
+            function fail(err) {
+              if (!isCurrent()) return;
+              releaseWorker();
+              _activeSubtitleParse = null;
+              reject(err);
+            }
+            function abortReader() {
+              var reader = job.reader;
+              job.reader = null;
+              if (reader && reader.readyState === 1) {
+                try { reader.abort(); } catch (e) { }
+              }
+            }
+            function reportProgress(bytes, count) {
+              var percent = file.size ? Math.min(99, Math.round(bytes / file.size * 100)) : 99;
+              updateProgress(percent, count ? '正在解析字幕… 已找到 ' + count + ' 句' : '正在分段解析字幕…');
+            }
+            function readWholeText() {
+              var reader = new FileReader();
+              job.reader = reader;
+              reader.onload = function () {
+                if (job.reader !== reader || !isCurrent()) return;
+                job.reader = null;
+                parser = createSubtitleParser(format);
+                var text = reader.result || '';
+                var pos = 0;
+                function step() {
+                  if (!isCurrent()) return;
+                  parser.push(text.slice(pos, pos + 65536));
+                  pos += 65536;
+                  reportProgress(pos, parser.count());
+                  if (pos < text.length) setTimeout(step, 0);
+                  else finish(parser.finish());
+                }
+                step();
+              };
+              reader.onerror = function () { if (job.reader === reader) fail(reader.error || new Error('字幕讀取失敗')); };
+              reader.onabort = function () { if (job.reader === reader) fail(new Error('字幕讀取已取消')); };
+              try { reader.readAsText(file, 'utf-8'); } catch (e) { fail(e); }
+            }
+            function useFallback(message) {
+              if (!isCurrent()) return;
+              releaseWorker();
+              abortReader();
+              parser = createSubtitleParser(format);
+              offset = 0;
+              if (!decoder) { readWholeText(); return; }
+              updateFileInfo(message || '正在分段解析字幕…', 2500);
+              readNext();
+            }
+            function readNext() {
+              if (!isCurrent()) return;
+              if (offset >= file.size) {
+                if (job.worker) {
+                  try { job.worker.postMessage({ type: 'finish' }); } catch (e) { useFallback('Worker 執行失敗，已改用分段解析'); }
+                } else {
+                  try {
+                    parser.push(decoder.decode());
+                    finish(parser.finish());
+                  } catch (e) { fail(e); }
+                }
+                return;
+              }
+              var end = Math.min(file.size, offset + chunkSize);
+              var slice;
+              try { slice = file.slice(offset, end); }
+              catch (e) { fail(e); return; }
+              var reader = new FileReader();
+              job.reader = reader;
+              reader.onload = function () {
+                if (job.reader !== reader || !isCurrent()) return;
+                job.reader = null;
+                offset = end;
+                try {
+                  if (job.worker) {
+                    job.worker.postMessage({ type: 'chunk', buffer: reader.result, format: format }, [reader.result]);
+                    setTimeout(readNext, 0);
+                  } else {
+                    parser.push(decoder.decode(new Uint8Array(reader.result), { stream: true }));
+                    reportProgress(offset, parser.count());
+                    setTimeout(readNext, 0);
+                  }
+                } catch (e) {
+                  useFallback('Worker 執行失敗，已改用分段解析');
+                }
+              };
+              reader.onerror = function () { if (job.reader === reader) fail(reader.error || new Error('字幕讀取失敗')); };
+              reader.onabort = function () { if (job.reader === reader) fail(new Error('字幕讀取已取消')); };
+              try { reader.readAsArrayBuffer(slice); } catch (e) { fail(e); }
+            }
+
+            if (file.size >= 512 * 1024 && typeof Worker === 'function' && typeof URL !== 'undefined' && URL.createObjectURL) {
+              try {
+                var source = createSubtitleParser.toString() + '\n' +
+                  '(function () {' +
+                  'var parser = null, decoder = typeof TextDecoder !== "undefined" ? new TextDecoder("utf-8") : null, received = 0;' +
+                  'self.onmessage = function (e) {' +
+                  'var d = e.data || {};' +
+                  'if (d.type === "chunk") {' +
+                  'if (!decoder) throw new Error("TextDecoder unavailable");' +
+                  'if (!parser) parser = createSubtitleParser(d.format);' +
+                  'received += d.buffer.byteLength;' +
+                  'parser.push(decoder.decode(new Uint8Array(d.buffer), { stream: true }));' +
+                  'self.postMessage({ type: "progress", received: received, count: parser.count() });' +
+                  '} else if (d.type === "finish") {' +
+                  'parser.push(decoder.decode());' +
+                  'self.postMessage({ type: "done", subtitles: parser.finish() });' +
+                  '}' +
+                  '};' +
+                  '})();';
+                job.workerUrl = URL.createObjectURL(new Blob([source], { type: 'text/javascript' }));
+                job.worker = new Worker(job.workerUrl);
+                job.worker.onmessage = function (e) {
+                  if (!isCurrent()) return;
+                  var data = e.data || {};
+                  if (data.type === 'progress') reportProgress(data.received, data.count);
+                  else if (data.type === 'done') finish(data.subtitles);
+                };
+                job.worker.onerror = function (e) {
+                  if (e && e.preventDefault) e.preventDefault();
+                  useFallback('瀏覽器 Worker 無法使用，已改用分段解析');
+                };
+                job.worker.onmessageerror = function () { useFallback('Worker 資料傳輸失敗，已改用分段解析'); };
+              } catch (e) {
+                useFallback('瀏覽器 Worker 無法使用，已改用分段解析');
+              }
+            } else {
+              useFallback('正在分段解析字幕…');
+            }
+            if (job.worker) readNext();
+          });
+        }
         
         function parseDOCX(arrayBuffer, callback) {
           mammoth.convertToHtml({ arrayBuffer }).then(result => {
@@ -2719,6 +2966,7 @@
         
         // ==================== 档案操作 ====================
         function clearFile(num) {
+            cancelSubtitleParsing();
             if (num === 1) file1Data = { name: "", subtitles: [] };
             if (num === 2) file2Data = { name: "", subtitles: [] };
             document.getElementById(`fileInput${num}`).value = '';
@@ -2753,6 +3001,7 @@
                 AppState._jpSubs = null; AppState._zhSubs = null;
                 AppState.renderedCount = 0; SUB_WIN_START = 0; SUB_WIN_END = 0; _resetSpacers();
                 AppState.notesData = {}; AppState.currentFileName = '';
+                clearSavedSession();
                 updateNoteCount(); showGlobalStatus('已清空所有档案');
             } else { processAndDisplayData(); showGlobalStatus(`已恢复单一档案显示`); }
         }
@@ -2784,7 +3033,14 @@
 
         function handleFileChoose(file, targetData, num) {
           if (!file) return clearFile(num);
+          cancelSubtitleParsing();
           AppState.renderEpoch = (AppState.renderEpoch || 0) + 1;   // 换新档案时，旧的渲染流程一律作废
+          var selectionEpoch = AppState.renderEpoch;
+          function applyParsed(subs) {
+            if (selectionEpoch !== (AppState.renderEpoch || 0)) return;
+            targetData.subtitles = subs;
+            return processAndDisplayData();
+          }
           // 换了字幕档案：旧音讯肯定对不上新档案，先禁止按数字出声（只高亮＋滚动），要重新点播放才播
           MP.started = false; MP.singleSentence = false; MP.singleStopAt = 0; MP.singleIdx = -1; MP.audioDelaySec = 0; try { mpDelaySync(true); } catch (e) {};
           document.getElementById('textFile' + num).textContent = file.name;
@@ -2792,31 +3048,42 @@
           document.getElementById('clearBtn' + num).style.display = 'block';
 
           const ext = file.name.split('.').pop().toLowerCase();
+          if (!['srt', 'ass', 'txt', 'docx', 'pdf', 'epub'].includes(ext)) {
+            alert('不支援的格式');
+            return clearFile(num);
+          }
           updateUIStatus(`正在解析 ${file.name}...`);
+          updateProgress(0, '正在準備解析…');
           targetData.name = file.name;
-          
+
+          if (['srt', 'ass', 'txt'].includes(ext)) {
+            return parseSubtitleTextFile(file, ext).then(applyParsed).catch(err => {
+              if ((err && err.cancelled) || selectionEpoch !== (AppState.renderEpoch || 0)) return;
+              console.error('字幕解析失敗:', err);
+              updateUIStatus('字幕解析失敗，請重試', 'error');
+            });
+          }
+
           if (ext === 'epub') {
             return lazyLoadLib('jszip', 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js')
-              .then(() => parseEPUB(file, subs => { targetData.subtitles = subs; processAndDisplayData(); }))
+              .then(() => parseEPUB(file, applyParsed))
               .catch(() => alert('EPUB 解析库载入失败，请检查网络或改用 SRT/ASS/TXT'));
           }
-          
+
           const reader = new FileReader();
           reader.onload = (e) => {
             const res = e.target.result;
-            if (ext === 'srt') targetData.subtitles = parseSRT(res);
-            else if (ext === 'ass') targetData.subtitles = parseASS(res);
-            else if (ext === 'txt') targetData.subtitles = parseTXT(res);
-            else if (ext === 'docx') return lazyLoadLib('mammoth', 'https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.4.2/mammoth.browser.min.js')
-              .then(() => parseDOCX(res, subs => { targetData.subtitles = subs; processAndDisplayData(); }))
+            if (ext === 'docx') return lazyLoadLib('mammoth', 'https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.4.2/mammoth.browser.min.js')
+              .then(() => parseDOCX(res, applyParsed))
               .catch(() => alert('DOCX 解析库载入失败，请检查网络或改用 SRT/ASS/TXT'));
-            else if (ext === 'pdf') return lazyLoadLib('pdfjs', 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js')
-              .then(() => parsePDF(res, subs => { targetData.subtitles = subs; processAndDisplayData(); }))
+            if (ext === 'pdf') return lazyLoadLib('pdfjs', 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js')
+              .then(() => parsePDF(res, applyParsed))
               .catch(() => alert('PDF 解析库载入失败，请检查网络或改用 SRT/ASS/TXT'));
-            else return alert('不支援的格式') || clearFile(num);
-            processAndDisplayData();
           };
-          ['docx', 'pdf'].includes(ext) ? reader.readAsArrayBuffer(file) : reader.readAsText(file, 'utf-8');
+          reader.onerror = () => {
+            if (selectionEpoch === (AppState.renderEpoch || 0)) updateUIStatus('字幕讀取失敗，請重試', 'error');
+          };
+          reader.readAsArrayBuffer(file);
         }
 
         document.getElementById('fileInput1').addEventListener('change', e => handleFileChoose(e.target.files[0], file1Data, 1));
@@ -4576,7 +4843,7 @@
               var sf = document.getElementById('swFurigana');
               if (sf) sf.addEventListener('change', function () { var b = document.getElementById('furiganaBtn'); if (b) b.click(); this.checked = !!AppState.furiganaEnabled; });
               var sd = document.getElementById('swDict');
-              if (sd) sd.addEventListener('change', function () { AppState.dictEnabled = this.checked; this.checked = !!AppState.dictEnabled; });
+              if (sd) sd.addEventListener('change', function () { AppState.dictEnabled = this.checked; this.checked = !!AppState.dictEnabled; scheduleSessionSave(false); });
             })();
             // ==================== 大屏左側導航欄（像參考圖首頁選單） ====================
             (function () {
@@ -5244,6 +5511,7 @@
             }
           });
           updateNoteCount();
+          scheduleSessionSave(false);
         }
 
         // ==================== 記憶曲線：間隔重複（SRS） ====================
@@ -5376,6 +5644,7 @@
             if (subtitle) subtitle.classList.toggle('has-written-note', !!val);
             upsertVocabEntry(index, val);   // 同步寫入生詞本（本機持久化）
             updateNoteCount();
+            scheduleSessionSave(false);
         };
 
         const subtitlesContainer = document.getElementById('subtitles');
@@ -5403,6 +5672,315 @@
             }
         });
 
+        // ==================== IndexedDB 閱讀進度自動保存 ====================
+        var _sessionDbPromise = null;
+        var _sessionReady = false;
+        var _sessionRestoring = false;
+        var _sessionSaving = false;
+        var _sessionFilesDirty = false;
+        var _sessionStateDirty = false;
+        var _sessionSaveTimer = 0;
+        var _sessionWarned = false;
+        var _sessionAnchorRefreshToken = 0;
+        var _sessionAnchorRefreshing = false;
+        var _lastSessionPosition = { index: 0, scrollTop: 0, delta: 0 };
+
+        function openSessionDB() {
+          if (!window.indexedDB) return Promise.reject(new Error('IndexedDB unavailable'));
+          if (_sessionDbPromise) return _sessionDbPromise;
+          _sessionDbPromise = new Promise(function (resolve, reject) {
+            var req;
+            try { req = indexedDB.open('xiaoye_subtitle_reader', 1); }
+            catch (e) { reject(e); return; }
+            req.onupgradeneeded = function () {
+              var db = req.result;
+              if (!db.objectStoreNames.contains('sessions')) db.createObjectStore('sessions');
+            };
+            req.onsuccess = function () { resolve(req.result); };
+            req.onerror = function () { reject(req.error || new Error('IndexedDB open failed')); };
+            req.onblocked = function () { reject(new Error('IndexedDB blocked')); };
+          });
+          return _sessionDbPromise;
+        }
+
+        function withSessionStore(mode, action) {
+          return openSessionDB().then(function (db) {
+            return new Promise(function (resolve, reject) {
+              var tx;
+              try { tx = db.transaction('sessions', mode); }
+              catch (e) { reject(e); return; }
+              var store = tx.objectStore('sessions');
+              var result;
+              try { result = action(store); }
+              catch (e) { reject(e); return; }
+              tx.oncomplete = function () { resolve(result); };
+              tx.onerror = function () { reject(tx.error || new Error('IndexedDB transaction failed')); };
+              tx.onabort = function () { reject(tx.error || new Error('IndexedDB transaction aborted')); };
+            });
+          });
+        }
+
+        function getSessionRecord(key) {
+          return withSessionStore('readonly', function (store) {
+            return new Promise(function (resolve, reject) {
+              var req = store.get(key);
+              req.onsuccess = function () { resolve(req.result || null); };
+              req.onerror = function () { reject(req.error || new Error('IndexedDB read failed')); };
+            });
+          });
+        }
+
+        function captureReadingPosition() {
+          var box = subBox();
+          if (!box || subBoxHidden() || AppState.searchActive || !AppState.processedSubtitles.length) return _lastSessionPosition;
+          var rows = box.querySelectorAll('.row[data-index]');
+          if (!rows.length) return _lastSessionPosition;
+          var boxTop = box.getBoundingClientRect().top;
+          var anchor = rows[0];
+          for (var i = 0; i < rows.length; i++) {
+            if (rows[i].getBoundingClientRect().bottom > boxTop + 1) { anchor = rows[i]; break; }
+          }
+          var index = parseInt(anchor.getAttribute('data-index'), 10);
+          if (!isFinite(index)) return _lastSessionPosition;
+          var position = {
+            index: Math.max(0, Math.min(AppState.processedSubtitles.length - 1, index)),
+            scrollTop: Math.max(0, box.scrollTop || 0),
+            delta: Math.round((anchor.getBoundingClientRect().top - boxTop) * 10) / 10
+          };
+          _lastSessionPosition = position;
+          return position;
+        }
+
+        function restoreReadingWindow(position) {
+          if (!position || !AppState.filteredData.length || subBoxHidden()) return false;
+          var index = Math.max(0, Math.min(AppState.processedSubtitles.length - 1, Number(position.index) || 0));
+          var from = Math.max(0, index - SUB_KEEP_ABOVE);
+          var to = Math.min(AppState.filteredData.length, Math.max(index + SUB_KEEP_BELOW + 1, from + SUB_CHUNK));
+          var box = subBox();
+          box.innerHTML = '';
+          _resetSpacers();
+          SUB_WIN_START = from;
+          SUB_WIN_END = from;
+          AppState.renderedCount = from;
+          _topPad = 0;
+          _bottomPad = 0;
+          renderRange(from, to, false);
+          var anchor = box.querySelector('.row[data-index="' + index + '"]');
+          if (!anchor) return false;
+          var first = box.querySelector('.row[data-index]');
+          var localAbove = first ? Math.max(0, anchor.getBoundingClientRect().top - first.getBoundingClientRect().top) : 0;
+          var target = Math.max(0, Number(position.scrollTop) || 0);
+          _topPad = from > 0 ? Math.max(0, target - localAbove) : 0;
+          _applyPads();
+          box.scrollTop = target;
+          _restoreSkip = Date.now();
+          _lastSessionPosition = {
+            index: index,
+            scrollTop: box.scrollTop || 0,
+            delta: isFinite(Number(position.delta)) ? Number(position.delta) : 0
+          };
+          scheduleReadingAnchorRefresh(position);
+          return true;
+        }
+
+        function scheduleReadingAnchorRefresh(position) {
+          var token = ++_sessionAnchorRefreshToken;
+          var tries = 0;
+          _sessionAnchorRefreshing = true;
+          function finish() {
+            if (token !== _sessionAnchorRefreshToken) return;
+            _sessionAnchorRefreshing = false;
+            scheduleSessionSave(false);
+          }
+          function refresh() {
+            if (token !== _sessionAnchorRefreshToken) return;
+            if (++tries > 4) { finish(); return; }
+            var box = subBox();
+            if (!box || subBoxHidden()) { setTimeout(refresh, 450); return; }
+            var target = Math.max(0, Number(position.scrollTop) || 0);
+            if (Math.abs((box.scrollTop || 0) - target) > 4) { finish(); return; }
+            var index = Math.max(0, Math.min(AppState.processedSubtitles.length - 1, Number(position.index) || 0));
+            var anchor = box.querySelector('.row[data-index="' + index + '"]');
+            if (!anchor) { finish(); return; }
+            var desiredDelta = isFinite(Number(position.delta)) ? Number(position.delta) : 0;
+            var currentDelta = anchor.getBoundingClientRect().top - box.getBoundingClientRect().top;
+            if (Math.abs(currentDelta - desiredDelta) < 1) { finish(); return; }
+            if (_topPad > 0 || SUB_WIN_START > 0) {
+              var nextPad = _topPad + desiredDelta - currentDelta;
+              if (nextPad >= 0) {
+                _topPad = nextPad;
+                _applyPads();
+                box.scrollTop = target;
+              }
+            } else {
+              box.scrollTop = Math.max(0, (box.scrollTop || 0) + currentDelta - desiredDelta);
+            }
+            _restoreSkip = Date.now();
+            _lastSessionPosition = { index: index, scrollTop: box.scrollTop || 0, delta: desiredDelta };
+            if (tries < 4) setTimeout(refresh, 450);
+            else finish();
+          }
+          setTimeout(refresh, 300);
+          if (document.fonts && document.fonts.ready) document.fonts.ready.then(refresh).catch(function () { });
+        }
+
+        function applyRestoredReadingSettings(state) {
+          function flag(value, fallback) { return typeof value === 'boolean' ? value : fallback; }
+          AppState.bilingualEnabled = flag(state.bilingualEnabled, AppState.bilingualEnabled);
+          AppState.notesVisible = flag(state.notesVisible, AppState.notesVisible);
+          AppState.furiganaEnabled = flag(state.furiganaEnabled, AppState.furiganaEnabled);
+          AppState.dictEnabled = flag(state.dictEnabled, AppState.dictEnabled);
+          document.body.classList.toggle('single-language', !AppState.bilingualEnabled);
+          document.body.classList.toggle('hide-notes', !AppState.notesVisible);
+          document.body.classList.toggle('hide-furigana', !AppState.furiganaEnabled);
+          var tn = document.getElementById('toggleNotesBtn');
+          var fg = document.getElementById('furiganaBtn');
+          var bl = document.getElementById('bilingualBtn');
+          if (tn) tn.textContent = AppState.notesVisible ? '隐藏笔记' : '显示笔记';
+          if (fg) fg.textContent = AppState.furiganaEnabled ? '隐藏注音' : '显示注音';
+          if (bl) bl.textContent = AppState.bilingualEnabled ? '单语显示' : '双语显示';
+          var sn = document.getElementById('swNotes');
+          var sf = document.getElementById('swFurigana');
+          var sd = document.getElementById('swDict');
+          var sb = document.getElementById('swBilingual');
+          if (sn) sn.checked = AppState.notesVisible;
+          if (sf) sf.checked = AppState.furiganaEnabled;
+          if (sd) sd.checked = AppState.dictEnabled;
+          if (sb) sb.checked = AppState.bilingualEnabled;
+        }
+
+        function syncRestoredFileSlot(num, data) {
+          var input = document.getElementById('fileInput' + num);
+          var label = document.getElementById('labelFile' + num);
+          var text = document.getElementById('textFile' + num);
+          var clear = document.getElementById('clearBtn' + num);
+          var has = !!(data && data.name && Array.isArray(data.subtitles) && data.subtitles.length);
+          if (input) input.value = '';
+          if (label) label.classList.toggle('has-file', has);
+          if (text) text.textContent = has ? data.name : (num === 1 ? '导入字幕文件' : '导入翻译文件');
+          if (clear) clear.style.display = has ? 'block' : 'none';
+        }
+
+        function scheduleSessionSave(filesChanged) {
+          if (!_sessionReady) return;
+          if (filesChanged) _sessionFilesDirty = true;
+          _sessionStateDirty = true;
+          if (_sessionSaveTimer) return;
+          _sessionSaveTimer = setTimeout(function () {
+            _sessionSaveTimer = 0;
+            saveSessionNow();
+          }, 1200);
+        }
+
+        function saveSessionNow(forceState) {
+          if (_sessionAnchorRefreshing) return Promise.resolve();
+          var hasFiles = !!(file1Data.subtitles.length || file2Data.subtitles.length);
+          if (forceState && hasFiles) _sessionStateDirty = true;
+          if (!_sessionReady || _sessionSaving || (!_sessionFilesDirty && !_sessionStateDirty)) return Promise.resolve();
+          var saveFiles = _sessionFilesDirty;
+          var saveState = _sessionStateDirty;
+          _sessionFilesDirty = false;
+          _sessionStateDirty = false;
+          _sessionSaving = true;
+          var filesRecord = {
+            version: 1,
+            savedAt: Date.now(),
+            file1: { name: file1Data.name, subtitles: file1Data.subtitles },
+            file2: { name: file2Data.name, subtitles: file2Data.subtitles }
+          };
+          var stateRecord = {
+            version: 1,
+            savedAt: Date.now(),
+            currentFileName: AppState.currentFileName,
+            notesData: Object.assign({}, AppState.notesData),
+            bilingualEnabled: !!AppState.bilingualEnabled,
+            notesVisible: !!AppState.notesVisible,
+            furiganaEnabled: !!AppState.furiganaEnabled,
+            dictEnabled: !!AppState.dictEnabled,
+            mergeOffsetSec: Number(AppState.mergeOffsetSec) || 0,
+            position: captureReadingPosition()
+          };
+          return withSessionStore('readwrite', function (store) {
+            if (!hasFiles) {
+              store.delete('files');
+              store.delete('state');
+            } else {
+              if (saveFiles) store.put(filesRecord, 'files');
+              if (saveState) store.put(stateRecord, 'state');
+            }
+          }).then(function () {
+            _sessionSaving = false;
+            if (_sessionFilesDirty || _sessionStateDirty) scheduleSessionSave(false);
+          }).catch(function (err) {
+            _sessionSaving = false;
+            _sessionReady = false;
+            if (!_sessionWarned) {
+              _sessionWarned = true;
+              console.warn('自動保存目前無法使用，閱讀功能不受影響:', err);
+            }
+          });
+        }
+
+        function clearSavedSession() {
+          clearTimeout(_sessionSaveTimer);
+          _sessionSaveTimer = 0;
+          _sessionFilesDirty = false;
+          _sessionStateDirty = false;
+          _lastSessionPosition = { index: 0, scrollTop: 0, delta: 0 };
+          return withSessionStore('readwrite', function (store) {
+            store.delete('files');
+            store.delete('state');
+          }).catch(function (err) {
+            if (!_sessionWarned) {
+              _sessionWarned = true;
+              console.warn('清除自動保存失敗:', err);
+            }
+          });
+        }
+
+        function restoreSavedSession() {
+          if (_sessionRestoring) return Promise.resolve(false);
+          _sessionRestoring = true;
+          var epoch = AppState.renderEpoch || 0;
+          return Promise.all([getSessionRecord('files'), getSessionRecord('state')]).then(function (records) {
+            _sessionRestoring = false;
+            if (epoch !== (AppState.renderEpoch || 0)) { _sessionReady = true; return false; }
+            var files = records[0];
+            var state = records[1] || {};
+            if (!files || files.version !== 1 || !Array.isArray(files.file1 && files.file1.subtitles) || !Array.isArray(files.file2 && files.file2.subtitles)) {
+              _sessionReady = true;
+              return false;
+            }
+            file1Data = { name: files.file1.name || '', subtitles: files.file1.subtitles };
+            file2Data = { name: files.file2.name || '', subtitles: files.file2.subtitles };
+            if (!file1Data.subtitles.length && !file2Data.subtitles.length) {
+              syncRestoredFileSlot(1, file1Data);
+              syncRestoredFileSlot(2, file2Data);
+              _sessionReady = true;
+              return false;
+            }
+            syncRestoredFileSlot(1, file1Data);
+            syncRestoredFileSlot(2, file2Data);
+            _sessionReady = true;
+            return processAndDisplayData(state).then(function () {
+              scheduleSessionSave(false);
+              return true;
+            });
+          }).catch(function (err) {
+            _sessionRestoring = false;
+            _sessionReady = true;
+            if (!_sessionWarned) {
+              _sessionWarned = true;
+              console.warn('恢復上次閱讀進度失敗，已保留空白首頁:', err);
+            }
+            return false;
+          });
+        }
+
+        subtitlesContainer.addEventListener('scroll', function () { scheduleSessionSave(false); }, { passive: true });
+        window.addEventListener('scroll', function () { scheduleSessionSave(false); }, { passive: true });
+        setTimeout(restoreSavedSession, 0);
+
         // ==================== 按钮与汇出逻辑 ====================
         // 方案2：中文時間偏移滑桿（雙檔對齊用）
         (function setupOffsetSlider() {
@@ -5428,12 +6006,14 @@
           AppState.bilingualEnabled = !AppState.bilingualEnabled; this.textContent = AppState.bilingualEnabled ? '单语显示' : '双语显示';
           document.body.classList.toggle('single-language', !AppState.bilingualEnabled);
           document.querySelectorAll('.note-box').forEach(autoResizeTextarea);
+          scheduleSessionSave(false);
         });
 
         document.getElementById('toggleNotesBtn').addEventListener('click', function() {
           AppState.notesVisible = !AppState.notesVisible; this.textContent = AppState.notesVisible ? '隐藏笔记' : '显示笔记';
           document.body.classList.toggle('hide-notes', !AppState.notesVisible);
           AppState.notesVisible ? document.querySelectorAll('.note-box').forEach(autoResizeTextarea) : document.querySelectorAll('.text-box').forEach(t => t.style.height = 'auto');
+          scheduleSessionSave(false);
         });
         
         // 新增：平假名注音显示与隐藏切换监听
@@ -5448,6 +6028,7 @@
           // 手機關閉注音時一併釋放斷詞器＋外來語字典（兩者常駐數十 MB），避免與音訊／DOM 疊加把分頁記憶體擠爆→跳回首頁；重新開啟會按需重建
           if (isMobileView() && !AppState.furiganaEnabled) { try { releaseKuroMobile(); } catch (e) { } }
           document.querySelectorAll('.note-box').forEach(autoResizeTextarea);
+          scheduleSessionSave(false);
         });
 
         // ==================== 手機版設定預設：只開雙語，其餘三項待用戶開啟 ====================
@@ -5474,9 +6055,11 @@
         // 视窗尺寸变化会改变字幕框换行高度，笔记框需同步对齐
         window.addEventListener('resize', () => {
           if (AppState.notesVisible) document.querySelectorAll('.note-box').forEach(autoResizeTextarea);
+          scheduleSessionSave(false);
         });
         document.addEventListener('visibilitychange', function () {
           if (document.hidden) {
+            saveSessionNow(true);
             clearTimeout(_kuroRebuildTimer);
             _kuroRebuildTimer = 0;
             if (isMobileView()) {
@@ -5488,6 +6071,8 @@
         });
         window.addEventListener('pagehide', function () {
           _pageLeaving = true;
+          cancelSubtitleParsing();
+          saveSessionNow(true);
           clearTimeout(_kuroRebuildTimer);
           _kuroRebuildTimer = 0;
           try { stopPlayback(); } catch (e) { }
