@@ -328,8 +328,9 @@
           padding-right: 40px; 
           justify-content: center; text-align: center;
         }
-        .japanese-text { font-family: "Hiragino Maru Gothic ProN", "Noto Sans JP", "Yu Gothic", "YuGothic", "Noto Sans CJK JP", "Meiryo", "Hiragino Sans", sans-serif; font-weight: 400; font-size: 16px; color: #3a3a3a; margin-bottom: 2px; line-height: 1.9; text-align: left; flex: 1; min-width: 0; }
-        .jp-row { display: flex; align-items: center; gap: 6px; width: 100%; }
+        .japanese-text { display: inline; font-family: "Hiragino Maru Gothic ProN", "Noto Sans JP", "Yu Gothic", "YuGothic", "Noto Sans CJK JP", "Meiryo", "Hiragino Sans", sans-serif; font-weight: 400; font-size: 16px; color: #3a3a3a; margin-bottom: 2px; line-height: 1.9; text-align: left; }
+        .jp-row { display: flex; align-items: flex-start; gap: 6px; width: 100%; }
+        .jp-line { flex: 1; min-width: 0; text-align: left; }
         .chinese-text { font-family: "PingFang SC", "Noto Sans SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif; font-size: 14px; color: #666; border-top: 1px dashed #eee; padding-top: 2px; margin-top: 2px; line-height: 1.4; text-align: left; }
         .single-language .chinese-text { display: none; }
         .single-language .japanese-text { margin-bottom: 0; border: none; }
@@ -346,9 +347,12 @@
         }
         .action-btn:hover { background: #e2e8f0; color: #0f172a; }
         .copy-action {
+          display: inline-block; vertical-align: baseline; margin-left: 6px; white-space: nowrap;
+          opacity: 0; pointer-events: none;
           background: #fff; border: none; border-radius: 4px; padding: 3px 7px;
           cursor: pointer; font-size: 12px; line-height: 1.2; color: #666; font-weight: 400;
         }
+        .jp-line:hover .copy-action, .copy-action:focus-visible { opacity: 1; pointer-events: auto; }
         .copy-action:hover { background: #f5f5f5; color: #333; }
         .copy-action:active { background: #eee; }
         
@@ -402,7 +406,10 @@
           main { padding-top: calc(var(--header-height) + 16px); padding-bottom: 12px; }
           .subtitle { display: grid; grid-template-columns: auto 1fr; gap: 6px; align-items: start; padding: 8px 10px; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06); border: 1px solid rgba(0, 0, 0, 0.08); }
           .text-box { width: auto; flex: 1; min-width: 0; padding: 6px 10px; padding-right: 10px; height: auto; min-height: 34px; font-size: 16px; }
-          .row-actions { position: static; transform: none; right: auto; top: auto; width: auto; flex: 0 0 auto; justify-content: flex-end; margin: 0 0 0 6px; opacity: 1; }
+          .jp-row { gap: 3px; }
+          .row-actions { position: static; transform: none; right: auto; top: auto; width: auto; flex: 0 0 auto; justify-content: flex-end; margin: 0; opacity: 1; }
+          .action-btn { width: 26px; height: 26px; padding: 0; display: flex; align-items: center; justify-content: center; }
+          .copy-action { display: none; }
           .note-area { grid-column: 2; display: none; }
           .subtitle.has-written-note .note-area,
           .subtitle.note-open .note-area { display: flex; }
@@ -1903,6 +1910,9 @@
                 <label id="mpFollowLabel" style="font-size:12.5px;color:#6b6156;display:flex;align-items:center;gap:4px;"><input type="checkbox" id="mpFollow" checked /> 跟著播放自动卷</label>
             </div>
             <input id="mpFile" type="file" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.flac,.mp4,.webm,.mkv,.m4v" style="display: none;" />
+            <div class="mp-row" style="margin-top:6px;">
+                <button type="button" class="mp-btn ghost" id="mpSpeakAllBtn">🔊 系统朗读全文</button>
+            </div>
 
         <div class="mp-stage" id="mpStage">
         <audio id="mpAudio" class="mp-audio" controls preload="metadata"></audio>
@@ -2420,9 +2430,110 @@
         }
 
 
+        let fullSpeechActive = false;
+        let fullSpeechToken = 0;
+        let fullSpeechItems = [];
+        let fullSpeechIndex = 0;
+        let fullSpeechUtterance = null;
+
+        function setFullSpeechButton(active) {
+          const btn = document.getElementById('mpSpeakAllBtn');
+          if (!btn) return;
+          btn.textContent = active ? '⏹ 停止朗读' : '🔊 系统朗读全文';
+          btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        }
+
+        function stopFullSpeech() {
+          fullSpeechToken++;
+          fullSpeechActive = false;
+          fullSpeechItems = [];
+          fullSpeechIndex = 0;
+          if ('speechSynthesis' in window) {
+            try { window.speechSynthesis.cancel(); } catch (e) { }
+          }
+          if (fullSpeechUtterance && AppState.currentUtterance === fullSpeechUtterance) {
+            AppState.currentUtterance = null;
+          }
+          fullSpeechUtterance = null;
+          setFullSpeechButton(false);
+        }
+
+        function speakFullSpeechNext(token) {
+          if (!fullSpeechActive || token !== fullSpeechToken) return;
+          if (fullSpeechIndex >= fullSpeechItems.length) {
+            stopFullSpeech();
+            return;
+          }
+          const text = fullSpeechItems[fullSpeechIndex++];
+          const u = new SpeechSynthesisUtterance(text);
+          if (pickSpeechLang(text) === 'en-US') {
+            const v = pickEnglishVoice();
+            if (v) { u.voice = v; u.lang = v.lang; }
+            else { u.lang = 'en-US'; }
+          } else if (isJapaneseText(text)) {
+            const v = pickJapaneseVoice();
+            if (v) { u.voice = v; u.lang = v.lang; }
+            else { u.lang = 'ja-JP'; }
+          } else {
+            u.lang = 'ja-JP';
+          }
+          u.rate = 0.9;
+          fullSpeechUtterance = u;
+          AppState.currentUtterance = u;
+          u.onend = function () {
+            if (token !== fullSpeechToken) return;
+            fullSpeechUtterance = null;
+            AppState.currentUtterance = null;
+            speakFullSpeechNext(token);
+          };
+          u.onerror = function (event) {
+            if (token !== fullSpeechToken) return;
+            const reason = event && event.error;
+            stopFullSpeech();
+            if (reason && reason !== 'canceled' && reason !== 'interrupted') {
+              medErr('系统朗读失败，请稍后再试。');
+            }
+          };
+          try { window.speechSynthesis.speak(u); }
+          catch (e) {
+            stopFullSpeech();
+            medErr('系统朗读失败，请稍后再试。');
+          }
+        }
+
+        window.speakFullText = function () {
+          if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') {
+            alert('您的浏览器不支持语音朗读功能');
+            return;
+          }
+          if (fullSpeechActive) {
+            stopFullSpeech();
+            return;
+          }
+          const items = AppState.processedSubtitles
+            .map(sub => sub.japanese || sub.originalText || '')
+            .map(text => String(text).trim())
+            .filter(Boolean);
+          if (!items.length) {
+            medErr('尚未加载字幕，无法朗读全文。');
+            return;
+          }
+          medErr('');
+          stopFullSpeech();
+          const token = fullSpeechToken;
+          fullSpeechActive = true;
+          fullSpeechItems = items;
+          fullSpeechIndex = 0;
+          setFullSpeechButton(true);
+          const audio = medEl();
+          if (audio) { try { audio.pause(); } catch (e) { } }
+          setTimeout(() => speakFullSpeechNext(token), 30);
+        };
+
         window.speakText = function(btn) {
            const text = btn.getAttribute('data-text');
            if (!text) return;
+           stopFullSpeech();
            if ('speechSynthesis' in window) {
              window.speechSynthesis.cancel(); 
              const u = new SpeechSynthesisUtterance(text);
@@ -3355,6 +3466,7 @@
         }
         function loadMediaUrl(url, opt) {
             opt = opt || {};
+            stopFullSpeech();
             MP.token++;
             MP.audioDelaySec = 0; try { mpDelaySync(true); } catch (e) {};   // 新音频：音讯偏移归零，避免影响新内容
             medErr(''); showFix(''); medStatus('');
@@ -4971,6 +5083,8 @@
             });
             var pb = document.getElementById('mpPickBtn');
             if (pb) pb.addEventListener('click', function () { var f = document.getElementById('mpFile'); if (f) f.click(); });
+            var sab = document.getElementById('mpSpeakAllBtn');
+            if (sab) sab.addEventListener('click', function () { window.speakFullText(); });
             // 上次记的音讯偏移沿用（−1 秒 ～ ±1 分钟，负＝提前、正＝延后）
             try {
                 var dvs = localStorage.getItem('xiaoye_media_delay_v1');
@@ -4998,8 +5112,8 @@
                 <span class="row-badge" title="点这里把音频跳到这句" onclick="seekToSubtitle(${originalIndex})">${originalIndex + 1}</span>
                 <div class="text-box">
                   <div class="jp-row">
-                    <div class="japanese-text">${jp}</div>
-<div class="row-actions"><button type="button" class="action-btn" data-text="${escapeHtml(sub.japanese || sub.originalText)}" onclick="speakText(this)" title="朗读这句">🔊</button><button type="button" class="copy-action" onclick="copySubtitleText(${originalIndex})" title="复制这句日语">复制</button></div>
+                    <div class="jp-line"><span class="japanese-text">${jp}</span><button type="button" class="copy-action" onclick="copySubtitleText(${originalIndex})" title="复制这句日语">复制</button></div>
+                    <div class="row-actions"><button type="button" class="action-btn" data-text="${escapeHtml(sub.japanese || sub.originalText)}" onclick="speakText(this)" title="朗读这句">🔊</button></div>
                   </div>
                   ${sub.chinese ? `<div class="chinese-text">${highlightZh}</div>` : ''}
                 </div>
@@ -6186,7 +6300,7 @@
             // ===== 小屏手勢：輕點＝跳到該句；長按＝查詞 =====
             // （原本點到 .wf-word 就彈詞典面板並 return，導致小屏永遠跳不了句、詞典卻一直彈出）
             var SMALL_Q = '(max-width: 900px)';
-            var lp = { timer: 0, fired: false, tapHandled: false, moved: false, x: 0, y: 0, t0: 0, word: null, idx: -1 };
+            var lp = { timer: 0, fired: false, tapHandled: false, moved: false, interactive: false, x: 0, y: 0, t0: 0, word: null, idx: -1 };
             function smSmall() { return window.matchMedia(SMALL_Q).matches; }
             function smDictLookup(word) {
                 if (!word || !AppState.dictEnabled || typeof window.dictSearch !== 'function') return;
@@ -6212,6 +6326,8 @@
             subElRoot.addEventListener('touchstart', function (e) {
                 lp.fired = false; lp.tapHandled = false; lp.moved = false;
                 if (!smSmall()) { lp.word = null; lp.idx = -1; return; }
+              lp.interactive = !!e.target.closest('.note-box, button, .row-actions, .row-badge, textarea, input, select');
+              if (lp.interactive) { lp.word = null; lp.idx = -1; return; }
                 var row = e.target.closest('.row');
                 var ri = row ? parseInt(row.getAttribute('data-index'), 10) : -1;
                 lp.idx = isNaN(ri) ? -1 : ri;
@@ -6237,6 +6353,7 @@
             }, { passive: true });
             subElRoot.addEventListener('touchend', function () {
                 clearTimeout(lp.timer); lp.timer = 0;
+                if (lp.interactive) { lp.interactive = false; lp.word = null; lp.idx = -1; return; }
                 if (!lp.fired) lp.word = null;
                 // 小屏輕點（短暫、沒滑動、沒觸發長按）→ 直接跳句，不依賴 iOS 的 click
                 if (smSmall() && !lp.fired && !lp.moved && lp.idx >= 0 && (Date.now() - lp.t0) < 500) {
@@ -6245,11 +6362,12 @@
                 }
             }, { passive: true });
             subElRoot.addEventListener('touchcancel', function () {
-                clearTimeout(lp.timer); lp.timer = 0; lp.word = null; lp.idx = -1;
+                clearTimeout(lp.timer); lp.timer = 0; lp.word = null; lp.idx = -1; lp.interactive = false;
             }, { passive: true });
 
             subElRoot.addEventListener('click', function (e) {
                 // 長按已查詞、或 touchend 已跳句：忽略隨之而來的 click，避免重複觸發
+                if (lp.interactive) { lp.interactive = false; return; }
                 if (lp.fired || lp.tapHandled) { lp.fired = false; lp.tapHandled = false; lp.word = null; return; }
                 var rt = e.target.closest('rt');          // 只點擊「注音」本身才開啟修改
                 if (!rt) {
