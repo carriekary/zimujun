@@ -816,6 +816,7 @@
         #vocabInline .vi-speak { border: none; background: none; cursor: pointer; font-size: 14px; color: #c08a3e; padding: 0 2px; flex: none; }
         #vocabInline .vi-speak:hover { color: var(--vermillion, #b02430); }
         #vocabInline .vi-gloss { font-size: 12.5px; color: #8a8073; margin-top: 2px; }
+        #vocabInline .vi-jp { font-size: 13px; color: #3a342b; margin-top: 6px; line-height: 1.6; }
         #vocabInline .vi-zh { font-size: 13px; color: #6b6355; margin-top: 3px; }
         #vocabInline .vi-card-meta { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 10px; font-size: 11.5px; color: #a89e8e; }
         #vocabInline .vi-card-actions { margin-top: 10px; display: flex; justify-content: flex-end; align-items: center; gap: 8px; flex-wrap: wrap; }
@@ -5276,7 +5277,7 @@
             }
         }
         // 渲染 [from, to) 區間的行；prepend=true 時插到最前面（往回補），否則接在最後（向前補）
-        function renderRange(from, to, prepend) {
+        function renderRange(from, to, prepend, deferPad) {
             if (subBoxHidden()) return;
             from = Math.max(0, from); to = Math.min(AppState.filteredData.length, to);
             if (to <= from) return;
@@ -5285,7 +5286,7 @@
             var html = items.map(createSubtitleRowHTML).join('');
             // spacer 補償一律用「scrollHeight 實際差值」（含 margin 折疊），而非 getBoundingClientRect 高度（不含 margin）。
             // 後者每行漏算 6px margin，增刪行累積後總高漂移、瀏覽器夾制 scrollTop → 滑動時字幕往回跳。實際差值可保證總高不變。
-            var shBefore = box.scrollHeight;
+            var shBefore = deferPad ? 0 : box.scrollHeight;
             if (prepend) {
                 var first = box.querySelector('.row');
                 if (first) first.insertAdjacentHTML('beforebegin', html);
@@ -5305,12 +5306,14 @@
                 autoResizeTextareasBatch(nbs);
             }
             if (prepend) {
-                // 量剛插入行的實際總高（含 margin），從 top-spacer 扣除 → 總高度不變、scrollTop 不動，視覺位置自動保持
-                var addedH = box.scrollHeight - shBefore;
-                if (addedH < 0) addedH = 0;
-                _topPad = Math.max(0, _topPad - addedH);
+                if (!deferPad) {
+                    // 量剛插入行的實際總高（含 margin），從 top-spacer 扣除 → 總高度不變、scrollTop 不動，視覺位置自動保持
+                    var addedH = box.scrollHeight - shBefore;
+                    if (addedH < 0) addedH = 0;
+                    _topPad = Math.max(0, _topPad - addedH);
+                    _applyPads();
+                }
                 if (from === 0) _topPad = 0;   // 視窗已到第 0 行：上方無裁切行，spacer 必為 0（消除邊界 margin 折疊殘留）
-                _applyPads();
                 SUB_WIN_START = from;
             } else {
                 SUB_WIN_END = to;
@@ -5469,17 +5472,114 @@
             // 快速往上捲／一下跳到頂時，單次只補 50 行會來不及覆蓋視窗 → 停在空白 spacer（看似字幕跳回開頭／消失）。
             // 改為連續補到「視窗頂部已落在真實行上」或回到第 0 行為止；單次上限 6 批避免一次灌爆 DOM，
             // 仍不足則排一次後續 scroll work 接續補（每輪都有裁切保持 DOM 有界，winStart 嚴格遞減必終止）。
-            var guard = 0;
+            // 原做法每補一批都在 renderRange 裡讀兩次 scrollHeight（插入前/後），最多 6 批＝12 次強制排版。
+            // 改為整輪只讀一次總高度差：各批先插入但延後 spacer 調整（deferPad），最後一次扣掉、一次寫 spacer。
+            var guard = 0, didRender = false, shBefore = 0;
             while (SUB_WIN_START > 0 && box.scrollTop < _topPad + 120 && guard < 6) {
+                if (!didRender) shBefore = box.scrollHeight;
                 var prevStart = SUB_WIN_START;
                 var from = Math.max(0, SUB_WIN_START - SUB_CHUNK);
-                renderRange(from, SUB_WIN_START, true);
+                renderRange(from, SUB_WIN_START, true, true);
+                didRender = true;
                 guard++;
                 if (SUB_WIN_START === prevStart || from === 0) break;
+            }
+            if (didRender) {
+                if (SUB_WIN_START === 0) _topPad = 0;
+                else {
+                    var addedH = box.scrollHeight - shBefore;
+                    if (addedH > 0) _topPad = Math.max(0, _topPad - addedH);
+                }
+                _applyPads();
+                _feedGeom = null;   // DOM 變了，觸底快取失效
             }
             if (SUB_WIN_START > 0 && box.scrollTop < _topPad + 120) {
                 setTimeout(function () { try { box.dispatchEvent(new Event('scroll')); } catch (e) { } }, 0);
             }
+        }
+
+        // ---------- 滚动收尾：一次读 rect、一次写删除 ----------
+        // 舊做法在 _runScrollWork 裡接連呼叫 trimOffscreenTop / trimOffscreenBottom / _enforceDomCap，
+        // 三者各自 querySelectorAll + getBoundingClientRect + scrollHeight，讀寫交錯造成多次強制同步排版，
+        // 中低端手機每次手指停下來都會頓一下。這裡把「量位置」與「刪行」拆開：先一次讀完全部 row 的 rect，
+        // 再一次決定並移除上下多餘行，最後統一更新 spacer 與視窗狀態。
+        function _batchTrimOffscreen() {
+            if (AppState.searchActive || subBoxHidden()) return;
+            var box = subBox(); if (!box) return;
+            var rows = box.querySelectorAll('.row');
+            if (!rows.length) return;
+            var scrollable = box.scrollHeight > box.clientHeight + 4;
+            var boxRect = scrollable ? box.getBoundingClientRect() : null;
+            var viewTop = boxRect ? boxRect.top : 0;
+            var viewBottom = boxRect ? boxRect.bottom : Infinity;
+            var rects = [], i;
+            for (i = 0; i < rows.length; i++) rects.push(rows[i].getBoundingClientRect());
+
+            var topIdx = Infinity, bottomIdx = -1;
+            for (i = 0; i < rows.length; i++) {
+                if (topIdx === Infinity && rects[i].bottom >= viewTop - 8) {
+                    topIdx = parseInt(rows[i].getAttribute('data-index'), 10);
+                }
+                if (rects[i].top <= viewBottom + 8) {
+                    bottomIdx = parseInt(rows[i].getAttribute('data-index'), 10);
+                }
+            }
+            if (bottomIdx < 0 && rects[0].top > viewBottom + 8) {
+                bottomIdx = parseInt(rows[0].getAttribute('data-index'), 10);
+            }
+            if (topIdx === Infinity && bottomIdx < 0) return;
+
+            var lo = topIdx === Infinity ? 0 : Math.max(0, topIdx - SUB_KEEP_ABOVE);
+            var hi = bottomIdx + SUB_KEEP_BELOW;
+            var toRemoveTop = [], toRemoveBottom = [], minIdx = Infinity, maxIdx = -1;
+            for (i = 0; i < rows.length; i++) {
+                var idx = parseInt(rows[i].getAttribute('data-index'), 10);
+                if (idx < lo) {
+                    if (rects[i].bottom < viewTop - 8) {
+                        try { var nb = rows[i].querySelector('.note-box'); if (nb) saveNote(nb); } catch (e2) { }
+                        toRemoveTop.push(rows[i]);
+                    } else if (idx < minIdx) minIdx = idx;
+                } else if (idx < minIdx) minIdx = idx;
+
+                if (idx > hi) {
+                    if (rects[i].top > viewBottom + 8) {
+                        try { var nb2 = rows[i].querySelector('.note-box'); if (nb2) saveNote(nb2); } catch (e3) { }
+                        toRemoveBottom.push(rows[i]);
+                    } else if (idx > maxIdx) maxIdx = idx;
+                } else if (idx > maxIdx) maxIdx = idx;
+            }
+            if (!toRemoveTop.length && !toRemoveBottom.length) return;
+
+            // 上方裁掉的行要用 spacer 補回高度；下方裁掉的行在視窗外，不能補，否則总高漂移。
+            // 仍只有「一次讀全部 rect」，寫入分成兩小批以便各自量 scrollHeight 差值。
+            if (toRemoveTop.length) {
+                var shBefore = box.scrollHeight;
+                for (i = 0; i < toRemoveTop.length; i++) box.removeChild(toRemoveTop[i]);
+                var freed = shBefore - box.scrollHeight;
+                if (freed > 0) _topPad += freed;
+                _applyPads();
+            }
+            for (i = 0; i < toRemoveBottom.length; i++) box.removeChild(toRemoveBottom[i]);
+            if (minIdx !== Infinity && minIdx > SUB_WIN_START) SUB_WIN_START = minIdx;
+            if (maxIdx >= 0 && maxIdx + 1 < SUB_WIN_END) { SUB_WIN_END = maxIdx + 1; AppState.renderedCount = SUB_WIN_END; }
+            _feedGeom = null;   // DOM 變了，觸底快取失效
+        }
+
+        // ---------- 觸底判定快取 ----------
+        // 原本在 insertAdjacentHTML 後立刻用 setTimeout(0) 讀 scrollHeight 判斷是否觸底，
+        // 等於在排版還沒乾淨時強制同步 layout（實測是中低端手機最大的單一卡點）。
+        // 改成快取捲動事件已量到的幾何值；插入新行後改由下一幀再讀，避開強制排版。
+        var _feedGeom = null;
+        function _refreshFeedGeom(box, full) {
+            if (!box) return null;
+            // 捲動事件每幀都發生：這裡只更新便宜的 scrollTop，不碰 scrollHeight/clientHeight，
+            // 避免把強制排版挪到每一幀。完整量測只在滾動停止（_runScrollWork）或快取失效時做。
+            if (_feedGeom && !full) { _feedGeom.top = box.scrollTop; return _feedGeom; }
+            _feedGeom = { top: box.scrollTop, ch: box.clientHeight, sh: box.scrollHeight };
+            return _feedGeom;
+        }
+        function _feedGeomOf(box) {
+            return _feedGeom || _refreshFeedGeom(box);
         }
 
         function renderNextBatch(force) {
@@ -5512,14 +5612,21 @@
             _enforceDomCap();   // 硬性 DOM 行數上限：spacer 方案下防止觸底續載正回饋把整部劇 DOM 灌爆記憶體
             // 字幕改成框內滾動後，整頁滾動不再能帶出新的批次，所以在框底接力補載
             // （自動跟句的程序化滾動進行中時不接力——否則播放中會把整部劇的 DOM 一次灌進來）
-            if (!_autoScrolling) setTimeout(feedSubtitlesIfNearBottom, 0);
+            if (!_autoScrolling) {
+                _feedGeom = null;   // 新行已插入，舊快取作廢
+                // 等排版乾淨後再量（連續兩幀），避免在 setTimeout(0) 裡強制同步排版。
+                requestAnimationFrame(function () {
+                    requestAnimationFrame(function () { feedSubtitlesIfNearBottom(); });
+                });
+            }
         }
         var _feedGuard = 0;
         function feedSubtitlesIfNearBottom() {
             if (_autoScrolling || subBoxHidden()) return;   // 自动跟句滚动中／字幕被內嵌視圖隱藏：不要因接近底部而疯狂预载
             var _box = document.getElementById('subtitles');
             if (!_box || _feedGuard > 40) return;
-            if (_box.scrollTop + _box.clientHeight >= _box.scrollHeight - 500) {
+            var g = _feedGeomOf(_box);
+            if (g.top + g.ch >= g.sh - 500) {
                 _feedGuard++;
                 renderNextBatch();
             }
@@ -5539,11 +5646,11 @@
             function _runScrollWork() {
                 if (_autoScrolling || subBoxHidden()) return;
                 if (_restoreSkip && Date.now() - _restoreSkip < 400) { _restoreSkip = 0; return; }   // 剛還原視圖：跳過一次，避免補→裁震盪凍結
-                if (_box.scrollTop + _box.clientHeight >= _box.scrollHeight - 400) renderNextBatch();
+                var g = _refreshFeedGeom(_box, true);   // 停在這裡時排版已穩定，讀一次就夠
+                if (g.top + g.ch >= g.sh - 400) renderNextBatch();
                 maybeUnTrim();      // 往回捲到頂部邊緣時，自動把上面的行補回來
-                trimOffscreenTop(); // 手動瀏覽：把視窗上方的行裁掉，保持 DOM 有界
-                trimOffscreenBottom(); // 手動瀏覽：把視窗下方的行裁掉，避免往上捲時 DOM 無限增長
-                _enforceDomCap();   // DOM 行數硬上限保護（連續下滑時也保持有界，避免記憶體爆）
+                _batchTrimOffscreen(); // 上/下多餘行一次讀、一次刪（原本 trimOffscreenTop + trimOffscreenBottom 兩輪讀寫）
+                _enforceDomCap();   // DOM 行數硬上限保護（通常不動作；超過 260 行才會再裁一次）
             }
             function _schedule() {
                 var now = Date.now();
@@ -5556,11 +5663,13 @@
             }
             _box.addEventListener('scroll', function () {
                 if (_autoScrolling) return;   // 自动跟句滚动中：跳过，避免边滚边无限预载
+                _refreshFeedGeom(_box);       // 捲動事件的 layout 已算好，趁機更新快取，不留给定時器去強制讀
                 _schedule();
             }, { passive: true });
             // 手機若為整頁滾動（框本身不可滾），用 window 滾動事件接手
             window.addEventListener('scroll', function () {
                 if (_autoScrolling) return;
+                _refreshFeedGeom(_box);
                 _schedule();
             }, { passive: true });
             // 底部無限載入：併入同一套節流，避免觸底時每幀 insertAdjacentHTML 造成掉幀
@@ -7028,6 +7137,7 @@
               +   '<button class="vi-speak" type="button" data-speak="' + escapeHtml(word) + '" title="朗读">🔊</button>'
               + '</div>'
               + gloss
+              + (en.sentence ? '<div class="vi-jp">' + escapeHtml(en.sentence) + '</div>' : '')
               + (en.sentenceZh ? '<div class="vi-zh">' + escapeHtml(en.sentenceZh) + '</div>' : '')
               + '<div class="vi-card-meta">'
               +   '<span>📁 来源：' + escapeHtml(en.sourceFile || '未知文件') + '</span>'
@@ -7427,7 +7537,12 @@
               rpRenderChips(); rpRenderList();
             });
             var sortEl = irE('rpSort');
-            if (sortEl) sortEl.addEventListener('change', function () { rpSort = this.value; rpRenderList(); });
+            if (sortEl) sortEl.addEventListener('change', function () {
+              rpSort = this.value;
+              rvOrder = rpSort === 'seq' ? 'seq' : 'smart';
+              syncRiMode();
+              rpRenderList();
+            });
             var backBtn = irE('rpBackBtn');
             if (backBtn) backBtn.addEventListener('click', function () { showPlan(); });
             var irHint = irE('irHint'); if (irHint) irHint.addEventListener('click', irReveal);
@@ -7465,6 +7580,10 @@
             Array.prototype.forEach.call(ri.querySelectorAll('input[name="rvMode"]'), function (r) {
               r.addEventListener('change', function () {
                 rvOrder = this.value;
+                rpSort = rvOrder === 'seq' ? 'seq' : 'due';
+                var sortEl = irE('rpSort');
+                if (sortEl) sortEl.value = rpSort;
+                rpRenderList();
                 if (!ri.hidden) { queue = irBuildQueue(); pos = 0; irShowCard(); }
               });
             });
