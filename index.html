@@ -1425,7 +1425,7 @@
 
             <div class="offset-control" id="offsetControl" title="日文檔與中文檔時間碼有整體偏差時，拖動此滑桿把中文整體前／後移 N 秒來對齊">
               <span class="offset-label">中文時間偏移</span>
-              <input type="range" id="offsetSlider" min="-30" max="30" step="0.5" value="0" />
+              <input type="range" id="offsetSlider" min="-60" max="60" step="0.5" value="0" />
               <span class="offset-value" id="offsetValue">0.0s</span>
               <button type="button" class="offset-reset" id="offsetReset">重置</button>
             </div>
@@ -2613,7 +2613,8 @@
 
             AppState.currentFileName = `${file1Data.name} + ${file2Data.name}`;
             // 新載入雙檔時先把偏移歸零，並顯示微調控制
-            AppState.mergeOffsetSec = restoring ? (Number(restoreState.mergeOffsetSec) || 0) : 0;
+            var restoredOffset = restoring ? (Number(restoreState.mergeOffsetSec) || 0) : 0;
+            AppState.mergeOffsetSec = Math.max(-60, Math.min(60, restoredOffset));   // 滑桿範圍 ±60s，還原時一併鉗制
             const slider = document.getElementById('offsetSlider');
             if (slider) {
               slider.value = String(AppState.mergeOffsetSec);
