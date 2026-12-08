@@ -369,7 +369,7 @@
         .note-box:focus { outline: none; border-color: #4CAF50; background: #fff; box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.2); }
         
         .file-info { position: fixed; bottom: 66px; right: 20px; background: rgba(255, 255, 255, 0.95); padding: 8px 12px; border-radius: 6px; font-size: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.15); z-index: 100; border: 1px solid #ddd; max-width: 300px; pointer-events: none; }
-        .highlight { background: #ffff00; color: #d32f2f; font-weight: 700; padding: 0 2px; border-radius: 2px; }
+        .highlight { background: #ffe45e; color: #b02430; font-weight: 700; padding: 0 3px; border-radius: 3px; box-shadow: 0 0 0 1px rgba(176, 36, 48, .25); }
         
         .button-container { position: fixed; bottom: 20px; right: 20px; display: flex; gap: 10px; z-index: 1000; align-items: flex-end; }
         .import-btn { background: #28a745; color: white; border: none; padding: 10px 18px; border-radius: 20px; cursor: pointer; font-size: 14px; font-weight: bold; box-shadow: 0 4px 10px rgba(0,0,0,0.15); }
@@ -566,7 +566,7 @@
         }
         .action-btn:hover { background: var(--voice-hover-bg); color: var(--voice-hover-color); border-color: var(--voice-hover-border); }
 
-        .highlight { background: #f7e8c3; color: #8a5e1f; font-weight: 700; padding: 0 3px; border-radius: 2px; }
+        .highlight { background: #ffe45e; color: #b02430; font-weight: 700; padding: 0 3px; border-radius: 3px; box-shadow: 0 0 0 1px rgba(176, 36, 48, .25); }
 
         .button-container { gap: 12px; }
         .import-btn { background: var(--vermillion); border-radius: 6px; box-shadow: none; }
@@ -1913,6 +1913,9 @@
             <input id="mpFile" type="file" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.flac,.mp4,.webm,.mkv,.m4v" style="display: none;" />
             <div class="mp-row" style="margin-top:6px;">
                 <button type="button" class="mp-btn ghost" id="mpSpeakAllBtn">🔊 系统朗读全文</button>
+                <select id="mpVoiceSel" class="mp-input" style="flex:1 1 220px;" title="朗读声音：选一个系统语音，全文朗读与单句 🔊 都会用它；选「自动」则沿用系统挑选">
+                  <option value="">🔊 朗读声音：自动</option>
+                </select>
             </div>
 
         <div class="mp-stage" id="mpStage">
@@ -2046,17 +2049,27 @@
         function isAudioPlaying() { var v = document.getElementById('mpAudio'); return !!(v && v.src && !v.paused && !v.ended); }
         var kuroGen = 0;   // 斷詞器釋放世代：手機播放中釋放時 +1，讓「釋放前已在載入」的那次完成後作廢，不會又把字典留回記憶體
         // 手機播放中釋放斷詞器：kuromoji 字典 trie＋連線矩陣常駐數十 MB，與音訊緩衝疊加會把分頁記憶體擠爆→被系統殺掉重載（跳回首頁）。
-        // 播放時先釋放、暫停後按需重建；注音在播放期間暫時退化為純文字，暫停即恢復。大屏不呼叫此函式。
-        function releaseKuroMobile() { kuroGen++; kuro = null; isKuroshiroReady = false; releaseLoanwordsMobile(); }
-        // 暫停後「延遲一點」再重建：單句練習會快速 play/pause 交替，若每次暫停都立刻重載字典會反复抖動。
-        // 1.2s 內又開始播就取消重建；只有真正停下來的暫停才重建斷詞器、恢復可見行注音。
+        // 播放時先釋放；暫停「不立刻」重建（見下方 scheduleKuroRebuildMobile），避免 play/pause 交替時 2MB↔41MB 反覆震盪把 iOS WebContent 擠爆。
+        var _kuroRebuildPending = false;   // 暫停後標記「待重建」，但不在暫停當下花 40MB 重建字典
+        function releaseKuroMobile() { kuroGen++; kuro = null; isKuroshiroReady = false; _kuroRebuildPending = false; releaseLoanwordsMobile(); }
+        // 暫停/播完/回前台時「只標記、不重建」：單句練習常快速 play/pause 交替，
+        // 若每次暫停都重載 40MB 字典，舊字典尚未回收又灌一份進來，瞬間峰值最容易讓 Safari 顯示「無法開啟頁面」。
+        // 真正重建留到使用者「實際滾動字幕／點句」時才做（見 maybeRebuildKuroOnDemand）；
+        // 暫停時畫面上已生成的注音 DOM 不會被清掉，所以目前看到的注音仍在，只是新捲到的行要等重建。
         var _kuroRebuildTimer = 0;
         var _pageLeaving = false;
         function scheduleKuroRebuildMobile() {
             clearTimeout(_kuroRebuildTimer);
             _kuroRebuildTimer = 0;
             if (_pageLeaving || !isMobileView() || document.hidden || !AppState.furiganaEnabled || !AppState.processedSubtitles.length) return;
-            _kuroRebuildTimer = setTimeout(function () { _kuroRebuildTimer = 0; if (!document.hidden && !isAudioPlaying()) { try { initKuromoji(); } catch (e) { } } }, 1200);
+            _kuroRebuildPending = true;   // 不設 timer：等使用者真的開始瀏覽字幕才重建
+        }
+        // 按需重建：使用者開始滾動/點句時，若注音仍開著但字典已被釋放，此刻才重建一次。
+        function maybeRebuildKuroOnDemand() {
+            if (!isMobileView() || !_kuroRebuildPending || _pageLeaving || document.hidden) return;
+            if (!AppState.furiganaEnabled || isKuroshiroReady || kuroLoading || isAudioPlaying()) return;
+            _kuroRebuildPending = false;
+            try { initKuromoji(); } catch (e) { }
         }
 
         const KURO_DICT_SOURCES = [
@@ -2199,7 +2212,8 @@
                         if (!_pageLeaving && !isAudioPlaying() && !document.hidden && AppState.furiganaEnabled) {
                             clearInterval(_kc);
                             window.__kuroRetry = false;
-                            try { initKuromoji(); } catch (e) { }
+                            // 暫停後同樣「只標記、不立刻重建」：等使用者滾動字幕才補注音，避免 40MB 震盪
+                            try { scheduleKuroRebuildMobile(); } catch (e) { }
                         }
                     }, 2500);
                 }
@@ -2406,12 +2420,58 @@
 
         // 預載語音清單（部分瀏覽器非同步載入，需監聽 onvoiceschanged）
         let cachedVoices = [];
+        let preferredVoiceURI = '';
+        try { preferredVoiceURI = localStorage.getItem('xiaoye_speech_voice_v1') || ''; } catch (e) { }
+        function getPreferredVoice() {
+          if (!preferredVoiceURI || !cachedVoices.length) return null;
+          return cachedVoices.find(v => v.voiceURI === preferredVoiceURI)
+              || cachedVoices.find(v => v.name === preferredVoiceURI) || null;
+        }
+        function fillVoiceSelect() {
+          const sel = document.getElementById('mpVoiceSel');
+          if (!sel) return;
+          const cur = preferredVoiceURI;
+          const groups = [
+            { label: '日文', test: v => /^ja(-|$)/i.test(v.lang) },
+            { label: '中文', test: v => /^zh(-|$)/i.test(v.lang) },
+            { label: '英文', test: v => /^en(-|$)/i.test(v.lang) },
+            { label: '其他', test: () => true }
+          ];
+          let html = '<option value="">🔊 朗读声音：自动（系统挑选）</option>';
+          const used = new Set();
+          groups.forEach(g => {
+            const items = cachedVoices.filter(v => !used.has(v) && g.test(v));
+            items.forEach(v => used.add(v));
+            if (!items.length) return;
+            html += '<optgroup label="' + g.label + '">';
+            items.forEach(v => {
+              const val = v.voiceURI || v.name;
+              html += '<option value="' + escapeHtml(val) + '">' + escapeHtml(v.name) + ' (' + escapeHtml(v.lang) + ')</option>';
+            });
+            html += '</optgroup>';
+          });
+          sel.innerHTML = html;
+          sel.value = cur;   // 偏好語音若已不在清單中，會自動落到「自動」
+        }
         function refreshVoices() {
           cachedVoices = ('speechSynthesis' in window) ? window.speechSynthesis.getVoices() : [];
+          fillVoiceSelect();
         }
         if ('speechSynthesis' in window) {
           refreshVoices();
           window.speechSynthesis.onvoiceschanged = refreshVoices;
+          const voiceSel = document.getElementById('mpVoiceSel');
+          if (voiceSel) {
+            voiceSel.addEventListener('change', () => {
+              preferredVoiceURI = voiceSel.value || '';
+              try {
+                if (preferredVoiceURI) localStorage.setItem('xiaoye_speech_voice_v1', preferredVoiceURI);
+                else localStorage.removeItem('xiaoye_speech_voice_v1');
+              } catch (e) { }
+              const v = getPreferredVoice();
+              if (v) showGlobalStatus('朗读声音已设为 ' + v.name, 1800);
+            });
+          }
         }
         // 為英文挑選「另一種」聲音：優先 en-GB 英式口音（與預設 en-US 明顯不同），否則取任一 en-* 非預設聲音
         function pickEnglishVoice() {
@@ -2467,7 +2527,10 @@
           }
           const text = fullSpeechItems[fullSpeechIndex++];
           const u = new SpeechSynthesisUtterance(text);
-          if (pickSpeechLang(text) === 'en-US') {
+          const chosen = getPreferredVoice();   // 使用者指定的朗讀聲音優先
+          if (chosen) {
+            u.voice = chosen; u.lang = chosen.lang;
+          } else if (pickSpeechLang(text) === 'en-US') {
             const v = pickEnglishVoice();
             if (v) { u.voice = v; u.lang = v.lang; }
             else { u.lang = 'en-US'; }
@@ -2538,7 +2601,10 @@
            if ('speechSynthesis' in window) {
              window.speechSynthesis.cancel(); 
              const u = new SpeechSynthesisUtterance(text);
-             if (pickSpeechLang(text) === 'en-US') {
+             const chosen = getPreferredVoice();   // 使用者指定的朗讀聲音優先
+             if (chosen) {
+               u.voice = chosen; u.lang = chosen.lang;
+             } else if (pickSpeechLang(text) === 'en-US') {
                const v = pickEnglishVoice();      // 英文換一種聲音
                if (v) { u.voice = v; u.lang = v.lang; }
                else { u.lang = 'en-US'; }
@@ -5132,12 +5198,14 @@
                 AppState.currentQuery = query;
                 let displayData = [];
                 if (isMobileView() && !query) {
+                    // 手機非搜尋態：日文由 rubyForSub 按需生成，中文必須照樣帶入，
+                    // 否則 .chinese-text 雖有節點但內容空白，看起來就像「雙語消失」。
                     displayData = AppState.processedSubtitles.map((sub, i) => ({
                         sub,
                         originalIndex: i,
                         isContext: false,
                         highlightJp: '',
-                        highlightZh: ''
+                        highlightZh: escapeHtml(sub.chinese || '')
                     }));
                 } else if (!query) {
                     displayData = AppState.processedSubtitles.map((sub, i) => ({ 
@@ -5683,7 +5751,22 @@
             }
         })();
 
-        const debouncedSearch = debounce((e) => updateDisplay(e.target.value.trim()), 300);
+        var _preSearchPosition = null;   // 進入搜尋前記下的閱讀位置，清除關鍵字後用來回到原位
+        const debouncedSearch = debounce((e) => {
+          const q = (e.target.value || '').trim();
+          const wasActive = !!AppState.searchActive;
+          if (q && !wasActive) {
+            // 第一次輸入關鍵字：先記下目前閱讀位置（搜尋態下 captureReadingPosition 會拒絕捕獲）
+            try { _preSearchPosition = captureReadingPosition(); } catch (err) { _preSearchPosition = null; }
+          }
+          updateDisplay(q);
+          if (!q && wasActive) {
+            // 清空關鍵字：回到搜尋前的閱讀位置，而不是回到頂部
+            const pos = _preSearchPosition;
+            _preSearchPosition = null;
+            if (pos) setTimeout(function () { try { restoreReadingWindow(pos); } catch (err) { } }, 0);
+          }
+        }, 300);
         document.getElementById('searchBox').addEventListener('input', debouncedSearch);
 
         // ==================== 生词本（自动保存在本机 localStorage） ====================
@@ -6236,8 +6319,8 @@
           });
         }
 
-        subtitlesContainer.addEventListener('scroll', function () { scheduleSessionSave(false); }, { passive: true });
-        window.addEventListener('scroll', function () { scheduleSessionSave(false); }, { passive: true });
+        subtitlesContainer.addEventListener('scroll', function () { scheduleSessionSave(false); maybeRebuildKuroOnDemand(); }, { passive: true });
+        window.addEventListener('scroll', function () { scheduleSessionSave(false); maybeRebuildKuroOnDemand(); }, { passive: true });
         setTimeout(restoreSavedSession, 0);
 
         // ==================== 按钮与汇出逻辑 ====================
