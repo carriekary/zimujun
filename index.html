@@ -137,6 +137,7 @@
         .settings-slider .ss-on, .settings-slider .ss-off { display: none; }
         .settings-switch input:checked + .settings-slider { background: #4e9d6b; }
         .settings-switch input:checked + .settings-slider::before { transform: translateX(14px); }
+        .settings-switch input:disabled + .settings-slider { opacity: .45; cursor: not-allowed; }
         .settings-open-btn { border: 1px solid var(--gold, #c9a15f); background: #fff; color: var(--vermillion, #b02430);
           border-radius: 8px; padding: 6px 16px; cursor: pointer; font-size: 13px; font-weight: 700; transition: background .18s ease; }
         .settings-open-btn:hover { background: #f7efe0; }
@@ -2047,6 +2048,43 @@
         function isMobileView() { return !!(window.matchMedia && window.matchMedia('(max-width: 900px)').matches); }
         // 音訊「實際正在播」：以播放器 paused/ended 為準（MP.started 一旦播放就整段為真、暫停也不复位，不適合當釋放依據）
         function isAudioPlaying() { var v = document.getElementById('mpAudio'); return !!(v && v.src && !v.paused && !v.ended); }
+        // ================= 手機版「字幕＋劇集」注音保護 =================
+        // 實測：2000 行字幕＋劇集 m3u8 時，一開注音 JS 堆就衝到 220MB 以上（字典＋可見行 ruby DOM），
+        // 再加 iOS 原生 HLS 緩衝，iPhone Safari 會直接丟掉分頁顯示「無法開啟網頁」。
+        // 因此在手機上：只要「字幕已載入」且「劇集／音檔已載入」，注音強制關閉且不能再開；大屏不受限。
+        function hasLoadedMedia() {
+          var v = document.getElementById('mpAudio');
+          // 不讀 currentSrc：stopPlayback() 後它還會短暫留著舊 blob，害開關被誤鎖
+          var domSrc = v && v.getAttribute('src');
+          var mpSrc = (typeof MP !== 'undefined' && MP && MP.src) || '';
+          return !!(domSrc || mpSrc);
+        }
+        function furiganaBlockedByMedia() {
+          return !!(isMobileView() && AppState.processedSubtitles && AppState.processedSubtitles.length && hasLoadedMedia());
+        }
+        // 強制關閉注音並釋放字典；回傳true代表「這次真的關掉了」。showHint 用來在使用者嘗試開啟時說明原因。
+        function enforceFuriganaMediaGuard(showHint) {
+          var blocked = furiganaBlockedByMedia();
+          var sf = document.getElementById('swFurigana');
+          if (sf) {
+            sf.disabled = blocked;
+            sf.title = blocked ? '手机播放字幕＋剧集时不能开启假名注音（避免网页被系统回收）' : '';
+            var sl = sf.nextElementSibling;
+            if (sl && sl.classList && sl.classList.contains('settings-slider')) sl.title = sf.title;
+            if (blocked) sf.checked = false;
+          }
+          if (!blocked) return false;
+          if (AppState.furiganaEnabled) {
+            AppState.furiganaEnabled = false;
+            document.body.classList.add('hide-furigana');
+            var fg = document.getElementById('furiganaBtn');
+            if (fg) fg.textContent = '显示注音';
+            try { releaseKuroMobile(); } catch (e) { }
+            try { scheduleSessionSave(false); } catch (e) { }
+            if (showHint) showGlobalStatus('手机播放字幕＋剧集时已自动关闭假名注音，避免网页被系统回收。', 4000);
+          }
+          return true;
+        }
         var kuroGen = 0;   // 斷詞器釋放世代：手機播放中釋放時 +1，讓「釋放前已在載入」的那次完成後作廢，不會又把字典留回記憶體
         // 手機播放中釋放斷詞器：kuromoji 字典 trie＋連線矩陣常駐數十 MB，與音訊緩衝疊加會把分頁記憶體擠爆→被系統殺掉重載（跳回首頁）。
         // 播放時先釋放；暫停「不立刻」重建（見下方 scheduleKuroRebuildMobile），避免 play/pause 交替時 2MB↔41MB 反覆震盪把 iOS WebContent 擠爆。
@@ -2713,6 +2751,8 @@
           AppState.currentQuery = '';
           updateDisplay();   // 立即渲染第一屏，避免大档案时整页卡死
           if (!restoring) scheduleSessionSave(true);
+          // 若剧集已先载入、现在才载入字幕，同样要挡住注音（先关再决定是否生成）
+          try { enforceFuriganaMediaGuard(true); } catch (e) { }
 
           // 后台分块生成平假名注音（不阻塞主线程，开着进度条）
           if (isKuroshiroReady && AppState.processedSubtitles.length > 0) {
@@ -3386,6 +3426,13 @@
                 try { vv.removeAttribute('src'); vv.load(); } catch (e) { }
             }
             try { if (MP._blobUrl) { URL.revokeObjectURL(MP._blobUrl); MP._blobUrl = null; } } catch (e) { }
+            MP.src = null;   // 清掉媒體標記，讓注音開關在「停止播放」後可以重新使用
+            var sf = document.getElementById('swFurigana');
+            if (sf) {
+              sf.disabled = false; sf.title = '';
+              var sl = sf.nextElementSibling;
+              if (sl && sl.classList && sl.classList.contains('settings-slider')) sl.title = '';
+            }
             var st = document.getElementById('mpStage'); if (st) st.classList.remove('show');
             MP.stopped = true;
             soundDotOn(); refreshMini();
@@ -3457,6 +3504,8 @@
             try { if (MP.hls) { MP.hls.destroy(); } } catch (e) { }
             MP.hls = null;
             MP.mode = 'file'; MP.src = url;
+            // 手機字幕＋劇集：一載入媒體就關掉注音、釋放字典，避免 1080p 緩衝＋220MB 字典疊加把分頁擠爆
+            try { enforceFuriganaMediaGuard(true); } catch (e) { }
             // 換新媒體時釋放上一個本機音檔的 blob URL：否则每載一集就永久留住一顆音檔 blob（動輒數十 MB），
             // 多集累積下來數百 MB，播放＋瀏覽字幕時把 iOS WebContent 擠爆 → 跳回首頁／無法開啟頁面。
             if (MP._blobUrl && MP._blobUrl !== url) { try { URL.revokeObjectURL(MP._blobUrl); } catch (e) { } MP._blobUrl = null; }
@@ -3544,6 +3593,7 @@
             // 入口现在只有两个：常用剧集（dzPickPlay）、本机音档（initMediaUI）。
             // 以前「贴 player.php?id= 就查表直播」与「🔎 帮我找」都随直连结那一格一起拿掉了。
             tryDirect(url, {});
+            try { enforceFuriganaMediaGuard(false); } catch (e) { }
         }
         function doHls(url) { tryDirect(url, {}); }
         // 2dz 的 m3u8 直鏈存起來：m3u8 自己有 CORS，所以存過一次之後
@@ -5222,6 +5272,7 @@
                 if (sf) sf.checked = !!AppState.furiganaEnabled;
                 var sd = document.getElementById('swDict');
                 if (sd) sd.checked = !!AppState.dictEnabled;
+                try { enforceFuriganaMediaGuard(false); } catch (e) { }
               }
               syncSwitches();   // 初始同步一次：大屏時開關已搬進左欄、抽屜不開，也要先反映真實狀態
               function openSettings() { syncSwitches(); drawer.classList.add('open'); backdrop.classList.add('show'); }
@@ -6368,6 +6419,8 @@
           if (sf) sf.checked = AppState.furiganaEnabled;
           if (sd) sd.checked = AppState.dictEnabled;
           if (sb) sb.checked = AppState.bilingualEnabled;
+          // 手機上若字幕＋劇集同時存在，即使工作階段從電腦帶回「注音開」，也要在這裡擋下
+          try { enforceFuriganaMediaGuard(false); } catch (e) { }
         }
 
         function syncRestoredFileSlot(num, data) {
@@ -6539,6 +6592,11 @@
         
         // 新增：平假名注音显示与隐藏切换监听
         document.getElementById('furiganaBtn').addEventListener('click', function() {
+          // 手機版：字幕＋劇集同時存在時不准開注音（開關也已禁用，這裡攔住其他入口如鍵盤／程式點擊）
+          if (!AppState.furiganaEnabled && furiganaBlockedByMedia()) {
+            try { enforceFuriganaMediaGuard(true); } catch (e) { }
+            return;
+          }
           AppState.furiganaEnabled = !AppState.furiganaEnabled; 
           this.textContent = AppState.furiganaEnabled ? '隐藏注音' : '显示注音';
           document.body.classList.toggle('hide-furigana', !AppState.furiganaEnabled);
