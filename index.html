@@ -1930,7 +1930,7 @@
         <button type="button" data-playrate="1.5">1.5×</button>
         <button type="button" data-playrate="2">2×</button>
         </div>
-        <div class="mp-delay" id="mpDelayBox" title="音讯与字幕对齐用：向左拉＝字幕延后（声音比字幕慢，字幕会晚 N 秒亮）；向右拉＝字幕提前（声音比字幕快，字幕会早 N 秒亮）。可拖曳、按方向键，或用右边◀▶每次 1 秒微调，范围 ±1 秒 ～ ±1 分钟。"><span class="mp-delay-cap">🎵 音讯偏移</span><input type="range" class="mp-delay-range" id="mpDelaySel" min="-60" max="60" step="1" value="0" aria-label="音讯偏移（秒）：向左字幕延后，向右字幕提前" /><span class="mp-delay-val" id="mpDelayVal">不偏移</span><button type="button" class="mp-delay-nudge" id="mpDelayNudgeA" title="字幕延后 1 秒">◀</button><button type="button" class="mp-delay-nudge" id="mpDelayNudgeB" title="字幕提前 1 秒">▶</button><button type="button" class="mp-delay-reset" id="mpDelayReset" title="归零（不偏移）">↺</button></div>
+        <div class="mp-delay" id="mpDelayBox" title="音讯与字幕对齐用：向左拉＝字幕延后（声音比字幕慢，字幕会晚 N 秒亮）；向右拉＝字幕提前（声音比字幕快，字幕会早 N 秒亮）。可拖曳、按方向键，或用右边◀▶每次 1 秒微调，范围 ±1 秒 ～ ±2 分钟。"><span class="mp-delay-cap">🎵 音讯偏移</span><input type="range" class="mp-delay-range" id="mpDelaySel" min="-120" max="120" step="1" value="0" aria-label="音讯偏移（秒）：向左字幕延后，向右字幕提前" /><span class="mp-delay-val" id="mpDelayVal">不偏移</span><button type="button" class="mp-delay-nudge" id="mpDelayNudgeA" title="字幕延后 1 秒">◀</button><button type="button" class="mp-delay-nudge" id="mpDelayNudgeB" title="字幕提前 1 秒">▶</button><button type="button" class="mp-delay-reset" id="mpDelayReset" title="归零（不偏移）">↺</button></div>
         </div>
         <div class="mp-status" id="mpStatus"></div>
         </div>
@@ -3345,7 +3345,7 @@
         
         // ==================== 渲染与无限滚动 ====================
         // ============ 音訊播放器：貼連結直接播 ＋ 與字幕對時 ============
-        var MP = { hls: null, mode: 'none', token: 0, audioDelaySec: 0, stopped: false, started: false, singleSentence: false, singleStopAt: 0, singleIdx: -1 }; // audioDelaySec：音讯偏移，负＝字幕提前、正＝字幕延后（±1s ～ ±1min）
+        var MP = { hls: null, mode: 'none', token: 0, audioDelaySec: 0, stopped: false, started: false, singleSentence: false, singleStopAt: 0, singleIdx: -1 }; // audioDelaySec：音讯偏移，负＝字幕提前、正＝字幕延后（±1s ～ ±2min）
         // 現在只育一颗「音訊」元素：mpAudio。<video> 已整顆拿掉，字幕聯動照舊走 currentTime。
         function medEl() { return document.getElementById('mpAudio'); }
         function medErr(msg) { var e = document.getElementById('mpErr'); if (e) e.textContent = msg || ''; }
@@ -5052,7 +5052,7 @@
         function mpDelaySync(quiet) {
             var v = MP.audioDelaySec;
             var dsel2 = document.getElementById('mpDelaySel');
-            if (dsel2) { dsel2.value = String(-v); dsel2.style.setProperty('--mpv', (Math.abs(v) / 60 * 50) + '%'); }
+            if (dsel2) { dsel2.value = String(-v); dsel2.style.setProperty('--mpv', (Math.abs(v) / 120 * 50) + '%'); }   // 滑杆填满仍对应 ±120s 的两端
             var dlab = document.getElementById('mpDelayVal');
             if (dlab) {
                 var narrow = !!(window.matchMedia && window.matchMedia('(max-width: 430px)').matches);
@@ -5248,9 +5248,9 @@
                     try { var p = vv.play(); if (p && p.catch) p.catch(function () { }); } catch (e) { }
                 });
             });
-            // 「🎵 音讯偏移」bar（滑杆）：向左＝字幕提前、向右＝字幕延后，范围 ±1 秒 ～ ±1 分钟
+            // 「🎵 音讯偏移」bar（滑杆）：向左＝字幕延后、向右＝字幕提前，范围 ±1 秒 ～ ±2 分钟
             var dsel = document.getElementById('mpDelaySel');
-            function mpDelaySet(v) { MP.audioDelaySec = Math.max(-60, Math.min(60, Math.round(v))); mpDelaySync(false); }
+            function mpDelaySet(v) { MP.audioDelaySec = Math.max(-120, Math.min(120, Math.round(v))); mpDelaySync(false); }
             if (dsel) dsel.addEventListener('input', function () { mpDelaySet(-(parseFloat(this.value) || 0)); });
             var dnA = document.getElementById('mpDelayNudgeA');
             if (dnA) dnA.addEventListener('click', function () { mpDelaySet(MP.audioDelaySec + 1); });
@@ -5383,12 +5383,12 @@
             if (pb) pb.addEventListener('click', function () { var f = document.getElementById('mpFile'); if (f) f.click(); });
             var sab = document.getElementById('mpSpeakAllBtn');
             if (sab) sab.addEventListener('click', function () { window.speakFullText(); });
-            // 上次记的音讯偏移沿用（−1 秒 ～ ±1 分钟，负＝提前、正＝延后）
+            // 上次记的音讯偏移沿用（−1 秒 ～ ±2 分钟，负＝提前、正＝延后）
             try {
                 var dvs = localStorage.getItem('xiaoye_media_delay_v1');
                 if (dvs !== null && dvs !== '') {
                     var dv = parseFloat(dvs);
-                    if (dv >= -60 && dv <= 60) MP.audioDelaySec = dv;
+                    if (dv >= -120 && dv <= 120) MP.audioDelaySec = dv;
                     mpDelaySync(true);
                 }
             } catch (e2) { }
