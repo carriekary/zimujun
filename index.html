@@ -1920,7 +1920,7 @@
             </div>
 
         <div class="mp-stage" id="mpStage">
-        <audio id="mpAudio" class="mp-audio" controls preload="metadata"></audio>
+        <audio id="mpAudio" class="mp-audio" controls preload="none"></audio>
         <div class="mp-ctl" id="mpCtl">
         <div class="mp-speeds">
         <button type="button" data-playrate="0.5">0.5×</button>
@@ -2096,6 +2096,53 @@
         // 暫停時畫面上已生成的注音 DOM 不會被清掉，所以目前看到的注音仍在，只是新捲到的行要等重建。
         var _kuroRebuildTimer = 0;
         var _pageLeaving = false;
+        // ================= 手機版「字幕＋劇集」低記憶體模式 =================
+        // 關掉注音只省下約 40MB 字典，仍會「無法開啟網頁」，因為劇集其實是 1920x1040 的影片 HLS：
+        // iPhone Safari 用系統原生播放器（無 MSE），影片片段的緩衝由 Safari 自己決定，網頁管不到。
+        // 能做的是把「網頁這一側」壓到最低，把記憶體餘額全部留給播放器：
+        //   ① 字幕 DOM 視窗從 60/30/50 行縮到 16/12/16 行（節點數少七成以上）
+        //   ② 丟掉整劇預生成的 rubyHtml 字串（桌面工作階段帶過來的）
+        //   ③ 播放期間不寫 IndexedDB（2000 行字幕的結構化複製會在緩衝最吃緊時再申請一塊記憶體）
+        // 停止播放後全部還原，功能不受影響。
+        var _mediaLowMem = false;
+        var _subKeepNormal = { above: 60, below: 30, chunk: 50 };
+        function enterMediaLowMemMode() {
+            if (!furiganaBlockedByMedia()) return;
+            var first = !_mediaLowMem;
+            if (first) {
+                _subKeepNormal = {
+                    above: (typeof SUB_KEEP_ABOVE !== 'undefined' ? SUB_KEEP_ABOVE : 60),
+                    below: (typeof SUB_KEEP_BELOW !== 'undefined' ? SUB_KEEP_BELOW : 30),
+                    chunk: (typeof SUB_CHUNK !== 'undefined' ? SUB_CHUNK : 50)
+                };
+            }
+            _mediaLowMem = true;
+            if (typeof SUB_KEEP_ABOVE !== 'undefined') SUB_KEEP_ABOVE = 16;
+            if (typeof SUB_KEEP_BELOW !== 'undefined') SUB_KEEP_BELOW = 12;
+            if (typeof SUB_CHUNK !== 'undefined') SUB_CHUNK = 16;
+            try {
+                var pools = [AppState.processedSubtitles, AppState.filteredData];
+                if (typeof file1Data !== 'undefined' && file1Data) pools.push(file1Data.subtitles);
+                if (typeof file2Data !== 'undefined' && file2Data) pools.push(file2Data.subtitles);
+                for (var k = 0; k < pools.length; k++) {
+                    var arr = pools[k]; if (!arr || !arr.length) continue;
+                    for (var i = 0; i < arr.length; i++) if (arr[i] && arr[i].rubyHtml) arr[i].rubyHtml = '';
+                }
+            } catch (e) { }
+            // 立刻裁掉離畫面很遠的行；spacer 會補上高度，閱讀位置不變
+            try { if (typeof _batchTrimOffscreen === 'function') _batchTrimOffscreen(); } catch (e) { }
+            if (first && typeof showGlobalStatus === 'function') {
+                showGlobalStatus('已啟用手機省記憶體模式：劇集是影片串流，播放時會縮減字幕暫存。', 4000);
+            }
+        }
+        function exitMediaLowMemMode() {
+            if (!_mediaLowMem) return;
+            _mediaLowMem = false;
+            if (typeof SUB_KEEP_ABOVE !== 'undefined') SUB_KEEP_ABOVE = _subKeepNormal.above;
+            if (typeof SUB_KEEP_BELOW !== 'undefined') SUB_KEEP_BELOW = _subKeepNormal.below;
+            if (typeof SUB_CHUNK !== 'undefined') SUB_CHUNK = _subKeepNormal.chunk;
+            try { scheduleSessionSave(false); } catch (e) { }
+        }
         function scheduleKuroRebuildMobile() {
             clearTimeout(_kuroRebuildTimer);
             _kuroRebuildTimer = 0;
@@ -2753,6 +2800,7 @@
           if (!restoring) scheduleSessionSave(true);
           // 若剧集已先载入、现在才载入字幕，同样要挡住注音（先关再决定是否生成）
           try { enforceFuriganaMediaGuard(true); } catch (e) { }
+          try { enterMediaLowMemMode(); } catch (e) { }
 
           // 后台分块生成平假名注音（不阻塞主线程，开着进度条）
           if (isKuroshiroReady && AppState.processedSubtitles.length > 0) {
@@ -3427,6 +3475,7 @@
             }
             try { if (MP._blobUrl) { URL.revokeObjectURL(MP._blobUrl); MP._blobUrl = null; } } catch (e) { }
             MP.src = null;   // 清掉媒體標記，讓注音開關在「停止播放」後可以重新使用
+            try { exitMediaLowMemMode(); } catch (e) { }
             var sf = document.getElementById('swFurigana');
             if (sf) {
               sf.disabled = false; sf.title = '';
@@ -3495,6 +3544,61 @@
             }
             next();
         }
+        // ================= iPhone 原生 HLS：避開錯誤的 master playlist =================
+        // 實測 2dz 劇集的 master 只有一個 variant，卻把 BANDWIDTH 標成 128（實際是 2000kbps、
+        // 1920x1040 的影片串流），media playlist 還是 350KB 的 VOD 完整清單（每片 2 秒）。
+        // iOS Safari 走系統原生播放器（沒有 MSE，hls.js 的小緩衝設定完全用不上），
+        // 它會依 BANDWIDTH 估算「預載多少算安全」；128 讓它以為整部劇也才幾 MB，
+        // 於是一路預緩衝影片片段，和字幕頁疊加後把 WebContent 擠爆 →「無法開啟網頁」。
+        // 這裡先抓 master（該站有 CORS），直接把它指向的 media playlist 交給系統播放器：
+        //   · 仍是原本的 http(s) URL（不是 blob/data），iOS 原生 HLS 100% 支援
+        //   · 少了錯誤的 BANDWIDTH，Safari 改依實際下載速率估算緩衝
+        //   · 任何失敗／逾時立刻回退原 URL，播放行為完全不變
+        var _iosHlsResolvedCache = Object.create(null);
+        function resolveIosHlsMediaUrl(url, cb) {
+            if (!(typeof IS_IOS !== 'undefined' && IS_IOS && /\.m3u8(\?|#|$)/i.test(url))) { cb(url); return; }
+            if (_iosHlsResolvedCache[url]) { cb(_iosHlsResolvedCache[url]); return; }
+            var done = false;
+            function finish(u) {
+                if (done) return; done = true;
+                var keys = Object.keys(_iosHlsResolvedCache);
+                if (keys.length > 60) delete _iosHlsResolvedCache[keys[0]];
+                _iosHlsResolvedCache[url] = u;
+                cb(u);
+            }
+            var timer = setTimeout(function () { finish(url); }, 2500);
+            // 只讀回應的第一個 chunk 就中斷下載：master 只有 102 bytes，
+            // 但有些線路給的其實是 350KB 的 media playlist，整份抓下來反而白佔記憶體。
+            function readHead(r) {
+                if (!r.ok) return Promise.reject(new Error('hls master http ' + r.status));
+                if (!r.body || typeof r.body.getReader !== 'function') return r.text();
+                var reader = r.body.getReader();
+                return reader.read().then(function (chunk) {
+                    try { reader.cancel(); } catch (e) { }
+                    try { return new TextDecoder('utf-8').decode(chunk.value || new Uint8Array()); }
+                    catch (e) { return ''; }
+                });
+            }
+            try {
+                fetch(url, { method: 'GET', mode: 'cors', cache: 'no-store', credentials: 'omit' })
+                    .then(readHead)
+                    .then(function (txt) {
+                        clearTimeout(timer);
+                        if (!/#EXT-X-STREAM-INF/i.test(txt)) { finish(url); return; }  // 本來就是 media playlist
+                        var lines = txt.split(/\r?\n/), variant = '';
+                        for (var i = 0; i < lines.length; i++) {
+                            var s = lines[i].trim();
+                            if (!s || s.charAt(0) === '#') continue;
+                            variant = s; break;
+                        }
+                        if (!variant) { finish(url); return; }
+                        var abs;
+                        try { abs = new URL(variant, url).href; } catch (e) { finish(url); return; }
+                        finish(/^https?:\/\//i.test(abs) ? abs : url);
+                    })
+                    .catch(function () { clearTimeout(timer); finish(url); });
+            } catch (e) { clearTimeout(timer); finish(url); }
+        }
         function tryDirect(url, o) {
             o = o || {};
             var v = medEl(); if (!v) return;
@@ -3506,11 +3610,14 @@
             MP.mode = 'file'; MP.src = url;
             // 手機字幕＋劇集：一載入媒體就關掉注音、釋放字典，避免 1080p 緩衝＋220MB 字典疊加把分頁擠爆
             try { enforceFuriganaMediaGuard(true); } catch (e) { }
+            // 同時進入低記憶體模式（縮字幕視窗、丟全劇注音字串、播放中不寫 IndexedDB）
+            try { enterMediaLowMemMode(); } catch (e) { }
             // 換新媒體時釋放上一個本機音檔的 blob URL：否则每載一集就永久留住一顆音檔 blob（動輒數十 MB），
             // 多集累積下來數百 MB，播放＋瀏覽字幕時把 iOS WebContent 擠爆 → 跳回首頁／無法開啟頁面。
             if (MP._blobUrl && MP._blobUrl !== url) { try { URL.revokeObjectURL(MP._blobUrl); } catch (e) { } MP._blobUrl = null; }
             medErr(''); showFix('');
             var settled = false, watch = null;
+            var _iosFallbackUrl = null, _iosFallbackTried = false;   // iOS：解析失敗時自動退回原 master URL
             function ok() {
                 if (tk !== MP.token || settled) return;
                 settled = true; clearTimeout(watch);
@@ -3533,6 +3640,16 @@
             v.oncanplay = ok; v.onloadeddata = ok;
             v.onerror = function () {
                 var c = v.error ? v.error.code : 0;
+                // 萬一某條線路的 media playlist 不能直接餵給系統播放器，自動退回原本的 master URL 再試一次，
+                // 不讓新解析邏輯把原本能播的劇集弄成不能播。
+                if (_iosFallbackUrl && !_iosFallbackTried && tk === MP.token && !settled) {
+                    _iosFallbackTried = true;
+                    v.src = _iosFallbackUrl; MP.src = _iosFallbackUrl;
+                    try { var pf = v.play(); if (pf && pf.catch) pf.catch(function () { }); } catch (e) { }
+                    clearTimeout(watch);
+                    watch = setTimeout(function () { if (!settled && tk === MP.token) fail('slow'); }, 20000);
+                    return;
+                }
                 fail(c === 2 ? 'network' : (c === 4 ? 'format' : 'other'));
             };
             if (/\.m3u8(\?|#|$)/i.test(url)) {
@@ -3541,10 +3658,29 @@
                 var _iosNativeHls = false;
                 try { _iosNativeHls = !!(v.canPlayType('application/vnd.apple.mpegurl') || v.canPlayType('application/x-mpegURL')); } catch (e) { }
                 if (_iosNativeHls && !(window.Hls && window.Hls.isSupported && window.Hls.isSupported())) {
+                    if (typeof IS_IOS !== 'undefined' && IS_IOS) {
+                        // iPhone/iPad：先解析掉 BANDWIDTH=128 的 master，改餵真實 media playlist，
+                        // 讓系統播放器不要用「假的低碼率」無限制預緩衝影片片段。
+                        resolveIosHlsMediaUrl(url, function (playUrl) {
+                            if (tk !== MP.token) return;
+                            _iosFallbackUrl = (playUrl !== url) ? url : null;
+                            _iosFallbackTried = false;
+                            v.preload = 'none';
+                            v.hidden = false;
+                            v.src = playUrl;
+                            MP.src = playUrl;
+                            setStage();
+                            try { var pn = v.play(); if (pn && pn.catch) pn.catch(function () { }); } catch (e) { }
+                            clearTimeout(watch);
+                            watch = setTimeout(function () { if (!settled && tk === MP.token) fail('slow'); }, 20000);
+                        });
+                        return;
+                    }
+                    // 桌機 Safari 也支援原生 HLS，但記憶體充裕，維持原本直接掛 master 的作法。
                     v.hidden = false;
                     v.src = url;
                     setStage();
-                    try { var pn = v.play(); if (pn && pn.catch) pn.catch(function () { }); } catch (e) { }
+                    try { var pn2 = v.play(); if (pn2 && pn2.catch) pn2.catch(function () { }); } catch (e) { }
                     clearTimeout(watch);
                     watch = setTimeout(function () { if (!settled && tk === MP.token) fail('slow'); }, 20000);
                     return;
@@ -6421,6 +6557,7 @@
           if (sb) sb.checked = AppState.bilingualEnabled;
           // 手機上若字幕＋劇集同時存在，即使工作階段從電腦帶回「注音開」，也要在這裡擋下
           try { enforceFuriganaMediaGuard(false); } catch (e) { }
+          try { enterMediaLowMemMode(); } catch (e) { }
         }
 
         function syncRestoredFileSlot(num, data) {
@@ -6437,6 +6574,10 @@
 
         function scheduleSessionSave(filesChanged) {
           if (!_sessionReady) return;
+          // 手機版「字幕＋劇集」播放中：完全不寫 IndexedDB。
+          // 2000 行字幕的結構化複製會在播放器緩衝最吃緊時再申請一塊記憶體；
+          // 位置／設定改在停止播放或 pagehide 時一次寫入即可（saveSessionNow 不受此擋）。
+          if (typeof _mediaLowMem !== 'undefined' && _mediaLowMem) return;
           if (filesChanged) _sessionFilesDirty = true;
           _sessionStateDirty = true;
           if (_sessionSaveTimer) return;
