@@ -3,7 +3,8 @@
 
 <head data-page-node-id="NhmoTpRaww9EyUPQyrjDFw">
     <meta charset="utf-8" data-page-node-id="E7SyzpHvNh3P9YKKblGAEg" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" data-page-node-id="coYPC5zsd5h0anG6PCSr8H" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" data-page-node-id="coYPC5zsd5h0anG6PCSr8H" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' https: blob: data: 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'" />
     <title>小野字幕君</title>
 
     <!-- 字體設計：設計圖同款現代黑體。線上時載入 Noto Sans SC／JP（思源黑體），離線自動退回系統字體 -->
@@ -17,8 +18,16 @@
 
     <style>
         :root {
+          /* 安全區：配合 viewport-fit=cover 才會在 iPhone 上回傳實際值；桌機/無瀏海皆為 0px */
+          --safe-top: env(safe-area-inset-top, 0px);
+          --safe-bottom: env(safe-area-inset-bottom, 0px);
+          --safe-left: env(safe-area-inset-left, 0px);
+          --safe-right: env(safe-area-inset-right, 0px);
           --header-h-base: 100px;
-          --header-height: var(--header-h-base);
+          /* 固定的 .header 高度必須把狀態欄／瀏海算進去，否則內容會被壓在狀態欄底下。
+             所有用 var(--header-height) 的排版（main padding-top、側欄 top、進度條 top、
+             #subtitles max-height）會自動跟著讓位，不需逐個改。 */
+          --header-height: calc(var(--header-h-base) + var(--safe-top));
           --accent: #2c3e50;
           --subtitle-min-height: 30px;
           --gutter: 12px;
@@ -39,7 +48,7 @@
         .header {
           position: fixed; top: 0; left: 0; right: 0; height: var(--header-height);
           display: flex; align-items: center; justify-content: space-between;
-          padding: 12px 18px; background: rgba(44, 62, 80, 0.95); color: #fff;
+          padding: calc(12px + var(--safe-top)) calc(18px + var(--safe-right)) 12px calc(18px + var(--safe-left)); background: rgba(44, 62, 80, 0.95); color: #fff;
           z-index: 999; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25);
         }
         
@@ -70,7 +79,7 @@
         .mp-header-progress:active .mp-hp-track { height: 9px; }
         /* 不論屏幕：時間文字/軌道邊線/按鈕描邊 統一深灰色；條本身改淺底確保深灰在深色 header 上也看得見（≤900px 不再另設） */
         /* 播放時 header 加高 26px 容納進度條（所有依 --header-height 的排版自動讓位） */
-        body.mp-hp-on { --header-height: calc(var(--header-h-base, 100px) + 26px); }
+        body.mp-hp-on { --header-height: calc(var(--header-h-base, 100px) + 26px + var(--safe-top)); }
                 .header-left { display: flex; flex-direction: row; align-items: center; gap: 12px; }
         .header-left h1 { margin: 0; font-size: 24px; }
         .header-left p { margin: 0; font-size: 12px; opacity: 0.9; }
@@ -301,8 +310,8 @@
           font-weight: 600;
         }
 
-        main { padding: calc(var(--header-height) + 12px) var(--container-padding) 12px; max-width: var(--max-width); margin: 0 auto; }
-        #subtitles { display: block; position: relative; max-height: calc(100vh - 150px); overflow-y: auto; scrollbar-gutter: stable; -webkit-overflow-scrolling: touch; overflow-anchor: none; /* 關閉瀏覽器滾動錨定：避免與手動 spacer 補償搶寫 scrollTop 造成回跳 */ }
+        main { padding: calc(var(--header-height) + 12px) calc(var(--container-padding) + var(--safe-right)) calc(12px + var(--safe-bottom)) calc(var(--container-padding) + var(--safe-left)); max-width: var(--max-width); margin: 0 auto; }
+        #subtitles { display: block; position: relative; max-height: calc(100vh - var(--header-height) - 50px); max-height: calc(100dvh - var(--header-height) - 50px); overflow-y: auto; scrollbar-gutter: stable; -webkit-overflow-scrolling: touch; overflow-anchor: none; /* 關閉瀏覽器滾動錨定：避免與手動 spacer 補償搶寫 scrollTop 造成回跳 */ }
         #subtitles * { overflow-anchor: none; }
         /* 滑窗虛擬化佔位條：裁掉上方行時把高度累積到 top-spacer、補回時扣掉，
            讓總高度不變、scrollTop 完全不用動 → 視覺位置不跳、也不與 rAF 緩動搶寫 scrollTop（消除震動） */
@@ -388,15 +397,15 @@
 
         @keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
         
-        .global-status { position: fixed; top: calc(var(--header-height) + 10px); right: 18px; background: rgba(255, 255, 255, 0.98); border-radius: 6px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12); padding: 6px 10px; font-size: 12px; color: #333; z-index: 1000; display: none; }
+        .global-status { position: fixed; top: calc(var(--header-height) + 10px); right: calc(18px + var(--safe-right)); background: rgba(255, 255, 255, 0.98); border-radius: 6px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12); padding: 6px 10px; font-size: 12px; color: #333; z-index: 1000; display: none; }
         .global-status.show { display: block; }
         
         .progress-container { position: fixed; top: var(--header-height); left: 0; right: 0; height: 4px; background: #f0f0f0; z-index: 999; display: none; }
         .progress-bar { height: 100%; background: var(--accent); width: 0%; transition: width 0.3s ease; }
 
         @media (max-width: 900px) {
-          :root { --header-h-base: 130px; --header-height: var(--header-h-base); }
-          .header { flex-direction: column; align-items: flex-start; justify-content: center; padding: 12px 16px; }
+          :root { --header-h-base: 130px; }
+          .header { flex-direction: column; align-items: flex-start; justify-content: center; padding: calc(12px + var(--safe-top)) calc(16px + var(--safe-right)) 12px calc(16px + var(--safe-left)); }
           .header-left { width: 100%; margin-bottom: 6px; }
           .header-left h1 { font-size: 18px; line-height: 1.2; }
           .header-left p { font-size: 11px; line-height: 1.3; }
@@ -404,7 +413,7 @@
           .custom-file-upload { padding: 4px 10px; max-width: none; flex: 1; font-size: 11px; }
           .search-box { flex: 1; min-width: 120px; width: auto; font-size: 12px; }
           .bilingual-btn, .toggle-notes-btn { font-size: 11px; padding: 6px 10px; }
-          main { padding-top: calc(var(--header-height) + 16px); padding-bottom: 12px; }
+          main { padding-top: calc(var(--header-height) + 16px); padding-bottom: calc(12px + var(--safe-bottom)); }
           .subtitle { display: grid; grid-template-columns: auto 1fr; gap: 6px; align-items: start; padding: 8px 10px; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06); border: 1px solid rgba(0, 0, 0, 0.08); }
           .text-box { width: auto; flex: 1; min-width: 0; padding: 6px 10px; padding-right: 10px; height: auto; min-height: 34px; font-size: 16px; }
           .jp-row { gap: 3px; }
@@ -421,8 +430,8 @@
         }
         
         @media (max-width: 600px) {
-          :root { --header-h-base: 168px; --header-height: var(--header-h-base); }
-          #subtitles { max-height: calc(100vh - 220px); overflow-y: auto; scrollbar-gutter: stable; }
+          :root { --header-h-base: 168px; }
+          #subtitles { max-height: calc(100vh - 220px); max-height: calc(100dvh - 220px); overflow-y: auto; scrollbar-gutter: stable; }
           .file-search-container { flex-direction: row; gap: 6px; }
           .file-buttons-wrapper { width: 100%; flex: none; gap: 6px; flex-wrap: wrap; }
           .file-item { width: auto; flex: 0 0 calc((100% - 12px) * 0.4); min-width: 0; justify-content: space-between; }
@@ -441,7 +450,7 @@
         }
         /* 版本標記（手機右上角，桌機隱藏）：用來一眼確認是否讀到最新檔案，避免 iPhone Safari 強快取讀到舊版。
            確認讀到新版後可隨時請助理拿掉。 */
-        #appVersion { position: fixed; top: 3px; right: 6px; z-index: 99999;
+        #appVersion { position: fixed; top: calc(3px + var(--safe-top)); right: calc(6px + var(--safe-right)); z-index: 99999;
           font-size: 9.5px; font-family: ui-monospace, "SF Mono", Consolas, monospace;
           color: rgba(60, 53, 48, .42); font-weight: 700; letter-spacing: .3px;
           pointer-events: none; user-select: none; }
@@ -454,9 +463,9 @@
           /* 解除 body 高度鎖定，讓整頁可作為字幕無法內滾時的捲動後備（避免小屏完全滑不動） */
           html, body { height: auto; min-height: 100%; }
           /* 底部播放欄已在小屏隱藏（改由「🎵 音訊」面板 + 點句播放），字幕框底部只需留少量呼吸空間 */
-          main { padding-bottom: 12px; }
+          main { padding-bottom: calc(12px + var(--safe-bottom)); }
           /* 明確啟用內框觸控滾動（含 iOS 慣性），確保字幕框在小屏可滑 */
-          #subtitles { max-height: calc(100vh - var(--header-height) - 48px); padding-bottom: 24px; overflow-y: auto; -webkit-overflow-scrolling: touch; scrollbar-gutter: stable; }
+          #subtitles { max-height: calc(100vh - var(--header-height) - 48px); max-height: calc(100dvh - var(--header-height) - 48px); padding-bottom: calc(24px + var(--safe-bottom)); overflow-y: auto; -webkit-overflow-scrolling: touch; scrollbar-gutter: stable; }
           /* 手機滑窗裁行/補行頻繁，關掉 .row 的透明度過渡，減少重繪與合成開銷，滑動更跟手 */
           .row { transition: none; }
           /* 小屏已改為「純靜態播放、點句才跳轉」，自動卷功能不再有意義，隱藏避免誤導 */
@@ -465,7 +474,7 @@
 
         /* ==================== 小屏底部播放栏（上一句／播放／下一句 + 进度条） ==================== */
         /* 小屏直接由媒體查詢顯示，不依賴 JS；JS 只在開啟內嵌視圖時加 body.mpb-hide 隱藏它 */
-        #mPlayerBar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; display: none; flex-direction: column; gap: 4px; padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px)); background: #fffdf8; border-top: 1px solid #f0e4d8; box-shadow: 0 -4px 16px rgba(60, 53, 48, 0.08); }
+        #mPlayerBar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; display: none; flex-direction: column; gap: 4px; padding: 10px calc(16px + var(--safe-right)) calc(10px + var(--safe-bottom)) calc(16px + var(--safe-left)); background: #fffdf8; border-top: 1px solid #f0e4d8; box-shadow: 0 -4px 16px rgba(60, 53, 48, 0.08); }
         @media (min-width: 901px) { #mPlayerBar { display: none !important; } }
         @media (max-width: 900px) { #mPlayerBar { display: none !important; } }
         .mpb-prog { display: flex; align-items: center; gap: 10px; }
@@ -2106,6 +2115,36 @@
         // 停止播放後全部還原，功能不受影響。
         var _mediaLowMem = false;
         var _subKeepNormal = { above: 60, below: 30, chunk: 50 };
+
+        // 手機「字幕＋劇集」低記憶體模式：切背景／pagehide 時不做完整 IndexedDB 寫入。
+        // 原因：saveSessionNow(true) 會 Object.assign 整份筆記、並可能 put 2000 行字幕，
+        // 而 iPhone 正是在分頁進背景時最容易被系統回收，這一塊記憶體等於自己把餘額吃掉。
+        // 改成只存一個極小的 localStorage 檢查點（檔名＋閱讀位置），不碰 IndexedDB、不複製筆記。
+        // 回到前景／停止播放後由正常流程補寫完整會話並清掉檢查點；若分頁真的被回收，
+        // 下次載入由 restoreSavedSession 用它覆蓋舊的 state.position，閱讀位置不會退太遠。
+        var BG_POS_KEY = 'xiaoye_bg_position_v1';
+        var BG_POS_MAX_AGE = 7 * 24 * 60 * 60 * 1000;
+        function saveBackgroundCheckpoint() {
+            try {
+                var pos = captureReadingPosition();
+                if (!pos) return;
+                localStorage.setItem(BG_POS_KEY, JSON.stringify({
+                    t: Date.now(),
+                    name: AppState.currentFileName || '',
+                    position: pos
+                }));
+            } catch (e) { }
+        }
+        function consumeBackgroundCheckpoint() {
+            try {
+                var raw = localStorage.getItem(BG_POS_KEY);
+                if (!raw) return null;
+                localStorage.removeItem(BG_POS_KEY);
+                var o = JSON.parse(raw);
+                if (!o || !o.position || (Date.now() - (Number(o.t) || 0)) > BG_POS_MAX_AGE) return null;
+                return o;
+            } catch (e) { return null; }
+        }
         function enterMediaLowMemMode() {
             if (!furiganaBlockedByMedia()) return;
             var first = !_mediaLowMem;
@@ -2216,7 +2255,7 @@
 
         function isKatakanaStr(s) { return /^[\u30a1-\u30fa\u30fc\u30fb]+$/.test(s); }
         function hasJapanese(s) { return /[\u3040-\u30ff\u4e00-\u9faf]/.test(s); }
-        function attrEsc(s) { return String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+        function attrEsc(s) { return String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, '&#39;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
         // 把「詞」包成可點擊的 ruby / 純文字 span（data-surface 用於點擊修正）
         function wfWordRuby(surface, rt, asEnglish, userFixed) {
             var cls = 'wf-word' + (userFixed ? ' user-fixed' : '');
@@ -2355,7 +2394,8 @@
         __scheduleKuromoji();
         
         // ==================== 工具函数 ====================
-        const escapeHtml = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        // 安全：同時轉義單雙引號，讓同一函式也能安全放進 HTML 屬性（避免字幕內容注入新屬性／事件處理器）
+        const escapeHtml = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, '&#39;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
         const escapeRegExp = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
         const getSafeFileName = () => AppState.currentFileName.replace(/\.[^/.]+$/, "");
         
@@ -6609,7 +6649,8 @@
           if (!_sessionReady) return;
           // 手機版「字幕＋劇集」播放中：完全不寫 IndexedDB。
           // 2000 行字幕的結構化複製會在播放器緩衝最吃緊時再申請一塊記憶體；
-          // 位置／設定改在停止播放或 pagehide 時一次寫入即可（saveSessionNow 不受此擋）。
+          // 位置改由 saveBackgroundCheckpoint() 存成極小的 localStorage 檢查點；
+          // 停止播放後（exitMediaLowMemMode）會再由這裡補寫一次完整會話。
           if (typeof _mediaLowMem !== 'undefined' && _mediaLowMem) return;
           if (filesChanged) _sessionFilesDirty = true;
           _sessionStateDirty = true;
@@ -6658,6 +6699,8 @@
             }
           }).then(function () {
             _sessionSaving = false;
+            // 完整 state 已落碟（含最新 position），背景檢查點就沒有用了
+            if (saveState) { try { localStorage.removeItem(BG_POS_KEY); } catch (e) { } }
             if (_sessionFilesDirty || _sessionStateDirty) scheduleSessionSave(false);
           }).catch(function (err) {
             _sessionSaving = false;
@@ -6695,6 +6738,14 @@
             if (epoch !== (AppState.renderEpoch || 0)) { _sessionReady = true; return false; }
             var files = records[0];
             var state = records[1] || {};
+            // 低記憶體模式下分頁被系統回收時，IndexedDB 的 state 可能是較早的位置；
+            // 用背景檢查點覆蓋（檔名須相符），讓閱讀位置接得上，並順手消費掉檢查點。
+            try {
+              var bgCp = consumeBackgroundCheckpoint();
+              if (bgCp && bgCp.position && (!bgCp.name || !state.currentFileName || bgCp.name === state.currentFileName)) {
+                state.position = bgCp.position;
+              }
+            } catch (e) { }
             if (!files || files.version !== 1 || !Array.isArray(files.file1 && files.file1.subtitles) || !Array.isArray(files.file2 && files.file2.subtitles)) {
               _sessionReady = true;
               return false;
@@ -6812,7 +6863,9 @@
         });
         document.addEventListener('visibilitychange', function () {
           if (document.hidden) {
-            saveSessionNow(true);
+            // 低記憶體模式：不在進背景時做完整 IndexedDB 寫入（最容易被回收的時刻）
+            if (typeof _mediaLowMem !== 'undefined' && _mediaLowMem) saveBackgroundCheckpoint();
+            else saveSessionNow(true);
             clearTimeout(_kuroRebuildTimer);
             _kuroRebuildTimer = 0;
             if (isMobileView()) {
@@ -6825,7 +6878,8 @@
         window.addEventListener('pagehide', function () {
           _pageLeaving = true;
           cancelSubtitleParsing();
-          saveSessionNow(true);
+          if (typeof _mediaLowMem !== 'undefined' && _mediaLowMem) saveBackgroundCheckpoint();
+          else saveSessionNow(true);
           clearTimeout(_kuroRebuildTimer);
           _kuroRebuildTimer = 0;
           try { stopPlayback(); } catch (e) { }
@@ -7068,7 +7122,17 @@
             ks.sort(function (a, b) { return c[a].t - c[b].t; });
             for (var i = 0; i < ks.length - 400; i++) delete c[ks[i]];
           }
-          localStorage.setItem(DP_CACHE_KEY, JSON.stringify(c));
+          // 配額寫入失敗（QuotaExceededError）：逐步砍掉最舊的一半再試，避免快取從此永久失效
+          for (var attempt = 0; attempt < 3; attempt++) {
+            try { localStorage.setItem(DP_CACHE_KEY, JSON.stringify(c)); return; }
+            catch (quotaErr) {
+              var keys = Object.keys(c);
+              if (keys.length <= 1) break;
+              keys.sort(function (a, b) { return c[a].t - c[b].t; });
+              for (var j = 0; j < Math.ceil(keys.length / 2); j++) delete c[keys[j]];
+            }
+          }
+          if (!dpCacheSet._warned) { dpCacheSet._warned = true; console.warn('词典快取空间不足，已改用较小的快取；查询功能不受影响'); }
         } catch (e) {}
       }
 
