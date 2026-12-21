@@ -828,6 +828,9 @@
         #vocabInline .vi-word { font-size: 17px; font-weight: 700; color: #3a342b; line-height: 1.5; word-break: break-word; }
         #vocabInline .vi-speak { border: none; background: none; cursor: pointer; font-size: 14px; color: #c08a3e; padding: 0 2px; flex: none; }
         #vocabInline .vi-speak:hover { color: var(--vermillion, #b02430); }
+        /* 收藏句的原聲：一句一颗「▶ 原聲」小按钮（播放時從劇集音訊擷取的 WAV） */
+        #vocabInline .vi-clip { margin-top: 8px; border: 1px solid #e3cfa8; background: #fff8e8; color: #8a5a1a; border-radius: 999px; padding: 5px 12px; font-size: 12px; font-weight: 700; cursor: pointer; font-family: inherit; }
+        #vocabInline .vi-clip:hover { border-color: var(--gold, #c9a15f); color: var(--vermillion, #b02430); }
         #vocabInline .vi-gloss { font-size: 12.5px; color: #8a8073; margin-top: 2px; }
         #vocabInline .vi-jp { font-size: 13px; color: #3a342b; margin-top: 6px; line-height: 1.6; }
         #vocabInline .vi-zh { font-size: 13px; color: #6b6355; margin-top: 3px; }
@@ -1157,6 +1160,8 @@
         .vocab-srsbtn:hover { background: #ece0c8; }
         .vocab-srsbtn.ok { background: #e8f2ea; color: #2f7d4f; }
         .vocab-srsbtn.ok:hover { background: #d9ebde; }
+        .vocab-item .vocab-clip { margin: 2px 0 8px; border: 1px solid #e3cfa8; background: #fff8e8; color: #8a5a1a; border-radius: 999px; padding: 4px 11px; font-size: 12px; font-weight: 700; cursor: pointer; font-family: inherit; }
+        .vocab-item .vocab-clip:hover { border-color: var(--gold, #c9a15f); color: var(--vermillion, #b02430); }
         /* 複習模式 */
         #reviewPanel { position: fixed; inset: 0; z-index: 2700; display: flex; align-items: center; justify-content: center; padding: 20px; }
         #reviewPanel[hidden] { display: none; }
@@ -1201,6 +1206,9 @@
         .rv2-flash { position: relative; min-height: 190px; background: linear-gradient(160deg, #fffdf9, #fdf6ec); border: 1px solid var(--gold); border-radius: 14px; padding: 40px 22px 22px; text-align: center; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; }
         .rv2-badge { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); font-size: 11px; color: #8a6a3a; background: #fdf6e8; border: 1px solid var(--gold); border-radius: 999px; padding: 2px 10px; white-space: nowrap; }
         .rv2-speak { position: absolute; right: 12px; top: 10px; border: none; background: transparent; font-size: 18px; cursor: pointer; }
+        .rv2-flash .rv2-clip { right: 52px; top: 11px; font-size: 12.5px; font-weight: 700; color: #8a5a1a; background: #fff8e8; border: 1px solid #e3cfa8; border-radius: 999px; padding: 3px 10px; white-space: nowrap; }
+        .rv2-flash .rv2-clip:hover { color: var(--vermillion, #b02430); border-color: var(--gold, #c9a15f); }
+        .action-btn.fav-btn.fav-on { color: #d98a00; }
         .rv2-flash .rv-word { margin-top: 12px; }
         .rv2-reading { font-size: 14px; color: #8a8073; margin-top: 4px; }
         .rv2-taphint { margin-top: 18px; font-size: 12.5px; color: #b3aa9a; }
@@ -1682,6 +1690,7 @@
             <div class="rv2-flash" id="irFlash">
                 <span class="rv2-badge">日語 → 中文</span>
                 <button type="button" class="rv2-speak" id="irSpeak" title="朗讀">🔊</button>
+                <button type="button" class="rv2-speak rv2-clip" id="irSpeakClip" title="播放收藏時從劇集擷取的原聲" hidden>▶ 原聲</button>
                 <div class="rv-word" id="irWord"></div>
                 <div class="rv2-reading" id="irReading"></div>
                 <div class="rv2-taphint" id="irTaphint">👀 點擊查看答案</div>
@@ -1791,6 +1800,7 @@
                     <div class="rv2-flash" id="rvFlash">
                         <span class="rv2-badge">日語 → 中文</span>
                         <button type="button" class="rv2-speak" id="rvSpeak" title="朗讀">🔊</button>
+                        <button type="button" class="rv2-speak rv2-clip" id="rvSpeakClip" title="播放收藏時從劇集擷取的原聲" hidden>▶ 原聲</button>
                         <div class="rv-word" id="rvWord"></div>
                         <div class="rv2-reading" id="rvReading"></div>
                         <div class="rv2-taphint" id="rvTaphint">👀 點擊查看答案</div>
@@ -3983,6 +3993,264 @@
             tryDirect(url, opt || {});
             try { enforceFuriganaMediaGuard(false); } catch (e) { }
         }
+
+        // ==================== 收藏句子＋原聲（播放劇集時把日語句和那一句的聲音留下來，供生詞本／複習重聽） ====================
+        // 原理：audio.captureStream() 只是「旁路」拿到正在播的聲音，不改動 <audio> 原本的發聲路徑，
+        // 所以分頁切背景、AudioContext 被暫停時播放本身照常（只是那段時間收不到樣本）。
+        // 播放中把 16kHz 單聲道 PCM 持續寫進 60 秒環形緩衝 → 按 ☆ 時依字幕起訖時間切出那一句 → 16-bit WAV → 存 IndexedDB。
+        // iPhone 的系統播放器（原生 HLS）不給網頁擷取原聲，故 iPhone 只收藏句子（可用 🔊 朗讀）。
+        var ClipCap = {
+            SR: 16000, SECS: 60, BLOCK: 4096,
+            supported: (function () { try { return !IS_IOS && typeof HTMLMediaElement !== 'undefined' && typeof HTMLMediaElement.prototype.captureStream === 'function'; } catch (e) { return false; } })(),
+            ctx: null, stream: null, proc: null, gain: null,
+            ring: null, cap: 0, write: 0, marks: [], epoch: 0, lastCut: ''
+        };
+        function clipCapReset() { ClipCap.epoch++; ClipCap.write = 0; ClipCap.marks.length = 0; }
+        function clipCapOnAudio(e) {
+            var v = medEl(); if (!v || !ClipCap.ring) return;
+            // 暫停／緩衝／跳轉中不寫入：避免把靜音或跳轉前的段落混進同一句
+            if (v.paused || v.ended || v.seeking || v.readyState < 2) return;
+            var inp = e.inputBuffer.getChannelData(0), n = inp.length;
+            var cap = ClipCap.cap, ring = ClipCap.ring, w = ClipCap.write;
+            for (var i = 0; i < n; i++) ring[(w + i) % cap] = inp[i];
+            ClipCap.write = w + n;
+            ClipCap.marks.push({ n: ClipCap.write, t: v.currentTime });
+            if (ClipCap.marks.length > 720) ClipCap.marks.splice(0, 240);
+        }
+        function clipCapEnsure() {
+            if (!ClipCap.supported) return false;
+            if (ClipCap.ctx) return true;
+            var v = medEl(); if (!v) return false;
+            try {
+                if (!ClipCap.stream) {
+                    ClipCap.stream = v.captureStream();
+                    if (!ClipCap.stream || !ClipCap.stream.getAudioTracks || !ClipCap.stream.getAudioTracks().length) { ClipCap.supported = false; return false; }
+                }
+                var AC = window.AudioContext || window.webkitAudioContext;
+                if (!AC) { ClipCap.supported = false; return false; }
+                var ctx = new AC({ sampleRate: ClipCap.SR });
+                var src = ctx.createMediaStreamSource(ClipCap.stream);
+                var proc = ctx.createScriptProcessor(ClipCap.BLOCK, 1, 1);
+                var g = ctx.createGain(); g.gain.value = 0; g.connect(ctx.destination);   // 靜音拉流：不重複出聲，只讓 processor 有資料
+                proc.connect(g); src.connect(proc);
+                ClipCap.cap = ClipCap.SR * ClipCap.SECS;
+                ClipCap.ring = new Float32Array(ClipCap.cap);
+                ClipCap.write = 0; ClipCap.marks.length = 0;
+                ClipCap.ctx = ctx; ClipCap.proc = proc; ClipCap.gain = g; ClipCap.srcNode = src;
+                proc.onaudioprocess = clipCapOnAudio;
+                return true;
+            } catch (e) {
+                try { if (ClipCap.proc) { ClipCap.proc.onaudioprocess = null; ClipCap.proc.disconnect(); } } catch (e2) { }
+                ClipCap.ctx = null; ClipCap.proc = null; ClipCap.gain = null; ClipCap.ring = null;
+                ClipCap.supported = false;
+                return false;
+            }
+        }
+        function clipCapLatest() { var m = ClipCap.marks; return m.length ? m[m.length - 1].t : -1; }
+        function clipCapUnavailableWhy() {
+            if (IS_IOS) return 'iPhone 的系統播放器不給網頁擷取原聲';
+            if (!ClipCap.supported) return '這個瀏覽器不支援擷取播放中的聲音';
+            if (!ClipCap.ctx) return '還沒收到播放中的聲音（要先按播放，讓聲音跑起來）';
+            if (ClipCap.ctx.state !== 'running') return '瀏覽器把收音暫停了（切回前景、點一下頁面再試）';
+            return '';
+        }
+        // 把媒體秒數 T 對到環形緩衝的樣本序號（用每塊 PCM 寫完當下的 currentTime 當錨點）
+        function clipCapMap(T) {
+            var m = ClipCap.marks; if (!m.length) return -1;
+            var best = 0, bd = 1e9;
+            for (var i = 0; i < m.length; i++) { var d = Math.abs(m[i].t - T); if (d < bd) { bd = d; best = i; } }
+            return m[best].n + (T - m[best].t) * ClipCap.SR;
+        }
+        // 切出 [t1, t2]（媒體時間，秒）→ { blob(WAV), dur, bytes }；收不到或太短回 null（原因放 ClipCap.lastCut）
+        function clipCapCut(t1, t2) {
+            ClipCap.lastCut = '';
+            var m = ClipCap.marks, w = ClipCap.write, sr = ClipCap.SR;
+            if (!m.length || !w || !ClipCap.ring) { ClipCap.lastCut = 'empty'; return null; }
+            var ringStart = Math.max(0, w - ClipCap.cap);
+            // 這一輪（同一次播放／跳轉後）最早的有效樣本：第一塊 PCM 寫完前的格子可能是上一輪的舊聲，不能讀
+            var validStart = Math.max(ringStart, m[0].n - ClipCap.BLOCK);
+            var n1 = Math.round(clipCapMap(t1)), n2 = Math.round(clipCapMap(t2));
+            if (n1 < validStart) n1 = validStart;
+            if (n2 > w) n2 = w;
+            if (n2 - n1 < sr * 0.25) { ClipCap.lastCut = (clipCapMap(t2) <= ringStart) ? 'old' : 'short'; return null; }
+            var len = n2 - n1, pcm = new Float32Array(len), peak = 0;
+            for (var i = 0; i < len; i++) { var s = ClipCap.ring[(n1 + i) % ClipCap.cap]; pcm[i] = s; var a = s < 0 ? -s : s; if (a > peak) peak = a; }
+            if (peak < 0.002) { ClipCap.lastCut = 'silent'; return null; }
+            var f = Math.min(Math.round(sr * 0.015), Math.floor(len / 4));   // 15ms 淡入淡出，切口不「啵」
+            for (var j = 0; j < f; j++) { var k = j / f; pcm[j] *= k; pcm[len - 1 - j] *= k; }
+            var buf = new ArrayBuffer(44 + len * 2), dv = new DataView(buf);
+            function ws(off, str) { for (var q = 0; q < str.length; q++) dv.setUint8(off + q, str.charCodeAt(q)); }
+            ws(0, 'RIFF'); dv.setUint32(4, 36 + len * 2, true); ws(8, 'WAVE'); ws(12, 'fmt ');
+            dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
+            dv.setUint32(24, sr, true); dv.setUint32(28, sr * 2, true); dv.setUint16(32, 2, true); dv.setUint16(34, 16, true);
+            ws(36, 'data'); dv.setUint32(40, len * 2, true);
+            for (var p = 0; p < len; p++) { var v = Math.max(-1, Math.min(1, pcm[p])); dv.setInt16(44 + p * 2, v < 0 ? v * 0x8000 : v * 0x7FFF, true); }
+            return { blob: new Blob([buf], { type: 'audio/wav' }), dur: Math.round(len / sr * 10) / 10, bytes: buf.byteLength };
+        }
+        // 播到這句結尾再切（按 ☆ 時這句正在播）：暫停、結束、跳轉、逾時都會提早收手
+        function clipCapWaitThenCut(info, cb) {
+            var v = medEl();
+            var t1 = info.start - 0.15, t2 = info.end + 0.4;
+            var epoch0 = ClipCap.epoch;
+            var deadline = Date.now() + Math.min(30000, Math.max(5000, (t2 - clipCapLatest()) * 1000 + 7000));
+            var pausedAt = 0;
+            var timer = setInterval(function () {
+                var lat = clipCapLatest(), now = Date.now(), stop = false;
+                if (!v || ClipCap.epoch !== epoch0) stop = true;
+                else if (lat >= t2) stop = true;
+                else if (v.ended) stop = true;
+                else if (v.paused) { if (!pausedAt) pausedAt = now; else if (now - pausedAt > 600) stop = true; }
+                else pausedAt = 0;
+                if (!stop && now > deadline) stop = true;
+                if (!stop) return;
+                clearInterval(timer);
+                if (!v || ClipCap.epoch !== epoch0) { cb(null); return; }
+                var partial = lat < t2 - 0.05;
+                var r = clipCapCut(t1, t2);
+                cb(r ? { clip: r, partial: partial } : null);
+            }, 140);
+        }
+        // 播放事件 → 建立擷取（不碰播放本身）；跳轉／換集就清掉舊緩衝
+        (function wireClipCap() {
+            var v = medEl(); if (!v) return;
+            v.addEventListener('playing', function () {
+                if (!ClipCap.supported) return;
+                if (!clipCapEnsure()) return;
+                if (ClipCap.ctx && ClipCap.ctx.state === 'suspended') { try { var pr = ClipCap.ctx.resume(); if (pr && pr.catch) pr.catch(function () { }); } catch (e) { } }
+            });
+            ['seeking', 'emptied', 'loadstart'].forEach(function (ev) { v.addEventListener(ev, clipCapReset); });
+        })();
+        // 這一句在音訊裡的位置（字幕時間 + 音訊偏移；沒有結束時間就給 3 秒）
+        function favSubInfo(index) {
+            var sub = AppState.processedSubtitles[index]; if (!sub) return null;
+            var st = subSec(sub.startTime), en = subSec(sub.endTime);
+            if (!(st >= 0)) st = 0;
+            if (!(en > st)) en = st + 3;
+            var delay = (typeof MP !== 'undefined' && MP.audioDelaySec) ? MP.audioDelaySec : 0;
+            var sf = currentSourceFileName();
+            var text = sub.japanese || sub.originalText || '';
+            var key = noteKey(sf, text);
+            var drama = (MP && MP.meta && MP.meta.kind === 'dz') ? [MP.meta.show, MP.meta.line, MP.meta.ep].filter(Boolean).join(' · ') : '';
+            return { index: index, sub: sub, text: text, zh: sub.chinese || '', start: st + delay, end: en + delay, sf: sf, key: key, drama: drama };
+        }
+        function favBtnStateFor(index) {
+            var info = favSubInfo(index); if (!info) return null;
+            var en = vocabMap[info.key];
+            return { key: info.key, fav: !!(en && en.fav), clip: !!(en && en.clip), dur: (en && en.clip && en.clip.dur) ? en.clip.dur : 0 };
+        }
+        function applyFavBtn(btn, st) {
+            if (!btn || !st) return;
+            btn.textContent = st.fav ? '★' : '☆';
+            btn.classList.toggle('fav-on', !!st.fav);
+            btn.title = st.fav ? (st.clip ? '已收藏（含原聲 ' + st.dur + ' 秒）— 再按一次取消' : '已收藏（沒有原聲）— 再按一次取消') : '收藏這句（播放中會連原聲一起收起來，之後在生詞本／複習裡聽）';
+        }
+        function syncFavBtnByKey(key) {
+            var box = document.getElementById('subtitles'); if (!box) return;
+            var btns = box.querySelectorAll('.fav-btn[data-fav-idx]');
+            for (var i = 0; i < btns.length; i++) {
+                var idx = parseInt(btns[i].getAttribute('data-fav-idx'), 10), st = favBtnStateFor(idx);
+                if (st && st.key === key) applyFavBtn(btns[i], st);
+            }
+        }
+        // 收藏／取消收藏這一句（字幕列上的 ☆／★）
+        function toggleFavSentence(index, btn) {
+            var info = favSubInfo(index); if (!info || !info.text) return;
+            var key = info.key, en = vocabMap[key];
+            if (en && en.fav) {
+                var hasNote = !!(en.note && en.note.trim());
+                if (hasNote) { en.fav = false; delete en.clip; en.updatedAt = new Date().toISOString(); }
+                else { delete vocabMap[key]; }
+                clipDel(key);
+                persistVocabBookDebounced();
+                try { updateNoteCount(); } catch (e) { }
+                applyFavBtn(btn, favBtnStateFor(index));
+                showGlobalStatus(hasNote ? '已取消收藏這句（筆記留著）' : '已取消收藏這句', 1600);
+                return;
+            }
+            var now = new Date().toISOString();
+            if (!en) {
+                en = vocabMap[key] = {
+                    key: key, note: '', sentence: info.text, sentenceZh: info.zh, sourceFile: info.sf,
+                    time: (info.sub.startTime && info.sub.endTime) ? (info.sub.startTime + ' --> ' + info.sub.endTime) : (info.sub.startTime || ''),
+                    category: '', srs: { lv: 0, due: now, last: '', reps: 0 }, createdAt: now, updatedAt: now
+                };
+            }
+            en.fav = true;
+            if (info.zh && !en.sentenceZh) en.sentenceZh = info.zh;
+            if (info.drama) en.drama = info.drama;
+            en.updatedAt = now;
+            persistVocabBookDebounced();
+            try { updateNoteCount(); } catch (e) { }
+            applyFavBtn(btn, favBtnStateFor(index));
+            collectClipForFav(key, info, btn);
+        }
+        window.toggleFavSentence = toggleFavSentence;
+        function collectClipForFav(key, info, btn) {
+            var why = clipCapUnavailableWhy();
+            if (why) { showGlobalStatus('⭐ 已收藏這句（沒有原聲：' + why + '；可用 🔊 朗讀）', 3600); return; }
+            var lat = clipCapLatest();
+            if (lat < 0) { showGlobalStatus('⭐ 已收藏這句（還沒收到原聲：播到這句時再收藏一次，就能連聲音一起收起來）', 3600); return; }
+            var t1 = info.start - 0.15, t2 = info.end + 0.4;
+            if (lat >= t2 - 0.05) {
+                var r0 = clipCapCut(t1, t2);
+                if (r0) { saveFavClip(key, r0, false); return; }
+                var whyTxt = { old: '這句的聲音已超過 60 秒緩衝，來不及錄到', silent: '這一段沒收到聲音（靜音或正在緩衝）', short: '收到的聲音太短' }[ClipCap.lastCut] || '沒收到聲音';
+                showGlobalStatus('⭐ 已收藏這句（原聲沒收到：' + whyTxt + '；可用 🔊 朗讀）', 3600);
+                return;
+            }
+            if (t1 > lat + 0.8) { showGlobalStatus('⭐ 已收藏這句（這句還沒播到：等播到這句時再點一次 ☆，就能連同原聲一起收）', 3600); return; }
+            // 正在播這句：等句尾再從緩衝切出來
+            if (btn) { btn.textContent = '⏳'; btn.title = '正在錄這句的原聲…'; }
+            showGlobalStatus('⏳ 正在錄這句的原聲…（播到句尾就自動收藏）', 2400);
+            clipCapWaitThenCut(info, function (r) {
+                syncFavBtnByKey(key);
+                var en = vocabMap[key];
+                if (!en || !en.fav) return;
+                if (r) saveFavClip(key, r.clip, r.partial);
+                else showGlobalStatus('⭐ 已收藏這句（原聲錄製中斷了；可用 🔊 朗讀，或播到這句時再收藏一次）', 3600);
+            });
+        }
+        function saveFavClip(key, r, partial) {
+            var en = vocabMap[key]; if (!en || !en.fav) return;
+            var at = new Date().toISOString();
+            var meta = { dur: r.dur, bytes: r.bytes, at: at };
+            clipPut(key, { blob: r.blob, dur: r.dur, mime: 'audio/wav', sentence: en.sentence || '', createdAt: at })
+                .then(function () {
+                    var e2 = vocabMap[key];
+                    if (!e2 || !e2.fav) { clipDel(key); return; }   // 錄的期間被取消收藏了
+                    e2.clip = meta; e2.updatedAt = at;
+                    persistVocabBookDebounced();
+                    syncFavBtnByKey(key);
+                    showGlobalStatus(partial
+                        ? '⭐ 已收藏這句（原聲只錄到一半，約 ' + r.dur + ' 秒）'
+                        : '⭐ 已收藏這句＋原聲（' + r.dur + ' 秒）— 到「生詞本／複習」按 ▶ 原聲 就能重聽', partial ? 3400 : 3000);
+                })
+                .catch(function () {
+                    showGlobalStatus('⭐ 已收藏這句，但原聲存不進去（瀏覽器儲存空間不足或被其他分頁佔用）；可用 🔊 朗讀', 4000);
+                });
+        }
+        // ---------------- 播放收藏的原聲（生詞本／複習卡上的 ▶ 原聲） ----------------
+        var _clipAudio = null, _clipUrl = null;
+        function stopClipAudio() {
+            if (_clipAudio) { try { _clipAudio.pause(); } catch (e) { } _clipAudio = null; }
+            if (_clipUrl) { try { URL.revokeObjectURL(_clipUrl); } catch (e) { } _clipUrl = null; }
+            var on = document.querySelectorAll('.clip-playing');
+            for (var i = 0; i < on.length; i++) on[i].classList.remove('clip-playing');
+        }
+        function playClip(key, btn) {
+            stopClipAudio();
+            clipGet(key).then(function (rec) {
+                if (!rec || !rec.blob) { showGlobalStatus('找不到這句的原聲（可能已被清除）', 2400); return; }
+                _clipUrl = URL.createObjectURL(rec.blob);
+                var a = new Audio(_clipUrl);
+                _clipAudio = a;
+                if (btn) btn.classList.add('clip-playing');
+                a.onended = function () { stopClipAudio(); };
+                a.onerror = function () { stopClipAudio(); showGlobalStatus('原聲播放失敗，這台裝置可能不支援 WAV', 2600); };
+                var p = a.play();
+                if (p && p.catch) p.catch(function () { stopClipAudio(); showGlobalStatus('原聲播放被擋，再按一次 ▶ 原聲 試試', 2400); });
+            }).catch(function () { showGlobalStatus('原聲讀取失敗（瀏覽器儲存空間被佔用？）', 2600); });
+        }
         function doHls(url) { tryDirect(url, {}); }
         // 2dz 的 m3u8 直鏈存起來：m3u8 自己有 CORS，所以存過一次之後
         // 就算本機小幫手沒開，也還能直接播（不用再問 API）
@@ -5870,6 +6138,13 @@
           const hasNote = !!noteContent;
           const classes = hasNote ? 'has-written-note' : '';
           const noteClasses = hasNote ? 'has-content' : '';
+          // 收藏狀態（☆／★）：已收藏＝生詞本裡有 fav:true 的條目；有原聲時 title 會標示秒數
+          let favSt = null;
+          try { favSt = favBtnStateFor(originalIndex); } catch (e) { favSt = null; }
+          const favOn = !!(favSt && favSt.fav);
+          const favTitle = favOn
+            ? (favSt.clip ? '已收藏（含原聲 ' + favSt.dur + ' 秒）— 再按一次取消' : '已收藏（沒有原聲）— 再按一次取消')
+            : '收藏這句（播放中會連原聲一起收起來，之後在生詞本／複習裡聽）';
 
           return `<div class="row" data-index="${originalIndex}" ${isContext ? 'style="opacity: 0.5;"' : ''}>
               <div class="subtitle ${classes}">
@@ -5877,7 +6152,7 @@
                 <div class="text-box">
                   <div class="jp-row">
                     <div class="jp-line"><span class="japanese-text">${jp}</span><button type="button" class="copy-action" onclick="copySubtitleText(${originalIndex})" title="复制这句日语">复制</button></div>
-                    <div class="row-actions"><button type="button" class="action-btn" data-text="${escapeHtml(sub.japanese || sub.originalText)}" onclick="speakText(this)" title="朗读这句">🔊</button></div>
+                    <div class="row-actions"><button type="button" class="action-btn fav-btn${favOn ? ' fav-on' : ''}" data-fav-idx="${originalIndex}" onclick="toggleFavSentence(${originalIndex}, this)" title="${favTitle}">${favOn ? '★' : '☆'}</button><button type="button" class="action-btn" data-text="${escapeHtml(sub.japanese || sub.originalText)}" onclick="speakText(this)" title="朗读这句">🔊</button></div>
                   </div>
                   ${sub.chinese ? `<div class="chinese-text">${highlightZh}</div>` : ''}
                 </div>
@@ -6513,7 +6788,7 @@
           if (val) {
             const now = new Date().toISOString();
             const prev = vocabMap[key];
-            vocabMap[key] = {
+            const nv = {
               key, note: val, sentence, sentenceZh: sub.chinese || '',
               sourceFile: sf,
               time: (sub.startTime && sub.endTime) ? (sub.startTime + ' --> ' + sub.endTime) : (sub.startTime || ''),
@@ -6521,8 +6796,20 @@
               srs: (prev && prev.srs && typeof prev.srs === 'object') ? prev.srs : { lv: 0, due: now, last: '', reps: 0 },
               createdAt: prev ? prev.createdAt : now, updatedAt: now
             };
+            // 收藏句（☆）與原聲 clip 是額外欄位：寫筆記／改筆記時要保留，不能被覆蓋掉
+            if (prev && prev.fav) nv.fav = true;
+            if (prev && prev.clip) nv.clip = prev.clip;
+            if (prev && prev.drama) nv.drama = prev.drama;
+            vocabMap[key] = nv;
           } else {
-            delete vocabMap[key];
+            const prev = vocabMap[key];
+            if (prev && prev.fav) {
+              // 已收藏的句子：清空筆記只清 note，收藏與原聲留著
+              prev.note = ''; prev.updatedAt = new Date().toISOString();
+            } else {
+              if (prev && prev.clip) { try { clipDel(key); } catch (e) { } }
+              delete vocabMap[key];
+            }
           }
           persistVocabBookDebounced();
         }
@@ -6536,6 +6823,7 @@
         }
         function deleteVocabEntry(key) {
           delete vocabMap[key];
+          try { clipDel(key); } catch (e) { }   // 收藏的原聲也一起清掉，不留下孤兒 Blob
           persistVocabBookDebounced();
           // 若目前字幕檔正是該筆記來源，同步清空對應列筆記顯示
           const sf = currentSourceFileName();
@@ -6549,6 +6837,7 @@
             }
           });
           updateNoteCount();
+          try { syncFavBtnByKey(key); } catch (e) { }
           scheduleSessionSave(false);
         }
 
@@ -6728,13 +7017,20 @@
           if (_sessionDbPromise) return _sessionDbPromise;
           _sessionDbPromise = new Promise(function (resolve, reject) {
             var req;
-            try { req = indexedDB.open('xiaoye_subtitle_reader', 1); }
+            try { req = indexedDB.open('xiaoye_subtitle_reader', 2); }
             catch (e) { reject(e); return; }
             req.onupgradeneeded = function () {
               var db = req.result;
               if (!db.objectStoreNames.contains('sessions')) db.createObjectStore('sessions');
+              // v2：收藏句子的原聲（WAV Blob），key＝生詞本條目的 key
+              if (!db.objectStoreNames.contains('clips')) db.createObjectStore('clips');
             };
-            req.onsuccess = function () { resolve(req.result); };
+            req.onsuccess = function () {
+              var db = req.result;
+              // 別的分頁要升級版本時先讓路，避免把整個 DB 卡在 blocked
+              db.onversionchange = function () { try { db.close(); } catch (e) { } _sessionDbPromise = null; _sessionReady = false; };
+              resolve(db);
+            };
             req.onerror = function () { reject(req.error || new Error('IndexedDB open failed')); };
             req.onblocked = function () { reject(new Error('IndexedDB blocked')); };
           });
@@ -6766,6 +7062,53 @@
               req.onerror = function () { reject(req.error || new Error('IndexedDB read failed')); };
             });
           });
+        }
+
+        // ==================== 收藏原聲（IndexedDB clips store，key＝生詞本條目 key） ====================
+        function withClipStore(mode, action) {
+          return openSessionDB().then(function (db) {
+            return new Promise(function (resolve, reject) {
+              var tx;
+              try { tx = db.transaction('clips', mode); }
+              catch (e) { reject(e); return; }
+              var store = tx.objectStore('clips');
+              var result;
+              try { result = action(store); }
+              catch (e) { reject(e); return; }
+              tx.oncomplete = function () { resolve(result); };
+              tx.onerror = function () { reject(tx.error || new Error('IndexedDB transaction failed')); };
+              tx.onabort = function () { reject(tx.error || new Error('IndexedDB transaction aborted')); };
+            });
+          });
+        }
+        function clipPut(key, rec) {
+          return withClipStore('readwrite', function (store) {
+            return new Promise(function (resolve, reject) {
+              var req = store.put(rec, key);
+              req.onsuccess = function () { resolve(true); };
+              req.onerror = function () { reject(req.error || new Error('clip put failed')); };
+            });
+          });
+        }
+        function clipGet(key) {
+          return withClipStore('readonly', function (store) {
+            return new Promise(function (resolve, reject) {
+              var req = store.get(key);
+              req.onsuccess = function () { resolve(req.result || null); };
+              req.onerror = function () { reject(req.error || new Error('clip get failed')); };
+            });
+          });
+        }
+        function clipDel(key) {
+          try {
+            return withClipStore('readwrite', function (store) {
+              return new Promise(function (resolve) {
+                var req = store.delete(key);
+                req.onsuccess = function () { resolve(true); };
+                req.onerror = function () { resolve(false); };
+              });
+            }).catch(function () { return false; });
+          } catch (e) { return Promise.resolve(false); }
         }
 
         function captureReadingPosition() {
@@ -7746,6 +8089,7 @@
             var sentence = '<div class="vocab-sentence">' + escapeHtml(en.sentence || '') + '</div>';
             var zh = en.sentenceZh ? '<div class="vocab-zh">' + escapeHtml(en.sentenceZh) + '</div>' : '';
             var time = en.time ? ' · ⏱ ' + escapeHtml(en.time) : '';
+            var clipBtn = en.clip ? '<div><button class="vocab-clip" type="button" data-clip="' + escapeHtml(key) + '" title="播放收藏時從劇集擷取的原聲">▶ 原聲 ' + escapeHtml(String(en.clip.dur || '')) + 's</button></div>' : '';
             var cats = userCategories;
             var opts = '<option value="">（未分类）</option>';
             cats.forEach(function (c) {
@@ -7777,8 +8121,8 @@
             return '<div class="vocab-item" data-key="' + escapeHtml(key) + '">'
               + wordBlockHtml(en.note)
               + '<div class="vocab-body">'
-              + sentence + zh + srsBar + flip
-              + '<div class="vocab-meta"><span class="vocab-file">📁 ' + escapeHtml(en.sourceFile || '未知文件') + time + '</span>'
+              + sentence + zh + clipBtn + srsBar + flip
+              + '<div class="vocab-meta"><span class="vocab-file">' + (en.drama ? '🎬 ' + escapeHtml(en.drama) + ' · ' : '') + '📁 ' + escapeHtml(en.sourceFile || '未知文件') + time + '</span>'
               + '<span><select class="vocab-cat" data-catkey="' + escapeHtml(key) + '">' + opts + '</select>'
               + '<button class="vocab-del" type="button" data-del="' + escapeHtml(key) + '">删除</button></span></div>'
               + '</div>'
@@ -7955,7 +8299,9 @@
               + gloss
               + (en.sentence ? '<div class="vi-jp">' + escapeHtml(en.sentence) + '</div>' : '')
               + (en.sentenceZh ? '<div class="vi-zh">' + escapeHtml(en.sentenceZh) + '</div>' : '')
+              + (en.clip ? '<button class="vi-clip" type="button" data-clip="' + escapeHtml(key) + '" title="播放收藏時從劇集擷取的原聲">▶ 原聲 ' + escapeHtml(String(en.clip.dur || '')) + 's</button>' : '')
               + '<div class="vi-card-meta">'
+              +   (en.drama ? '<span>🎬 ' + escapeHtml(en.drama) + '</span>' : '')
               +   '<span>📁 来源：' + escapeHtml(en.sourceFile || '未知文件') + '</span>'
               +   (en.time ? '<span>⏱ ' + escapeHtml(en.time) + '</span>' : '')
               + '</div>'
@@ -8026,6 +8372,8 @@
               if (srsNo) { srsGrade(srsNo, 0); renderInlineVocab(); renderVocabBook(); return; }
               var delKey = e.target.getAttribute('data-del');
               if (delKey) { deleteVocabEntry(delKey); renderInlineVocab(); renderVocabBook(); return; }
+              var clipBtn = e.target.closest('[data-clip]');
+              if (clipBtn) { e.stopPropagation(); playClip(clipBtn.getAttribute('data-clip'), clipBtn); return; }
               var sp = e.target.closest('[data-speak]');
               if (sp) { var tmp = document.createElement('span'); tmp.setAttribute('data-text', sp.getAttribute('data-speak')); window.speakText(tmp); return; }
               var item = e.target.closest('.vi-card');
@@ -8142,6 +8490,8 @@
               for (var i = 0; i < 5; i++) st += '<span class="rv2-star' + (i < lv ? ' on' : '') + '">★</span>';
               irE('irStars').innerHTML = st;
               irE('irLv').textContent = '第 ' + (s.lv + 1) + ' 階';
+              var irc = irE('irSpeakClip');
+              if (irc) { if (en.clip) { irc.hidden = false; irc.textContent = '▶ 原聲 ' + (en.clip.dur || '') + 's'; } else { irc.hidden = true; } }
               irE('irTaphint').textContent = '👀 點擊查看答案';
               irE('irPreBtns').hidden = false;
               irE('irHint').hidden = false;
@@ -8184,6 +8534,7 @@
             function irFinish(empty) {
               irE('irWord').textContent = empty ? '😌 今天沒有要複習的詞' : '🎉 複習完成！';
               irE('irReading').hidden = true;
+              var irc1 = irE('irSpeakClip'); if (irc1) irc1.hidden = true;
               irE('irSentence').textContent = '';
               irE('irZh').textContent = '';
               irE('irTaphint').textContent = empty ? '去字幕頁的筆記框存幾個詞，或點「全部詞彙」回顧一下吧 ♡' : '休息一下，下次再來見面吧 ♡';
@@ -8366,7 +8717,7 @@
             var irNextBtn = irE('irNext'); if (irNextBtn) irNextBtn.addEventListener('click', irNext);
             var irFl = irE('irFlash');
             if (irFl) irFl.addEventListener('click', function (e) {
-              if (e.target.closest('#irSpeak')) return;
+              if (e.target.closest('#irSpeak, #irSpeakClip')) return;
               if (irE('irAnswer').hidden) irReveal();
               else if (graded) irNext();
             });
@@ -8377,6 +8728,12 @@
               var t = (en.note || '').split('\n')[0] || en.sentence || '';
               if (!t) return;
               var tmp = document.createElement('span'); tmp.setAttribute('data-text', t); window.speakText(tmp);
+            });
+            var irClp = irE('irSpeakClip');
+            if (irClp) irClp.addEventListener('click', function (e) {
+              e.stopPropagation();
+              var en = queue[pos]; if (!en || !en.clip) return;
+              playClip(en.key, irClp);
             });
             var mg = irE('irGrades');
             if (mg) mg.addEventListener('click', function (e) {
@@ -8523,6 +8880,8 @@
             for (var i = 0; i < 5; i++) st += '<span class="rv2-star' + (i < lv ? ' on' : '') + '">★</span>';
             rvE('rvStars').innerHTML = st;
             rvE('rvLv').textContent = '第 ' + (s.lv + 1) + ' 階';
+            var rvc = rvE('rvSpeakClip');
+            if (rvc) { if (en.clip) { rvc.hidden = false; rvc.textContent = '▶ 原聲 ' + (en.clip.dur || '') + 's'; } else { rvc.hidden = true; } }
             rvE('rvTaphint').textContent = '👀 點擊查看答案';
             rvE('rvPreBtns').hidden = false;
             rvE('rvHint').hidden = false;
@@ -8559,6 +8918,7 @@
           function rvFinish(empty) {
             rvE('rvWord').textContent = empty ? '😌 這個範圍暫時沒有單詞' : '🎉 複習完成！';
             rvE('rvReading').hidden = true;
+            var rvc1 = rvE('rvSpeakClip'); if (rvc1) rvc1.hidden = true;
             rvE('rvSentence').textContent = '';
             rvE('rvZh').textContent = '';
             rvE('rvTaphint').textContent = empty ? '先去字幕頁的筆記框存幾個詞，或點「全部詞彙」回顧一下吧 ♡' : '休息一下，下次再來見面吧 ♡';
@@ -8637,7 +8997,7 @@
           var rvN = rvE('rvNext'); if (rvN) rvN.addEventListener('click', rvNext);
           var rvFl = rvE('rvFlash');
           if (rvFl) rvFl.addEventListener('click', function (e) {
-            if (e.target.closest('#rvSpeak')) return;
+            if (e.target.closest('#rvSpeak, #rvSpeakClip')) return;
             if (rvE('rvAnswer').hidden) rvReveal();
             else if (rvGraded) rvNext();
           });
@@ -8648,6 +9008,12 @@
             var t = (en.note || '').split('\n')[0] || en.sentence || '';
             if (!t) return;
             var tmp = document.createElement('span'); tmp.setAttribute('data-text', t); window.speakText(tmp);
+          });
+          var rvClp = rvE('rvSpeakClip');
+          if (rvClp) rvClp.addEventListener('click', function (e) {
+            e.stopPropagation();
+            var en = rvQueue[rvPos]; if (!en || !en.clip) return;
+            playClip(en.key, rvClp);
           });
           var mg = rvE('rvGrades');
           if (mg) mg.addEventListener('click', function (e) {
@@ -8686,6 +9052,8 @@
               renderVocabBook();
               return;
             }
+            var clipEl = e.target.closest('[data-clip]');
+            if (clipEl) { e.stopPropagation(); playClip(clipEl.getAttribute('data-clip'), clipEl); return; }
             var item = e.target.closest('.vocab-item');
             if (!item) return;
             var mood = e.target.closest('.vb-flip-mood');
