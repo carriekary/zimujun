@@ -137,6 +137,9 @@
         .settings-row { display: flex; align-items: center; justify-content: space-between; gap: 12px;
           padding: 17px 18px; border-bottom: 1px solid #f0e6d4; }
         .settings-label { font-size: 13px; font-weight: 600; color: var(--ink, #3c3530); }
+        /* 舊版瀏覽器（無 DecompressionStream）外來語注音不可用時的常駐提示；放在注音開關的 label 內，會隨開關一起搬進左欄 */
+        .settings-warn { display: block; margin-top: 4px; font-size: 11px; font-weight: 500; line-height: 1.45; color: #b02430; }
+        .settings-warn[hidden] { display: none !important; }
         .settings-switch { position: relative; display: inline-block; width: 34px; height: 20px; flex: none; }
         .settings-switch input { opacity: 0; width: 0; height: 0; }
         .settings-slider { position: absolute; inset: 0; border-radius: 999px; background: #b9b0a0;
@@ -1084,6 +1087,16 @@
           .mp-ctl button { flex: 1 1 auto; padding: 5px 7px; }
             .file-info { left: 12px; right: auto; bottom: 70px; }
         }
+        /* 播放中断「续听」卡：iPhone 播放剧集音讯时网页可能被系统回收并重新载入，回来后一键接着听。
+           固定在底部安全区上方；z-index 低于音讯面板(9998)、高于头部进度条与内容。 */
+        .mr-card { position: fixed; left: 50%; bottom: calc(14px + var(--safe-bottom)); transform: translateX(-50%); width: min(470px, calc(100vw - 24px)); z-index: 9000; display: flex; flex-direction: column; gap: 8px; background: #fffdf8; border: 1px solid #e2cfa8; border-radius: 12px; padding: 11px 13px; box-shadow: 0 10px 30px rgba(60, 53, 48, 0.24); }
+        .mr-card[hidden] { display: none; }
+        .mr-txt { font-size: 13px; color: #4a4458; line-height: 1.55; word-break: break-word; }
+        .mr-txt b { color: #b02430; }
+        .mr-sub { display: block; margin-top: 2px; font-size: 11.5px; color: #8a7f72; line-height: 1.5; }
+        .mr-acts { display: flex; gap: 8px; align-items: center; }
+        .mr-go { flex: 1 1 auto; min-width: 0; padding: 9px 12px; border: none; border-radius: 8px; background: #b02430; color: #fff; font-size: 13.5px; font-weight: 700; cursor: pointer; font-family: inherit; }
+        .mr-x { flex: 0 0 auto; width: 34px; height: 34px; border: 1px solid #e0d3b8; border-radius: 8px; background: #f5ede0; color: #6b6156; font-size: 14px; cursor: pointer; font-family: inherit; }
         .row .subtitle.is-playing { background: #ffeecd; box-shadow: inset 5px 0 0 #c9a15f, 0 0 0 1px #e8d3a6; border-radius: 6px; }
         .vocab-item .vocab-word {
             font-family: var(--vb-font);
@@ -1478,7 +1491,7 @@
           <label class="settings-switch"><input type="checkbox" id="swBilingual" checked><span class="settings-slider"><span class="ss-on">ON</span><span class="ss-off">OFF</span></span></label>
         </div>
         <div class="settings-row">
-          <span class="settings-label"><span class="sl-emoji">🔤</span><span class="sl-svg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z"/><path d="M15.5 9a4.5 4.5 0 0 1 0 6"/><path d="M18 6.5a8 8 0 0 1 0 11"/></svg></span>假名注音</span>
+          <span class="settings-label"><span class="sl-emoji">🔤</span><span class="sl-svg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z"/><path d="M15.5 9a4.5 4.5 0 0 1 0 6"/><path d="M18 6.5a8 8 0 0 1 0 11"/></svg></span>假名注音<span class="settings-warn" id="loanwordWarn" hidden>⚠️ 浏览器版本过旧（iOS 需 16.4+）：外来语注音不可用，汉字注音仍正常</span></span>
           <label class="settings-switch"><input type="checkbox" id="swFurigana" checked><span class="settings-slider"><span class="ss-on">ON</span><span class="ss-off">OFF</span></span></label>
         </div>
         <div class="settings-row">
@@ -1519,6 +1532,13 @@
     </div>
 
     <div class="global-status" id="globalStatus" data-page-node-id="4UEdCxjgHU0LPfGLN4cLjH"></div>
+    <div class="mr-card" id="mediaResumeCard" hidden role="status" aria-live="polite">
+        <div class="mr-txt" id="mediaResumeTxt"></div>
+        <div class="mr-acts">
+            <button type="button" class="mr-go" id="mediaResumeGo">▶ 继续播放</button>
+            <button type="button" class="mr-x" id="mediaResumeClose" aria-label="忽略这次续听提示" title="忽略">✕</button>
+        </div>
+    </div>
     <div class="file-info" id="fileInfo" style="display:none;" data-page-node-id="qGgQFcCupJgEHCRevGgDfm"></div>
 
     <div class="button-container" data-page-node-id="dTIdAHAHmNZ0E3v5grXnxN">
@@ -1956,6 +1976,15 @@
     var _loanwordBytes = null;
     var _loanwordLoad = null;
     var _loanwordGen = 0;
+    // 舊版瀏覽器（如 iOS 16.4 以下）沒有 DecompressionStream：外來語字典無法解壓縮。
+    // 以前這裡直接回空字典，使用者只會覺得「片假名注音怎麼不見了」卻沒有任何說明 → 現在明確提示。
+    function loanwordDecompressSupported() { return typeof DecompressionStream !== 'undefined'; }
+    function loanwordWarnApply() {
+      try {
+        var w = document.getElementById('loanwordWarn');
+        if (w) w.hidden = loanwordDecompressSupported();
+      } catch (e) { }
+    }
     function getLoanwordBytes() {
       if (!_loanwordBytes) {
         var raw = atob(document.getElementById('loanwordsPayload').textContent), bytes = new Uint8Array(raw.length);
@@ -1965,7 +1994,7 @@
       return _loanwordBytes;
     }
     function _buildLoanwords() {
-      if (typeof DecompressionStream === 'undefined') return Promise.resolve(Object.create(null));
+      if (!loanwordDecompressSupported()) { loanwordWarnApply(); return Promise.resolve(Object.create(null)); }
       try {
         var response = new Response(getLoanwordBytes());
         return new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer().then(function (buffer) {
@@ -2009,6 +2038,8 @@
       LOANWORDS = null;
       _loanwordLoad = null;
     }
+    // 一開頁就先套用：舊版瀏覽器在設定抽屜／左欄的「假名注音」旁直接看到提示，不必等注音引擎觸發
+    try { loanwordWarnApply(); } catch (e) { }
     </script>
     <script>
         // ==================== 核心状态 ====================
@@ -2181,6 +2212,154 @@
             if (typeof SUB_KEEP_BELOW !== 'undefined') SUB_KEEP_BELOW = _subKeepNormal.below;
             if (typeof SUB_CHUNK !== 'undefined') SUB_CHUNK = _subKeepNormal.chunk;
             try { scheduleSessionSave(false); } catch (e) { }
+        }
+        // ================= 播放中断「续听」＋中断足迹（iPhone 网页被系统回收后回来接着听）=================
+        // 现象：iPhone 上播放剧集音讯时，Safari 的 WebContent 可能被系统整个回收（记忆体不足／背景回收），
+        // 整个页面被弹出并重新载入 → 回到首页、播到哪一集哪一秒全没了。
+        // 这里只写几百 bytes 到 localStorage（不碰 IndexedDB、不增加播放时的记忆体压力）：
+        //   ① 播放中每 5 秒记一次「哪部剧／哪一集／第几秒」→ 重载后底部弹出「▶ 继续播放」，点了直接续听；
+        //   ② 记下 play／playing／hidden／freeze／pagehide 的足迹 → 重载后分辨是「没有正常离开就被回收」还是正常重载。
+        // 续听位置在 ok()（canplay 后）套用；停止／播完／清空字幕档会清掉纪录。
+        var MR_KEY = 'xiaoye_media_resume_v1';
+        var MR_TRAIL_KEY = 'xiaoye_media_trail_v1';
+        var MR_MAX_AGE = 24 * 60 * 60 * 1000;      // 超过一天的续听纪录不再提示
+        var MR_CLEAN_AGE = 2 * 60 * 60 * 1000;     // 正常离开（有 pagehide／播完）只在 2 小时内提示
+        var MR_SAVE_EVERY = 5000;
+        var _mrPrevTrail = [], _mrTrailMem = [], _mrLastSave = 0, _mrLastTime = 0, _mrPending = null, _mrOfferTries = 0;
+        function mrReadJSON(key) { try { var raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : null; } catch (e) { return null; } }
+        function mrWriteJSON(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) { } }
+        function mrTrail(e) {
+            _mrTrailMem.push({ t: Date.now(), e: String(e || '') });
+            if (_mrTrailMem.length > 24) _mrTrailMem.shift();
+            mrWriteJSON(MR_TRAIL_KEY, _mrTrailMem);
+        }
+        function mrFmtTime(t) {
+            t = Math.max(0, Math.floor(Number(t) || 0));
+            var h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), s = t % 60;
+            var p = function (n) { return (n < 10 ? '0' : '') + n; };
+            return (h > 0 ? h + ':' + p(m) : String(m)) + ':' + p(s);
+        }
+        function mrWhen(ts) {
+            var d = new Date(Number(ts) || 0), now = new Date();
+            if (isNaN(d.getTime())) return '';
+            var hm = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+            if (d.toDateString() === now.toDateString()) return '今天 ' + hm;
+            if (d.toDateString() === new Date(now.getTime() - 86400000).toDateString()) return '昨天 ' + hm;
+            return (d.getMonth() + 1) + '月' + d.getDate() + '日 ' + hm;
+        }
+        function mrStateName(e) {
+            var m = { play: '播放中', playing: '播放中', canplay: '可播放', waiting: '缓冲中', pause: '已暂停', ended: '播完', error: '播放出错', hidden: '切到背景', freeze: '后台被系统冻结', visible: '回到前景', pagehide: '离开页面', load: '载入页面', stop: '停止' };
+            return m[e] || e || '';
+        }
+        function mrMetaText(rec) {
+            if (!rec) return '';
+            if (rec.kind === 'dz') return (rec.show ? '《' + rec.show + '》' : '剧集') + (rec.line ? ' ' + rec.line : '') + (rec.ep ? ' ' + rec.ep : '');
+            return '本机音档' + (rec.name ? '《' + rec.name + '》' : '');
+        }
+        // 只有「剧集（网址）」能在重载后直接续播；本机音档的 blob 已失效，只能请用户重新选同一个档
+        function mrSaveNow() {
+            try {
+                if (typeof MP === 'undefined' || !MP || !MP.meta) return;
+                var v = (typeof medEl === 'function') ? medEl() : null;
+                var cur = 0; try { cur = (v && typeof v.currentTime === 'number' && isFinite(v.currentTime)) ? v.currentTime : 0; } catch (e) { cur = 0; }
+                var t = _mrLastTime > cur ? _mrLastTime : cur;
+                if (!(t > 0)) t = 0;
+                var kind = MP.meta.kind || 'dz';
+                var old = null, sameOld = false;
+                // 剛 play、metadata 還沒到時 currentTime 是 0：同一集已有紀錄就沿用它的秒數，
+                // 別把剛續聽到的位置一時蓋成 0（不然在這幾秒內被回收就又退回開頭）。
+                if (t <= 0) {
+                    old = mrReadJSON(MR_KEY);
+                    sameOld = !!(old && old.kind === kind && old.time > 0 && (kind === 'dz'
+                        ? (old.url === (MP.meta.url || '') && old.show === (MP.meta.show || '') && old.ep === (MP.meta.ep || ''))
+                        : (old.name === (MP.meta.name || ''))));
+                    if (sameOld) t = old.time;
+                }
+                mrWriteJSON(MR_KEY, {
+                    t: Date.now(),
+                    kind: kind,
+                    show: MP.meta.show || '', line: MP.meta.line || '', ep: MP.meta.ep || '',
+                    url: (kind === 'dz') ? (MP.meta.url || '') : '',
+                    name: MP.meta.name || '',
+                    time: Math.round(t * 10) / 10,
+                    dur: (v && v.duration && isFinite(v.duration)) ? Math.round(v.duration) : (sameOld ? (old.dur || 0) : 0),
+                    file: (typeof AppState !== 'undefined' && AppState.currentFileName) || ''
+                });
+                _mrLastSave = Date.now();
+            } catch (e) { }
+        }
+        function mrMaybeSave() { if (Date.now() - _mrLastSave >= MR_SAVE_EVERY) mrSaveNow(); }
+        function mrClear() { try { localStorage.removeItem(MR_KEY); } catch (e) { } _mrPending = null; }
+        function mrHideCard() { try { var c = document.getElementById('mediaResumeCard'); if (c) c.hidden = true; } catch (e) { } }
+        function mrAnalyzePrevTrail() {
+            var tr = (_mrPrevTrail && _mrPrevTrail.length) ? _mrPrevTrail : [];
+            var out = { crash: false, bg: false, last: '' };
+            if (!tr.length) return out;
+            out.last = tr[tr.length - 1].e || '';
+            var i, lastPlay = -1, clean = false, bg = false;
+            for (i = tr.length - 1; i >= 0; i--) { if (tr[i].e === 'play' || tr[i].e === 'playing') { lastPlay = i; break; } }
+            if (lastPlay < 0) return out;
+            for (i = lastPlay + 1; i < tr.length; i++) {
+                var e = tr[i].e;
+                if (e === 'pagehide' || e === 'ended' || e === 'stop') clean = true;
+                if (e === 'hidden' || e === 'freeze') bg = true;
+            }
+            out.crash = !clean; out.bg = bg;
+            return out;
+        }
+        function mrSyncPickers(rec) {
+            var sx = document.getElementById('mpDzShow');
+            if (sx && rec.show) {
+                for (var i = 0; i < sx.options.length; i++) { if (sx.options[i].value === rec.show) { sx.value = rec.show; try { dzFillPickers(); } catch (e) { } break; } }
+            }
+            var ls = document.getElementById('mpDzLine');
+            if (ls && rec.line) { ls.value = rec.line; try { dzFillEps(rec.line); } catch (e) { } }
+            var es = document.getElementById('mpDzEp');
+            if (es && rec.ep) es.value = rec.ep;
+        }
+        function mrOfferResume() {
+            var card = document.getElementById('mediaResumeCard'), txt = document.getElementById('mediaResumeTxt'), go = document.getElementById('mediaResumeGo');
+            if (!card || !txt || !go) return;
+            var rec = mrReadJSON(MR_KEY); if (!rec || !rec.kind) return;
+            // 等字幕恢复完再问（最多重试几次）；换过别的字幕档就不再问旧剧
+            var curFile = (typeof AppState !== 'undefined' && AppState.currentFileName) || '';
+            if (rec.file && curFile && rec.file !== curFile) { return; }
+            if (!curFile && rec.file && _mrOfferTries < 4) { _mrOfferTries++; setTimeout(mrOfferResume, 450); return; }
+            var age = Date.now() - (Number(rec.t) || 0);
+            var an = mrAnalyzePrevTrail();
+            var fresh = age >= 0 && age <= MR_MAX_AGE && (an.crash || age <= MR_CLEAN_AGE);
+            if (!fresh) { if (age > MR_MAX_AGE) mrClear(); return; }
+            var canGo = (rec.kind === 'dz' && !!rec.url);
+            var html = '上次听到 <b>' + escapeHtml(mrMetaText(rec)) + '</b>' + (rec.time > 0 ? ' · ' + mrFmtTime(rec.time) : '') + '（' + escapeHtml(mrWhen(rec.t)) + '）';
+            if (an.crash) {
+                html += '<span class="mr-sub">' + (an.bg ? '网页当时在背景被系统回收，重新载入后才回到这里' : '网页刚才没有正常关闭就被系统强制回收（多半是记忆体不足）并重新载入') + (an.last ? '；中断前状态：' + escapeHtml(mrStateName(an.last)) : '') + '</span>';
+            } else {
+                html += '<span class="mr-sub">网页重新载入过，要接着听可以按下面。</span>';
+            }
+            if (!canGo) html += '<span class="mr-sub">本机音档重载后要再选一次同一个档，选好会自动跳回 ' + mrFmtTime(rec.time) + '。</span>';
+            txt.innerHTML = html;
+            go.textContent = canGo ? '▶ 继续播放' : '📁 重新选择音档';
+            go.dataset.mode = canGo ? 'dz' : 'file';
+            _mrPending = rec;
+            card.hidden = false;
+        }
+        function mrResumeClick() {
+            var rec = _mrPending || mrReadJSON(MR_KEY);
+            mrHideCard();
+            if (!rec || !rec.kind) return;
+            if (rec.kind === 'dz' && rec.url) {
+                try { mrSyncPickers(rec); } catch (e) { }
+                try { openMediaPanel(); } catch (e) { }
+                MP.pendingSeek = Number(rec.time) || 0;
+                loadMediaUrl(rec.url, { meta: { kind: 'dz', show: rec.show || '', line: rec.line || '', ep: rec.ep || '', url: rec.url } });
+            } else if (rec.kind === 'file') {
+                MP.fileResume = { name: rec.name || '', time: Number(rec.time) || 0 };
+                var f = document.getElementById('mpFile');
+                if (f) {
+                    showGlobalStatus('请选择上次的音档' + (rec.name ? '《' + rec.name + '》' : '') + '，选好会自动跳回 ' + mrFmtTime(rec.time), 4000);
+                    try { f.click(); } catch (e) { }
+                }
+            }
         }
         function scheduleKuroRebuildMobile() {
             clearTimeout(_kuroRebuildTimer);
@@ -2362,7 +2541,13 @@
                     }
                     kuro = tokenizer;
                     isKuroshiroReady = true;
-                    showGlobalStatus("日语注音系统准备就绪！");
+                    if (!loanwordDecompressSupported()) {
+                        // 舊版瀏覽器：漢字注音照常，但外來語（片假名）字典解不開 → 明確告知，不再靜默
+                        showGlobalStatus("注音已就绪，但浏览器版本过旧：外来语注音不可用", 4500);
+                        try { loanwordWarnApply(); } catch (e) { }
+                    } else {
+                        showGlobalStatus("日语注音系统准备就绪！");
+                    }
                     (function () { var _c = document.getElementById('subtitles'); var _l = _c.querySelector('.loading.engine-loading'); if (_l) _l.remove(); })();
                     // 注音引擎就绪：若页面已载入字幕，就地补生成注音（不再整页重渲染、也不清空笔记）
                     if (AppState.processedSubtitles.length) {
@@ -3324,6 +3509,7 @@
             // 之后任何 loadedmetadata 事件都会触发 mpHeaderProgSync() 把已隐藏的头部播放条又显示出来（残留旧内容）。
             // 所以这里要连 src 一起清掉，播放条才会真正「清空」、不会复活。
             try { stopPlayback(); } catch (e) { }
+            try { mrClear(); MP.meta = null; } catch (e) { }   // 字幕档被清掉：旧的续听纪录也不再适用
             try {
               if (MP.hls) { MP.hls.destroy(); MP.hls = null; }
               var _v0 = medEl();
@@ -3433,7 +3619,7 @@
         
         // ==================== 渲染与无限滚动 ====================
         // ============ 音訊播放器：貼連結直接播 ＋ 與字幕對時 ============
-        var MP = { hls: null, mode: 'none', token: 0, audioDelaySec: 0, stopped: false, started: false, singleSentence: false, singleStopAt: 0, singleIdx: -1 }; // audioDelaySec：音讯偏移，负＝字幕提前、正＝字幕延后（±1s ～ ±2min）
+        var MP = { hls: null, mode: 'none', token: 0, audioDelaySec: 0, stopped: false, started: false, singleSentence: false, singleStopAt: 0, singleIdx: -1, meta: null, pendingSeek: 0, fileResume: null }; // meta：目前音讯来源（续听/诊断用）；pendingSeek：canplay 后要跳到的秒数；fileResume：本机档重选后要跳回的位置 // audioDelaySec：音讯偏移，负＝字幕提前、正＝字幕延后（±1s ～ ±2min）
         // 現在只育一颗「音訊」元素：mpAudio。<video> 已整顆拿掉，字幕聯動照舊走 currentTime。
         function medEl() { return document.getElementById('mpAudio'); }
         function medErr(msg) { var e = document.getElementById('mpErr'); if (e) e.textContent = msg || ''; }
@@ -3515,6 +3701,7 @@
             }
             try { if (MP._blobUrl) { URL.revokeObjectURL(MP._blobUrl); MP._blobUrl = null; } } catch (e) { }
             MP.src = null;   // 清掉媒體標記，讓注音開關在「停止播放」後可以重新使用
+            MP.pendingSeek = 0;
             try { exitMediaLowMemMode(); } catch (e) { }
             var sf = document.getElementById('swFurigana');
             if (sf) {
@@ -3648,6 +3835,10 @@
             try { if (MP.hls) { MP.hls.destroy(); } } catch (e) { }
             MP.hls = null;
             MP.mode = 'file'; MP.src = url;
+            // 續聽：記下這次播的是哪部劇／哪一集（或哪個本機檔），並把中斷足跡的計時歸零
+            MP.meta = o.meta || null;
+            _mrLastTime = 0; _mrLastSave = 0;
+            try { mrHideCard(); } catch (e) { }
             // 手機字幕＋劇集：一載入媒體就關掉注音、釋放字典，避免 1080p 緩衝＋220MB 字典疊加把分頁擠爆
             try { enforceFuriganaMediaGuard(true); } catch (e) { }
             // 同時進入低記憶體模式（縮字幕視窗、丟全劇注音字串、播放中不寫 IndexedDB）
@@ -3663,8 +3854,28 @@
                 settled = true; clearTimeout(watch);
                 medStatus('▶ 开始播♪ 字幕会自己跟著亮起来（按句前的数字可跳到任何一句）。', 'good');
                 showFix('');
+                // 續聽：canplay 後跳到上次中斷的位置（HLS 第一次 seek 可能要等緩衝，失敗就從頭播）
+                if (MP.pendingSeek > 0) {
+                    var _ps = MP.pendingSeek; MP.pendingSeek = 0;
+                    try {
+                        if (!(v.duration && isFinite(v.duration) && _ps > v.duration - 2)) {
+                            v.currentTime = _ps; _mrLastTime = _ps;
+                            if (v.paused) { var _pr = v.play(); if (_pr && _pr.catch) _pr.catch(function () { }); }
+                            try { mrSaveNow(); } catch (e) { }   // 續聽位置立刻落紀錄，別讓剛 play 時的 0 秒蓋掉
+                        }
+                    } catch (e) { }
+                }
                 setTimeout(function () {
                     if (tk !== MP.token) return;
+                    // 真的在播才收面板：iPhone 上手勢過期／自動播放被擋時 play() 會失敗，
+                    // 以前照樣關面板 → 看起來「跳出去」卻沒有聲音；現在留著面板並提示點 ▶。
+                    if (v.paused) {
+                        try { var _pr2 = v.play(); if (_pr2 && _pr2.catch) _pr2.catch(function () { }); } catch (e) { }
+                    }
+                    if (v.paused) {
+                        medStatus('🔇 还没开始播：点一下播放器上的 ▶ 就能开始（字幕会自己跟上）。', 'bad');
+                        return;
+                    }
                     // 播放器住在「🎵 音讯」面板里：关面具 = 播放器收起来，
                     // 外面只靠头部 🎵 音钮的红点提示「声音还在播」（小工具列已整组拿掉，功能重复）。
                     closeMediaPanel(); refreshMini();
@@ -3673,6 +3884,7 @@
             function fail(reason) {
                 if (tk !== MP.token || settled) return;
                 settled = true; clearTimeout(watch);
+                MP.pendingSeek = 0;
                 if (o.isProxy) { medErr('❌ 本机代抓也抓不到这个档案（很可能是会员限定／需登入／连结已过期）。'); showFix(''); return; }
                 onPlayFail(url, reason);
             }
@@ -3768,7 +3980,7 @@
             if (ytVideoId(url)) { ytUnsupported(url); return; }
             // 入口现在只有两个：常用剧集（dzPickPlay）、本机音档（initMediaUI）。
             // 以前「贴 player.php?id= 就查表直播」与「🔎 帮我找」都随直连结那一格一起拿掉了。
-            tryDirect(url, {});
+            tryDirect(url, opt || {});
             try { enforceFuriganaMediaGuard(false); } catch (e) { }
         }
         function doHls(url) { tryDirect(url, {}); }
@@ -4951,7 +5163,9 @@
             }
             medErr(''); medStatus('播放：' + (lv || '') + ' ' + (ev || ''));
             MP.singleSentence = false; MP.singleStopAt = 0; MP.singleIdx = -1;
-            loadMediaUrl(hit.url);
+            MP.pendingSeek = 0;
+            // meta：續聽用（網頁被 iPhone 系統回收重載後，靠這份資料回到同一集同一秒）
+            loadMediaUrl(hit.url, { meta: { kind: 'dz', show: String(dzCurShow().name || ''), line: lv || '', ep: ev || '', url: hit.url } });
         }
 
         // 只做一件事：把那个网址的网页原始码抓下来（或它跳转到的播放页），
@@ -5583,10 +5797,14 @@
             if (fi) fi.addEventListener('change', function () {
                 var f = fi.files && fi.files[0]; if (!f) return;
                 var blobUrl = URL.createObjectURL(f);
-                loadMediaUrl(blobUrl);   // tryDirect 會先釋放上一個本機檔的 blob URL
+                // 續聽（本機檔）：重載後重新選了同一個檔 → 自動跳回上次中斷的秒數
+                var _fr = MP.fileResume; MP.fileResume = null;
+                if (_fr && _fr.name === f.name && _fr.time > 0) MP.pendingSeek = _fr.time;
+                loadMediaUrl(blobUrl, { meta: { kind: 'file', name: f.name } });   // tryDirect 會先釋放上一個本機檔的 blob URL
                 MP._blobUrl = blobUrl;   // 記住這顆，下次換檔時釋放，避免音檔 blob 一路累積把 iPhone 記憶體擠爆
                 medErr('已載入本機檔：' + f.name);
-                setTimeout(closeMediaPanel, 700);
+                // 真的在播才收面板（還沒播就留著，使用者才看得到 ▶ 與狀態）
+                setTimeout(function () { var vv = medEl(); if (vv && !vv.paused) closeMediaPanel(); }, 700);
             });
             var pb = document.getElementById('mpPickBtn');
             if (pb) pb.addEventListener('click', function () { var f = document.getElementById('mpFile'); if (f) f.click(); });
@@ -5601,6 +5819,45 @@
                     mpDelaySync(true);
                 }
             } catch (e2) { }
+        })();
+
+        // 播放中断「续听」＋中断足迹：事件挂钩（只写 localStorage 小纪录，播放中不碰 IndexedDB）
+        (function initMediaResume() {
+            // 先讀上一輪留下的足跡（上一輪若被系統強制回收就不會有 pagehide），再開始記這一輪
+            var prev = mrReadJSON(MR_TRAIL_KEY);
+            _mrPrevTrail = (prev && prev.length) ? prev : [];
+            _mrTrailMem = [];
+            mrTrail('load');
+            var v = medEl();
+            if (v) {
+                v.addEventListener('timeupdate', function () { try { _mrLastTime = v.currentTime || 0; } catch (e) { } mrMaybeSave(); });
+                v.addEventListener('play', function () { mrTrail('play'); mrSaveNow(); });
+                ['canplay', 'playing', 'waiting', 'pause', 'ended', 'error', 'stalled'].forEach(function (ev) {
+                    v.addEventListener(ev, function () {
+                        mrTrail(ev);
+                        if (ev === 'pause' || ev === 'ended') mrSaveNow();
+                        if (ev === 'ended') mrClear();   // 播完就不必再问「要不要继续」
+                        // 續聽 seek 後會先 waiting 再 playing：playing 時把「缓冲中」換回「播放中」
+                        if (ev === 'playing') {
+                            var sp = document.getElementById('mpStatus');
+                            if (sp && /缓冲中/.test(sp.textContent)) medStatus('▶ 播放中…（句前的数字可以对到任何一句）', '');
+                        }
+                    });
+                });
+            }
+            document.addEventListener('visibilitychange', function () {
+                if (document.hidden) { mrTrail('hidden'); mrSaveNow(); } else mrTrail('visible');
+            });
+            window.addEventListener('pagehide', function () { mrTrail('pagehide'); mrSaveNow(); });
+            window.addEventListener('pageshow', function (e) { if (e.persisted) mrTrail('resumed'); });
+            try {
+                document.addEventListener('freeze', function () { mrTrail('freeze'); mrSaveNow(); }, true);
+                document.addEventListener('resume', function () { mrTrail('resumed'); }, true);
+            } catch (e) { }
+            var go = document.getElementById('mediaResumeGo'); if (go) go.addEventListener('click', mrResumeClick);
+            var x = document.getElementById('mediaResumeClose'); if (x) x.addEventListener('click', function () { mrClear(); mrHideCard(); });
+            function offer() { setTimeout(mrOfferResume, 700); }
+            if (document.readyState === 'complete') offer(); else window.addEventListener('load', offer);
         })();
 
         function createSubtitleRowHTML(item) {
