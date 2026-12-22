@@ -177,6 +177,30 @@
           text-align: left; width: 100%; box-sizing: border-box; font-family: inherit;
           transition: background .15s ease, color .15s ease, border-color .15s ease; }
         .settings-export-btn:hover { background: #f7efe0; color: var(--vermillion, #b02430); border-color: var(--gold, #c9a15f); }
+        /* 小屏設定抽屜：「已收藏的句子」（播放劇集時按 ☆ 收藏的句子＋原聲） */
+        .settings-action .sd-fav-n { display: inline-block; margin-left: 6px; min-width: 18px; box-sizing: border-box; padding: 1px 6px;
+          border-radius: 999px; background: #f6ecd6; color: #8a5a1a; font-size: 11px; font-weight: 700; line-height: 1.5; text-align: center; }
+        .settings-action .sd-fav-n[data-zero="1"] { background: #f1ece2; color: #a89b85; }
+        .sd-fav-box { padding: 2px 12px 10px; }
+        .sd-fav-box:not(.open) { display: none; }
+        .sd-fav-empty { padding: 8px 6px 4px; font-size: 11.5px; line-height: 1.7; color: #9a8f7d; }
+        .sd-fav-list { display: flex; flex-direction: column; gap: 8px; max-height: 46vh; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 2px 2px 2px 0; }
+        .sd-fav-list[hidden] { display: none; }
+        .sd-fav-item { border: 1px solid #eedfc2; background: #fffaf0; border-radius: 10px; padding: 9px 10px 8px; }
+        .sd-fav-jp { font-size: 13px; font-weight: 600; line-height: 1.55; color: #3c3530; word-break: break-word; }
+        .sd-fav-zh { margin-top: 3px; font-size: 12px; line-height: 1.5; color: #7a6f5e; word-break: break-word; }
+        .sd-fav-note { margin-top: 4px; font-size: 11.5px; line-height: 1.5; color: #8a5a1a; word-break: break-word; }
+        .sd-fav-meta { margin-top: 5px; font-size: 10.5px; line-height: 1.5; color: #a89b85; word-break: break-word; }
+        .sd-fav-meta-i { display: inline-block; max-width: 100%; margin-right: 4px; vertical-align: top; }
+        .sd-fav-acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
+        .sd-fav-btn { border: 1px solid #e3cfa8; background: #fff; color: #8a5a1a; border-radius: 999px; padding: 5px 11px;
+          font-size: 11.5px; font-weight: 600; font-family: inherit; line-height: 1.3; cursor: pointer; min-height: 28px;
+          transition: background .15s ease, color .15s ease, border-color .15s ease; }
+        .sd-fav-btn:hover { border-color: var(--gold, #c9a15f); color: var(--vermillion, #b02430); }
+        .sd-fav-btn.clip { background: #fff3d9; }
+        .sd-fav-btn.clip.clip-playing { background: #ffe3b0; border-color: #d99a2b; color: #8a4a00; }
+        .sd-fav-btn.star { color: #b02430; border-color: #ecc9c9; }
+        .sd-fav-btn.star:hover { background: #fdeeee; }
         @media (max-width: 900px) { .offset-control { width: 100%; justify-content: space-between; } .offset-control input[type="range"] { flex: 1; width: auto; } }
 
         /* ===== 大屏：主頁左側導航欄（像參考圖的「首頁」選單）；設置回歸左滑抽屜，由導航欄打開 ===== */
@@ -1507,6 +1531,11 @@
           <label class="settings-switch"><input type="checkbox" id="swDict" checked><span class="settings-slider"><span class="ss-on">ON</span><span class="ss-off">OFF</span></span></label>
         </div>
         <div class="settings-sep"></div>
+        <button type="button" class="settings-action settings-fold open" id="sdFavToggle" aria-expanded="true" aria-controls="sdFavBox"><span class="sa-ico">⭐</span>已收藏的句子<span class="sd-fav-n" id="sdFavN" data-zero="1">0</span><span class="sa-arrow">›</span></button>
+        <div class="sd-fav-box open" id="sdFavBox">
+          <div class="sd-fav-empty" id="sdFavEmpty">還沒有收藏的句子。寫了筆記的句子會自動收藏到這裡（播放劇集時寫筆記，會順手把那句的原聲一起收起來；iPhone 只收句子，可用 🔊 朗讀）。</div>
+          <div class="sd-fav-list" id="sdFavList" hidden></div>
+        </div>
         <button type="button" class="settings-action" id="sdVocabBookBtn"><span class="sa-ico">📚</span>生词本</button>
         <button type="button" class="settings-action settings-fold" id="sdExportToggle"><span class="sa-ico">📤</span>汇出档案<span class="sa-arrow">›</span></button>
         <div class="settings-export" id="sdExport">
@@ -4210,24 +4239,124 @@
                 else showGlobalStatus('⭐ 已收藏這句（原聲錄製中斷了；可用 🔊 朗讀，或播到這句時再收藏一次）', 3600);
             });
         }
-        function saveFavClip(key, r, partial) {
+        var _clipSaving = {};
+        function saveFavClip(key, r, partial, mode) {
             var en = vocabMap[key]; if (!en || !en.fav) return;
+            if (_clipSaving[key]) return;   // 同一個 key 正在寫入（自動補收與手動觸發撞在一起時不重複存）
+            _clipSaving[key] = 1;
             var at = new Date().toISOString();
             var meta = { dur: r.dur, bytes: r.bytes, at: at };
             clipPut(key, { blob: r.blob, dur: r.dur, mime: 'audio/wav', sentence: en.sentence || '', createdAt: at })
                 .then(function () {
+                    delete _clipSaving[key];
                     var e2 = vocabMap[key];
                     if (!e2 || !e2.fav) { clipDel(key); return; }   // 錄的期間被取消收藏了
                     e2.clip = meta; e2.updatedAt = at;
                     persistVocabBookDebounced();
                     syncFavBtnByKey(key);
-                    showGlobalStatus(partial
-                        ? '⭐ 已收藏這句（原聲只錄到一半，約 ' + r.dur + ' 秒）'
-                        : '⭐ 已收藏這句＋原聲（' + r.dur + ' 秒）— 到「生詞本／複習」按 ▶ 原聲 就能重聽', partial ? 3400 : 3000);
+                    if (mode === 'note') {
+                        showGlobalStatus(partial
+                            ? '📝 已筆記＋收藏（原聲只收到一半，約 ' + r.dur + ' 秒）— 設定「已收藏的句子」可按 ▶ 原聲'
+                            : '📝 已筆記＋收藏這句（含原聲 ' + r.dur + ' 秒）— 到設定「已收藏的句子」或生詞本按 ▶ 原聲 就能重聽', partial ? 3600 : 3200);
+                    } else if (mode === 'auto') {
+                        showGlobalStatus(partial
+                            ? '🎧 這句有筆記 → 原聲收到一半（約 ' + r.dur + ' 秒）— 設定「已收藏的句子」可按 ▶ 原聲'
+                            : '🎧 這句有筆記 → 原聲已自動收好（' + r.dur + ' 秒）— 設定「已收藏的句子」可按 ▶ 原聲重聽', partial ? 3600 : 3200);
+                    } else {
+                        showGlobalStatus(partial
+                            ? '⭐ 已收藏這句（原聲只錄到一半，約 ' + r.dur + ' 秒）'
+                            : '⭐ 已收藏這句＋原聲（' + r.dur + ' 秒）— 到「生詞本／複習」按 ▶ 原聲 就能重聽', partial ? 3400 : 3000);
+                    }
                 })
                 .catch(function () {
-                    showGlobalStatus('⭐ 已收藏這句，但原聲存不進去（瀏覽器儲存空間不足或被其他分頁佔用）；可用 🔊 朗讀', 4000);
+                    delete _clipSaving[key];
+                    showGlobalStatus((mode === 'note' || mode === 'auto' ? '📝 這句有筆記，但原聲存不進去' : '⭐ 已收藏這句，但原聲存不進去')
+                        + '（瀏覽器儲存空間不足或被其他分頁佔用）；可用 🔊 朗讀', 4000);
                 });
+        }
+        // 寫筆記＝自動收藏時順手收原聲：句子已播完（還在 60 秒緩衝內）→ 立刻切；正在播這句 → 等句尾再切；還沒播到 → 這次只收句子
+        var _noteClipBusy = {};
+        function autoClipForNote(index, key) {
+            if (!ClipCap.supported) return;
+            var en = vocabMap[key]; if (!en || !en.fav || en.clip || _clipSaving[key]) return;
+            if (_noteClipBusy[key]) return;
+            var info = favSubInfo(index);
+            if (!info || info.key !== key) return;
+            var lat = clipCapLatest();
+            if (lat < 0) return;   // 還沒開始收音（沒在播，或這個瀏覽器不支援）
+            var t1 = info.start - 0.15, t2 = info.end + 0.4;
+            if (lat >= t2 - 0.05) {
+                var r = clipCapCut(t1, t2);
+                if (r) saveFavClip(key, r, false, 'note');
+                return;   // 太舊／靜音／不在緩衝內：這次就只收藏句子
+            }
+            if (t1 > lat + 0.8) return;   // 這句還沒播到：沒有聲音可收
+            _noteClipBusy[key] = 1;
+            clipCapWaitThenCut(info, function (res) {
+                delete _noteClipBusy[key];
+                var e2 = vocabMap[key];
+                if (!e2 || !e2.fav || e2.clip) return;
+                // 只收到很短的一截（例如暫停在句首就寫筆記）就不存半句，只保留句子收藏
+                if (res && res.clip && (!res.partial || res.clip.dur >= 0.8)) saveFavClip(key, res.clip, res.partial, 'note');
+            });
+        }
+        // 播放時自動補收：已經寫了筆記（fav:true）但還沒有原聲的句子，播到這一句（或剛播完還在 60 秒緩衝內）
+        // 就自動切下來存好。涵蓋「先寫好筆記、之後才播到這句」「開播前／暫停時寫的筆記」「改筆記時剛好沒在播」。
+        var _cwList = null, _cwIdx = -1, _cwEpoch = -1, _cwLastT = -1, _cwAt = 0, _cwSkip = {};
+        function clipWatchTick(t) {
+            if (!ClipCap.supported) return;
+            var list = AppState.processedSubtitles;
+            if (!list || !list.length) return;
+            var v = medEl(); if (!v || !v.src || v.paused || v.ended || v.seeking) return;
+            if (typeof t !== 'number' || isNaN(t)) return;
+            var now = Date.now();
+            if (now - _cwAt < 300) return;
+            _cwAt = now;
+            if (list !== _cwList || ClipCap.epoch !== _cwEpoch) {
+                _cwList = list; _cwEpoch = ClipCap.epoch; _cwIdx = -1; _cwLastT = -1; _cwSkip = {};
+            }
+            if (t < _cwLastT - 1.5) _cwIdx = -1;   // 往回跳 → 重新找位置
+            _cwLastT = t;
+            var i = _cwIdx >= 0 ? _cwIdx : 0;
+            while (i > 0 && subSec(list[i - 1].startTime) > t + 0.05) i--;
+            while (i < list.length) {
+                var s0 = subSec(list[i].startTime);
+                if (s0 < 0) { i++; continue; }     // 沒有時間碼的列（檔頭註解）跳過
+                if (s0 > t + 0.05) break;
+                i++;
+            }
+            _cwIdx = i;
+            var lat = clipCapLatest(); if (lat < 0) return;
+            var sf = currentSourceFileName(), delay = (MP && MP.audioDelaySec) ? MP.audioDelaySec : 0;
+            for (var j = i - 1; j >= 0 && j >= i - 80; j--) {
+                var sub = list[j], st = subSec(sub.startTime), en = subSec(sub.endTime);
+                if (!(st >= 0)) continue;
+                if (!(en > st)) en = st + 3;
+                var t1 = st + delay - 0.15, t2 = en + delay + 0.4;
+                if (lat < t1 - 0.8) continue;      // 這句還沒播到
+                if (lat - t2 > 59) break;          // 更早的句子已滑出 60 秒緩衝
+                var text = sub.japanese || sub.originalText || '';
+                if (!text) continue;
+                var key = noteKey(sf, text);
+                var e = vocabMap[key];
+                if (!e || !e.fav || !e.note || !String(e.note).trim() || e.clip) continue;
+                if (_noteClipBusy[key] || _clipSaving[key] || _cwSkip[key]) continue;
+                if (lat >= t2 - 0.05) {
+                    var r = clipCapCut(t1, t2);
+                    if (r) { saveFavClip(key, r, false, 'auto'); continue; }
+                    _cwSkip[key] = 1;   // 這段緩衝收不到（靜音／太短），這輪不再重試
+                    continue;
+                }
+                _noteClipBusy[key] = 1;
+                // 注意：var 在 for 迴圈是共用同一個變數，回呼裡要另外固定當下的 key／時間，否則等句尾回來時會對錯句子
+                (function (k2, s2, e2) {
+                    clipCapWaitThenCut({ start: s2, end: e2 }, function (res) {
+                        delete _noteClipBusy[k2];
+                        var ee = vocabMap[k2]; if (!ee || !ee.fav || ee.clip) return;
+                        if (res && res.clip && (!res.partial || res.clip.dur >= 0.8)) saveFavClip(k2, res.clip, res.partial, 'auto');
+                    });
+                })(key, st + delay, en + delay);
+            }
         }
         // ---------------- 播放收藏的原聲（生詞本／複習卡上的 ▶ 原聲） ----------------
         var _clipAudio = null, _clipUrl = null;
@@ -5724,6 +5853,8 @@
                         //   N > 0（字幕延后 N 秒亮，声音比字幕慢）→ 查表往回退
                         //   N < 0（字幕提前 |N| 秒亮，声音比字幕快）→ 查表往前推
             mediaTickAt(t - MP.audioDelaySec);
+            // 寫了筆記但還沒原聲的句子：播到這句時自動把原聲收下來（不影響一般播放）
+            try { clipWatchTick(t - MP.audioDelaySec); } catch (e) { }
         }
         function mediaTickAt(t) {
             // 手機（窄螢幕）自動跟句：markPlaying 會直接 return（不滾動、不高亮），
@@ -5966,8 +6097,8 @@
                 try { enforceFuriganaMediaGuard(false); } catch (e) { }
               }
               syncSwitches();   // 初始同步一次：大屏時開關已搬進左欄、抽屜不開，也要先反映真實狀態
-              function openSettings() { syncSwitches(); drawer.classList.add('open'); backdrop.classList.add('show'); }
-              function closeSettings() { drawer.classList.remove('open'); backdrop.classList.remove('show'); }
+              function openSettings() { syncSwitches(); try { if (window.__sdFavRender) window.__sdFavRender(); } catch (e) { } drawer.classList.add('open'); backdrop.classList.add('show'); }
+              function closeSettings() { try { if (window.__sdFavStop) window.__sdFavStop(); } catch (e) { } drawer.classList.remove('open'); backdrop.classList.remove('show'); }
               document.getElementById('settingsBtn').addEventListener('click', openSettings);
               document.getElementById('settingsCloseBtn').addEventListener('click', closeSettings);
               backdrop.addEventListener('click', closeSettings);
@@ -6138,13 +6269,6 @@
           const hasNote = !!noteContent;
           const classes = hasNote ? 'has-written-note' : '';
           const noteClasses = hasNote ? 'has-content' : '';
-          // 收藏狀態（☆／★）：已收藏＝生詞本裡有 fav:true 的條目；有原聲時 title 會標示秒數
-          let favSt = null;
-          try { favSt = favBtnStateFor(originalIndex); } catch (e) { favSt = null; }
-          const favOn = !!(favSt && favSt.fav);
-          const favTitle = favOn
-            ? (favSt.clip ? '已收藏（含原聲 ' + favSt.dur + ' 秒）— 再按一次取消' : '已收藏（沒有原聲）— 再按一次取消')
-            : '收藏這句（播放中會連原聲一起收起來，之後在生詞本／複習裡聽）';
 
           return `<div class="row" data-index="${originalIndex}" ${isContext ? 'style="opacity: 0.5;"' : ''}>
               <div class="subtitle ${classes}">
@@ -6152,12 +6276,12 @@
                 <div class="text-box">
                   <div class="jp-row">
                     <div class="jp-line"><span class="japanese-text">${jp}</span><button type="button" class="copy-action" onclick="copySubtitleText(${originalIndex})" title="复制这句日语">复制</button></div>
-                    <div class="row-actions"><button type="button" class="action-btn fav-btn${favOn ? ' fav-on' : ''}" data-fav-idx="${originalIndex}" onclick="toggleFavSentence(${originalIndex}, this)" title="${favTitle}">${favOn ? '★' : '☆'}</button><button type="button" class="action-btn" data-text="${escapeHtml(sub.japanese || sub.originalText)}" onclick="speakText(this)" title="朗读这句">🔊</button></div>
+                    <div class="row-actions"><button type="button" class="action-btn" data-text="${escapeHtml(sub.japanese || sub.originalText)}" onclick="speakText(this)" title="朗读这句">🔊</button></div>
                   </div>
                   ${sub.chinese ? `<div class="chinese-text">${highlightZh}</div>` : ''}
                 </div>
                 <div class="note-area"><div class="note-container">
-                  <textarea class="note-box ${noteClasses}" data-index="${originalIndex}" placeholder="✏️ 写点笔记…（自动帮你存好）">${escapeHtml(noteContent)}</textarea>
+                  <textarea class="note-box ${noteClasses}" data-index="${originalIndex}" placeholder="✏️ 写点笔记…（写了会自动收藏这句）">${escapeHtml(noteContent)}</textarea>
                 </div></div>
               </div>
             </div>`;
@@ -6755,6 +6879,21 @@
           clearTimeout(_vocabSaveTimer);
           _vocabSaveTimer = setTimeout(persistVocabBook, 300);
         }
+        // 舊資料一次性升級：以前寫過筆記的句子不算收藏（要另外按 ☆）；現在「有筆記＝自動收藏」，把這些筆記句補上 fav。
+        (function migrateNotesToFav() {
+          var done = false;
+          try { done = localStorage.getItem('xiaoye_note_fav_migrated_v1') === '1'; } catch (e) { }
+          if (done) return;
+          var changed = false;
+          for (var k in vocabMap) {
+            if (Object.prototype.hasOwnProperty.call(vocabMap, k)) {
+              var en = vocabMap[k];
+              if (en && !en.fav && en.note && String(en.note).trim()) { en.fav = true; changed = true; }
+            }
+          }
+          if (changed) persistVocabBook();
+          try { localStorage.setItem('xiaoye_note_fav_migrated_v1', '1'); } catch (e) { }
+        })();
         // 以「來源字幕檔名 + 來源字幕句」產生穩定 key：同一句在相同檔重開時能還原筆記
         function noteKey(sourceFile, sentence) {
           const s = (sourceFile || '') + ' ' + (sentence || '');
@@ -6778,7 +6917,8 @@
             if (entry && entry.note && entry.note.trim()) AppState.notesData[i] = entry.note;
           });
         }
-        // 寫入/更新/刪除某列的生詞本條目（val 為空=刪除）
+        // 寫入/更新/刪除某列的生詞本條目（val 為空＝筆記被清空）
+        // 規則：寫了筆記的句子＝自動收藏（不用再逐行按 ☆）；清空筆記＝自動取消收藏。
         function upsertVocabEntry(index, val) {
           const sub = AppState.processedSubtitles[index];
           if (!sub) return;
@@ -6796,22 +6936,40 @@
               srs: (prev && prev.srs && typeof prev.srs === 'object') ? prev.srs : { lv: 0, due: now, last: '', reps: 0 },
               createdAt: prev ? prev.createdAt : now, updatedAt: now
             };
-            // 收藏句（☆）與原聲 clip 是額外欄位：寫筆記／改筆記時要保留，不能被覆蓋掉
-            if (prev && prev.fav) nv.fav = true;
+            // 原聲 clip／劇名是額外欄位：改筆記時要保留，不能被覆蓋掉
             if (prev && prev.clip) nv.clip = prev.clip;
             if (prev && prev.drama) nv.drama = prev.drama;
-            vocabMap[key] = nv;
-          } else {
-            const prev = vocabMap[key];
-            if (prev && prev.fav) {
-              // 已收藏的句子：清空筆記只清 note，收藏與原聲留著
-              prev.note = ''; prev.updatedAt = new Date().toISOString();
-            } else {
-              if (prev && prev.clip) { try { clipDel(key); } catch (e) { } }
-              delete vocabMap[key];
+            // 有筆記 → 自動收藏（原本就收藏的保留原狀）
+            const becameFav = !(prev && prev.fav);
+            nv.fav = true;
+            if (!nv.drama) {
+              try { var fi = favSubInfo(index); if (fi && fi.key === key && fi.drama) nv.drama = fi.drama; } catch (e) { }
             }
+            vocabMap[key] = nv;
+            persistVocabBookDebounced();
+            if (becameFav) {
+              // 第一次寫進筆記：提示已自動收藏；能擷取的瀏覽器順便說明「播到這句時會收原聲」
+              var _tip = '📝 已寫筆記 → 這句自動收藏到「已收藏的句子」';
+              _tip += (typeof ClipCap !== 'undefined' && ClipCap.supported)
+                ? '（播到這句時會順手把原聲收起來）'
+                : '（這個瀏覽器不支援擷取原聲，可用 🔊 朗讀）';
+              try { showGlobalStatus(_tip, 2600); } catch (e) { }
+            }
+            // 不管是不是第一次：只要這句還沒有原聲（例如先寫好筆記、之後才播到；或之前收藏時沒收到），
+            // 音訊正在播這句／剛播完還在緩衝內就立刻補收；還沒播到就交給播放中的 clipWatchTick 自動補收。
+            if (!nv.clip) { try { autoClipForNote(index, key); } catch (e) { } }
+            return;
           }
-          persistVocabBookDebounced();
+          // val 為空：只有「原本有筆記」才當成使用者清空筆記 → 自動取消收藏並刪掉這句（含原聲）
+          // （舊版 ☆ 留下、本來就沒有筆記的收藏，不會因為點過空白筆記框就被誤刪）
+          const prev2 = vocabMap[key];
+          if (prev2 && prev2.note && String(prev2.note).trim()) {
+            delete vocabMap[key];
+            try { stopClipAudio(); } catch (e) { }
+            try { clipDel(key); } catch (e) { }
+            persistVocabBookDebounced();
+            try { showGlobalStatus('📝 筆記清空 → 這句也自動取消收藏了', 2000); } catch (e) { }
+          }
         }
         // 設定某條生詞本的分類（空字串 = 未分類）
         function setVocabCategory(key, category) {
@@ -7884,12 +8042,13 @@
             vocabMap[k] = {
               key: k, note: txt, sentence: sent, sentenceZh: '',
               sourceFile: currentSourceFileName(), time: '', category: '',
+              fav: true,   // 寫了筆記的句子＝自動收藏
               createdAt: now, updatedAt: now
             };
             persistVocabBookDebounced(); ok = true;
           }
         } catch (e) { ok = false; }
-        if (ok) { updateNoteCount(); showGlobalStatus('已加入生詞本：' + dpState.word + ' ♡'); }
+        if (ok) { updateNoteCount(); showGlobalStatus('已加入生詞本並自動收藏這句：' + dpState.word + ' ♡'); }
         else showGlobalStatus('這個詞沒有來源句，先點字幕裡的句子再查詞就能加入生詞本 ♪', 2600);
       }
 
@@ -7960,7 +8119,7 @@
         (function wireSettingsDrawerActions() {
           var drawer = document.getElementById('settingsDrawer');
           var backdrop = document.getElementById('settingsBackdrop');
-          function closeDrawer() { if (drawer) drawer.classList.remove('open'); if (backdrop) backdrop.classList.remove('show'); }
+          function closeDrawer() { try { if (window.__sdFavStop) window.__sdFavStop(); } catch (e) { } if (drawer) drawer.classList.remove('open'); if (backdrop) backdrop.classList.remove('show'); }
           var vb = document.getElementById('sdVocabBookBtn');
           if (vb) vb.addEventListener('click', function () { closeDrawer(); if (window.__vocabBookOpen) window.__vocabBookOpen(); });
           var exTog = document.getElementById('sdExportToggle');
@@ -7970,6 +8129,96 @@
           if (exPdf) exPdf.addEventListener('click', function () { closeDrawer(); var b = document.getElementById('exportPdfBtn'); if (b) b.click(); });
           var exNotes = document.getElementById('sdExportPdfNotesBtn');
           if (exNotes) exNotes.addEventListener('click', function () { closeDrawer(); var b = document.getElementById('exportPdfNotesBtn'); if (b) b.click(); });
+        })();
+
+        // ==================== 小屏設定抽屜：「已收藏的句子」（有筆記的句子自動收藏＋原聲，手機在設定裡就能看／重聽） ====================
+        (function setupSettingsFavorites() {
+          var btn = document.getElementById('sdFavToggle');
+          var box = document.getElementById('sdFavBox');
+          var list = document.getElementById('sdFavList');
+          var empty = document.getElementById('sdFavEmpty');
+          var countEl = document.getElementById('sdFavN');
+          if (!btn || !box || !list || !empty || !countEl) return;
+          function favEntries() {
+            var arr = [];
+            for (var k in vocabMap) {
+              if (Object.prototype.hasOwnProperty.call(vocabMap, k) && vocabMap[k] && vocabMap[k].fav) arr.push(vocabMap[k]);
+            }
+            arr.sort(function (a, b) { return String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')); });
+            return arr;
+          }
+          function itemHtml(en) {
+            var key = escapeHtml(en.key);
+            var jp = en.sentence || (en.note || '').split('\n')[0] || '';
+            var h = '<div class="sd-fav-item" data-favkey="' + key + '">';
+            h += '<div class="sd-fav-jp">' + escapeHtml(jp) + '</div>';
+            if (en.sentenceZh) h += '<div class="sd-fav-zh">' + escapeHtml(en.sentenceZh) + '</div>';
+            if (en.note && en.note.trim()) h += '<div class="sd-fav-note">📝 ' + escapeHtml(en.note.trim()).replace(/\n/g, '<br>') + '</div>';
+            var metaHtml = '';
+            if (en.drama) metaHtml += '<span class="sd-fav-meta-i">🎬 ' + escapeHtml(en.drama) + '</span>';
+            else if (en.sourceFile) metaHtml += '<span class="sd-fav-meta-i">📁 ' + escapeHtml(en.sourceFile) + '</span>';
+            if (en.time) metaHtml += '<span class="sd-fav-meta-i">⏱ ' + escapeHtml(en.time) + '</span>';
+            if (metaHtml) h += '<div class="sd-fav-meta">' + metaHtml + '</div>';
+            h += '<div class="sd-fav-acts">';
+            if (en.clip) h += '<button type="button" class="sd-fav-btn clip" data-sdfav-clip="' + key + '" title="播放收藏時從劇集擷取的原聲">▶ 原聲 ' + escapeHtml(String(en.clip.dur || '')) + 's</button>';
+            h += '<button type="button" class="sd-fav-btn" data-sdfav-speak="' + key + '" title="用系統語音朗讀這句">🔊 朗讀</button>';
+            h += '<button type="button" class="sd-fav-btn star" data-sdfav-unfav="' + key + '" title="' + (en.note && en.note.trim() ? '取消收藏這句（這句的筆記也會一起清掉）' : '取消收藏這句') + '">★ 取消收藏</button>';
+            h += '</div></div>';
+            return h;
+          }
+          function render() {
+            var arr = favEntries();
+            countEl.textContent = String(arr.length);
+            countEl.setAttribute('data-zero', arr.length ? '0' : '1');
+            if (!arr.length) {
+              list.hidden = true; list.innerHTML = '';
+              if (empty) empty.hidden = false;
+              return;
+            }
+            if (empty) empty.hidden = true;
+            list.hidden = false;
+            list.innerHTML = arr.map(itemHtml).join('');
+          }
+          btn.addEventListener('click', function () {
+            var open = box.classList.toggle('open');
+            btn.classList.toggle('open', open);
+            btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+            if (open) { render(); try { box.scrollIntoView({ block: 'nearest' }); } catch (e) { } }
+          });
+          list.addEventListener('click', function (e) {
+            var t = e.target.closest('button'); if (!t) return;
+            var k;
+            if ((k = t.getAttribute('data-sdfav-clip')) !== null) { playClip(k, t); return; }
+            if ((k = t.getAttribute('data-sdfav-speak')) !== null) {
+              var enS = vocabMap[k]; if (!enS) return;
+              var txt = enS.sentence || (enS.note || '').split('\n')[0] || ''; if (!txt) return;
+              var tmp = document.createElement('span'); tmp.setAttribute('data-text', txt); window.speakText(tmp);
+              return;
+            }
+            if ((k = t.getAttribute('data-sdfav-unfav')) !== null) {
+              var en = vocabMap[k]; if (!en || !en.fav) { render(); return; }
+              stopClipAudio();
+              var hadNote = !!(en.note && en.note.trim());
+              if (hadNote) {
+                // 有筆記＝靠筆記自動收藏的：取消收藏要連筆記一起清掉，不然下次寫筆記又會被自動收藏
+                deleteVocabEntry(k);   // 刪條目＋原聲，並清掉目前字幕列對應的筆記框
+                showGlobalStatus('已取消收藏這句（筆記也一起清除了）', 2000);
+              } else {
+                // 舊版 ☆ 留下、沒有筆記的收藏：只刪收藏與原聲
+                delete vocabMap[k];
+                try { clipDel(k); } catch (e2) { }
+                persistVocabBookDebounced();
+                try { updateNoteCount(); } catch (e3) { }
+                try { syncFavBtnByKey(k); } catch (e4) { }
+                showGlobalStatus('已取消收藏這句', 1600);
+              }
+              render();
+              return;
+            }
+          });
+          window.__sdFavRender = render;
+          window.__sdFavStop = function () { try { stopClipAudio(); } catch (e) { } };
+          render();   // 初始渲染一次（沒開抽屜時只更新數字）
         })();
 
         // ==================== 生词本弹窗（查看 / 删除 / 跳转来源） ====================
