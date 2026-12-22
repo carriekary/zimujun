@@ -1541,6 +1541,10 @@
         <div class="settings-export" id="sdExport">
           <button type="button" class="settings-export-btn" id="sdExportPdfBtn">📕 导全文 PDF</button>
           <button type="button" class="settings-export-btn" id="sdExportPdfNotesBtn">📝 导笔记 PDF</button>
+          <button type="button" class="settings-export-btn" id="sdExportDeckBtn">🎧 导出复习卡 HTML</button>
+          <button type="button" class="settings-export-btn" id="sdExportBackupBtn">💾 备份 JSON（笔记＋原声）</button>
+          <button type="button" class="settings-export-btn" id="sdImportBackupBtn">📥 还原备份 JSON</button>
+          <input type="file" id="backupFileInput" accept=".json,application/json" hidden>
         </div>
       </div>
     </aside>
@@ -1559,6 +1563,9 @@
         <div class="msn-export" id="msnExport" hidden>
             <button type="button" class="msn-export-btn" id="navExportPdfBtn">📕 导出全文pdf</button>
             <button type="button" class="msn-export-btn" id="navExportPdfNotesBtn">📝 导出笔记pdf</button>
+            <button type="button" class="msn-export-btn" id="navExportDeckBtn">🎧 导出复习卡 HTML</button>
+            <button type="button" class="msn-export-btn" id="navExportBackupBtn">💾 备份 JSON</button>
+            <button type="button" class="msn-export-btn" id="navImportBackupBtn">📥 还原备份 JSON</button>
         </div>
 
         <button type="button" class="msn-support" id="msnSupportBtn"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9h11v6a4.5 4.5 0 0 1-4.5 4.5h-2A4.5 4.5 0 0 1 5 15z"/><path d="M16 10.5h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M8.5 5.8c.8-.9.8-1.8 0-2.8M12 5.8c.8-.9.8-1.8 0-2.8"/></svg></span>支持作者</button>
@@ -8219,6 +8226,498 @@
           window.__sdFavRender = render;
           window.__sdFavStop = function () { try { stopClipAudio(); } catch (e) { } };
           render();   // 初始渲染一次（沒開抽屜時只更新數字）
+        })();
+
+        // ==================== 匯出複習卡（自包含 HTML）＋ 備份／還原 JSON（筆記＋原聲） ====================
+        (function setupReviewExport() {
+          var BACKUP_KIND = 'backup';
+          var BACKUP_VER = 1;
+          var _exportBusy = false;
+
+          function pad2(n) { return (n < 10 ? '0' : '') + n; }
+          function stamp() { var d = new Date(); return d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate()) + '-' + pad2(d.getHours()) + pad2(d.getMinutes()); }
+          function fmtBytes(n) { n = Number(n) || 0; if (n < 1024) return n + ' B'; if (n < 1048576) return (n / 1024).toFixed(0) + ' KB'; return (n / 1048576).toFixed(1) + ' MB'; }
+
+          function favEntries() {
+            var arr = [];
+            for (var k in vocabMap) {
+              if (Object.prototype.hasOwnProperty.call(vocabMap, k) && vocabMap[k] && vocabMap[k].fav) arr.push(vocabMap[k]);
+            }
+            arr.sort(function (a, b) { return String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')); });
+            return arr;
+          }
+
+          function blobToDataURL(blob) {
+            return new Promise(function (resolve, reject) {
+              try {
+                var fr = new FileReader();
+                fr.onload = function () { resolve(String(fr.result || '')); };
+                fr.onerror = function () { reject(fr.error || new Error('讀取原聲失敗')); };
+                fr.readAsDataURL(blob);
+              } catch (e) { reject(e); }
+            });
+          }
+
+          function downloadBlob(blob, filename) {
+            var url = URL.createObjectURL(blob);
+            var a = document.createElement('a');
+            a.href = url; a.download = filename; a.rel = 'noopener';
+            a.style.position = 'fixed'; a.style.left = '-10px'; a.style.top = '-10px'; a.style.opacity = '0';
+            document.body.appendChild(a);
+            try { a.click(); } catch (e) { }
+            setTimeout(function () {
+              try { a.parentNode && a.parentNode.removeChild(a); } catch (e) { }
+              try { URL.revokeObjectURL(url); } catch (e) { }
+            }, 30000);
+          }
+
+          // 逐條讀出收藏句的原聲（IndexedDB clips）→ data URL（不一次全部塞進記憶體）
+          function collectDeckPack() {
+            var list = favEntries();
+            var jobs = list.map(function (en) {
+              if (!en.clip) return Promise.resolve(null);
+              return clipGet(en.key).then(function (rec) {
+                if (!rec || !rec.blob) return null;
+                return blobToDataURL(rec.blob).then(function (url) {
+                  return { dur: Number(rec.dur || (en.clip && en.clip.dur) || 0), mime: rec.mime || 'audio/wav', dataUrl: url, bytes: rec.blob.size || 0 };
+                });
+              }).catch(function () { return null; });
+            });
+            return Promise.all(jobs).then(function (clips) {
+              var items = [], audioCount = 0, audioBytes = 0;
+              for (var i = 0; i < list.length; i++) {
+                items.push({ en: list[i], clip: clips[i] });
+                if (clips[i]) { audioCount++; audioBytes += clips[i].bytes; }
+              }
+              return { items: items, total: list.length, audioCount: audioCount, audioBytes: audioBytes };
+            });
+          }
+
+          // 獨立複習卡（單一 HTML，離線可用；不放任何外部資源）
+          function deckTemplate() {
+            return `<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src data: blob:; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>__TITLE__</title>
+<style>
+:root{--paper:#faf6ec;--ink:#2b2620;--muted:#8a7d6a;--line:#e4d9c3;--red:#b02430;--gold:#c9a15f;--card:#fffdf7;--soft:#f6efe0}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{background:var(--paper);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Hiragino Sans","Microsoft JhengHei","Noto Sans TC",sans-serif;line-height:1.6;min-height:100vh;padding:calc(16px + env(safe-area-inset-top,0px)) 14px calc(28px + env(safe-area-inset-bottom,0px))}
+.wrap{max-width:720px;margin:0 auto}
+header{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+h1{font-size:17px;margin:0;font-weight:600;letter-spacing:.04em}
+.sub{font-size:12px;color:var(--muted)}
+.bar{height:4px;background:var(--line);border-radius:2px;overflow:hidden;margin:8px 0 16px}
+.bar i{display:block;height:100%;width:0;background:var(--red);transition:width .25s}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 18px 18px;min-height:230px;display:flex;flex-direction:column}
+.jp{font-size:22px;line-height:1.75;font-weight:500;word-break:break-word}
+.zh{margin-top:12px;font-size:15px;color:#5c5244;word-break:break-word}
+.note{margin-top:14px;padding:10px 12px;background:var(--soft);border-left:3px solid var(--gold);border-radius:0 8px 8px 0;font-size:14px;white-space:pre-wrap;word-break:break-word}
+.meta{margin-top:14px;font-size:11.5px;color:var(--muted);word-break:break-word}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink);padding:9px 14px;font-size:14px}
+button:active{transform:scale(.98)}
+.play{border-color:#e3c9a0;background:#fff8ea;color:#8a5a12;font-weight:600}
+.play.on{background:#fdeccb}
+.speak{background:#f7f3ea;color:#6b5f4e}
+.reveal{margin-top:auto;width:100%;background:var(--red);border-color:var(--red);color:#fff;font-weight:600;padding:12px}
+.rates{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:16px}
+.rates button{padding:12px 6px;font-weight:600}
+.again{background:#fdeceb;border-color:#e8b7b3;color:#a02820}
+.hard{background:#fdf3e0;border-color:#e6cc9a;color:#8a6113}
+.good{background:#e9f4ec;border-color:#b3d6bf;color:#256b43}
+.hide{display:none!important}
+.done{text-align:center;padding:34px 16px;justify-content:center;min-height:200px}
+.done h2{margin:0 0 8px;font-size:18px}
+.done p{color:var(--muted);font-size:13px;margin:6px 0 18px}
+details{margin-top:18px;border-top:1px solid var(--line);padding-top:12px}
+summary{cursor:pointer;font-size:13px;color:var(--muted);user-select:none}
+ol{list-style:none;margin:10px 0 0;padding:0}
+li{padding:10px 0;border-bottom:1px dashed var(--line);display:flex;gap:10px;align-items:flex-start}
+li .t{flex:1;min-width:0}
+li .t b{display:block;font-weight:500;font-size:14px;word-break:break-word}
+li .t span{display:block;font-size:12px;color:var(--muted);word-break:break-word;margin-top:2px}
+li button{flex:none;padding:5px 10px;font-size:12px}
+.hint{font-size:11.5px;color:var(--muted);margin-top:12px;text-align:center;min-height:1em}
+.kb{font-size:11px;color:var(--muted);text-align:center;margin-top:8px}
+@media (max-width:480px){ .jp{font-size:19px} .card{padding:18px 14px 14px} .kb{display:none} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><h1>小葉複習卡</h1><span class="sub">__HEADSUB__</span></header>
+  <div class="bar"><i id="bar"></i></div>
+  <section class="card" id="cardBox">
+    <div id="q">
+      <div class="jp" id="jp"></div>
+      <div class="tools"><button type="button" class="play hide" id="btnPlay"></button><button type="button" class="speak" id="btnSpeak">🔊 朗讀</button></div>
+    </div>
+    <div id="a" class="hide">
+      <div class="zh" id="zh"></div>
+      <div class="note hide" id="note"></div>
+      <div class="meta" id="meta"></div>
+    </div>
+    <button type="button" class="reveal" id="btnReveal">顯示答案</button>
+    <div class="rates hide" id="rates">
+      <button type="button" class="again" data-rate="again">忘記</button>
+      <button type="button" class="hard" data-rate="hard">模糊</button>
+      <button type="button" class="good" data-rate="good">記得</button>
+    </div>
+  </section>
+  <section class="card done hide" id="doneBox">
+    <h2 id="doneTitle"></h2>
+    <p id="doneSub"></p>
+    <button type="button" id="btnAgain">再來一輪</button>
+  </section>
+  <div class="kb">鍵盤：空白＝顯示答案 · 1 忘記 · 2 模糊 · 3 記得</div>
+  <div class="hint" id="hint"></div>
+  <details id="allBox"><summary id="allSum"></summary><ol id="allList"></ol></details>
+</div>
+<script>window.__DECK__ = __DECK_JSON__;<\/script>
+<script>
+(function(){
+  var D = window.__DECK__ || {};
+  var CARDS = Array.isArray(D.cards) ? D.cards : [];
+  var SKEY = 'xiaoye_review_state_v1';
+  var INTERVALS = [0, 1, 2, 4, 7, 15, 30, 60];
+  var memState = null;
+  function loadState(){ try { var r = localStorage.getItem(SKEY); return r ? (JSON.parse(r) || {}) : {}; } catch(e){ return memState || {}; } }
+  function saveState(s){ try { localStorage.setItem(SKEY, JSON.stringify(s)); } catch(e){ memState = s; } }
+  function pad(n){ return (n < 10 ? '0' : '') + n; }
+  function todayStr(d){ d = d || new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function addDays(n){ var d = new Date(); d.setDate(d.getDate() + n); return todayStr(d); }
+  var state = loadState();
+  var byKey = {};
+  CARDS.forEach(function(c){
+    byKey[c.k] = c;
+    var s = state[c.k];
+    if (!s || typeof s !== 'object') { s = { lv: Math.max(0, Math.min(6, c.lv | 0)), due: c.due || todayStr(), reps: 0 }; state[c.k] = s; }
+    if (typeof s.lv !== 'number') s.lv = 0;
+    if (typeof s.reps !== 'number') s.reps = 0;
+    if (!s.due) s.due = c.due || todayStr();
+  });
+  var $ = function(id){ return document.getElementById(id); };
+  var eJp = $('jp'), eZh = $('zh'), eNote = $('note'), eMeta = $('meta'), eQ = $('q'), eA = $('a');
+  var btnPlay = $('btnPlay'), btnSpeak = $('btnSpeak'), btnReveal = $('btnReveal'), eRates = $('rates');
+  var cardBox = $('cardBox'), doneBox = $('doneBox'), eBar = $('bar'), eHint = $('hint');
+  var queue = [], pos = 0, revealed = false, doneCount = 0, againCount = 0, totalSession = 0;
+  var current = null, playingKey = '', switching = false;
+  var audio = new Audio();
+  audio.preload = 'auto';
+  audio.addEventListener('playing', function(){ switching = false; });
+  audio.addEventListener('ended', function(){ setPlayState(''); });
+  audio.addEventListener('pause', function(){ if (!switching) setPlayState(''); });
+  audio.addEventListener('error', function(){ switching = false; setPlayState(''); });
+
+  function setPlayState(k){
+    playingKey = k || '';
+    if (current && current.audio && current.k === playingKey) { btnPlay.classList.add('on'); btnPlay.textContent = '⏸ 播放中…'; }
+    else { btnPlay.classList.remove('on'); btnPlay.textContent = btnPlay.getAttribute('data-label') || '▶ 原聲'; }
+    var bs = document.querySelectorAll('#allList button.play-mini');
+    for (var i = 0; i < bs.length; i++) bs[i].textContent = (bs[i].getAttribute('data-k') === playingKey) ? '⏸' : '▶';
+  }
+  function stopAudio(){ switching = false; try { audio.pause(); } catch(e){} setPlayState(''); }
+  function playCard(c){
+    if (!c || !c.audio) return;
+    if (playingKey === c.k) { stopAudio(); return; }
+    switching = true;
+    try {
+      audio.src = c.audio; audio.currentTime = 0;
+      var p = audio.play();
+      if (p && p.catch) p.catch(function(){ switching = false; setPlayState(''); });
+      setPlayState(c.k);
+    } catch(e){ switching = false; setPlayState(''); }
+  }
+  function speak(text){
+    try {
+      if (!('speechSynthesis' in window) || !text) return;
+      window.speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = 'ja-JP'; u.rate = 0.95;
+      window.speechSynthesis.speak(u);
+    } catch(e){}
+  }
+  function dueCards(){
+    var t = todayStr();
+    return CARDS.filter(function(c){ var s = state[c.k]; return !s.due || s.due <= t; })
+      .sort(function(a, b){ var sa = state[a.k], sb = state[b.k]; var dc = String(sa.due).localeCompare(String(sb.due)); return dc !== 0 ? dc : (sa.lv - sb.lv); });
+  }
+  function startSession(){
+    var due = dueCards();
+    var hint = '';
+    if (!due.length && CARDS.length) {
+      due = CARDS.slice().sort(function(a, b){ return (state[a.k].lv | 0) - (state[b.k].lv | 0); });
+      hint = '今天沒有到期卡片，已改為複習全部（由低階開始）';
+    }
+    queue = due.map(function(c){ return c.k; });
+    pos = 0; doneCount = 0; againCount = 0; totalSession = queue.length;
+    eHint.textContent = hint;
+    stopAudio();
+    if (!queue.length) { showDone('這份複習卡是空的'); return; }
+    render();
+  }
+  function render(){
+    current = queue[pos] ? byKey[queue[pos]] : null;
+    if (!current) { showDone('🎉 今日複習完成！'); return; }
+    cardBox.classList.remove('hide'); doneBox.classList.add('hide');
+    revealed = false;
+    eJp.textContent = current.jp || '（沒有句子文字）';
+    eZh.textContent = current.zh || '（這句沒有中文翻譯）';
+    eZh.style.color = current.zh ? '' : 'var(--muted)';
+    if (current.note && current.note.trim()) { eNote.textContent = current.note.trim(); eNote.classList.remove('hide'); }
+    else { eNote.textContent = ''; eNote.classList.add('hide'); }
+    eMeta.textContent = current.meta || '';
+    if (current.audio) { btnPlay.classList.remove('hide'); btnPlay.setAttribute('data-label', '▶ 原聲' + (current.dur ? ' ' + current.dur + 's' : '')); }
+    else { btnPlay.classList.add('hide'); }
+    setPlayState(playingKey);
+    eA.classList.add('hide'); eRates.classList.add('hide'); btnReveal.classList.remove('hide');
+    eBar.style.width = Math.min(99, Math.round(doneCount / Math.max(1, totalSession) * 100)) + '%';
+  }
+  function reveal(){
+    if (revealed || !current) return;
+    revealed = true;
+    eA.classList.remove('hide'); eRates.classList.remove('hide'); btnReveal.classList.add('hide');
+  }
+  function grade(g){
+    if (!current || !revealed) return;
+    var c = current, s = state[c.k], today = todayStr();
+    if (g === 'again') { s.lv = 0; s.due = today; s.reps++; queue.push(c.k); againCount++; }
+    else if (g === 'hard') { s.due = addDays(1); s.reps++; }
+    else { s.lv = Math.max(0, Math.min(6, (s.lv | 0) + 1)); s.due = addDays(INTERVALS[s.lv] || 1); s.reps++; }
+    saveState(state);
+    doneCount++;
+    pos++;
+    stopAudio();
+    render();
+  }
+  function showDone(title){
+    current = null;
+    cardBox.classList.add('hide'); doneBox.classList.remove('hide');
+    $('doneTitle').textContent = title || '🎉 今日複習完成！';
+    $('doneSub').textContent = CARDS.length
+      ? ('這一輪複習了 ' + doneCount + ' 次' + (againCount ? '（「忘記」重來 ' + againCount + ' 次）' : '') + '。評級存在這個檔案的瀏覽器裡，下次打開會先出到期的句子。')
+      : '沒有句子';
+    eBar.style.width = '100%';
+  }
+  function renderList(){
+    var ol = $('allList');
+    $('allSum').textContent = '全部句子（' + CARDS.length + '）';
+    while (ol.firstChild) ol.removeChild(ol.firstChild);
+    CARDS.forEach(function(c){
+      var li = document.createElement('li');
+      var t = document.createElement('div'); t.className = 't';
+      var b = document.createElement('b'); b.textContent = c.jp; t.appendChild(b);
+      if (c.note && c.note.trim()) { var sp = document.createElement('span'); sp.textContent = c.note.trim().split(String.fromCharCode(10)).join(' '); t.appendChild(sp); }
+      li.appendChild(t);
+      if (c.audio) {
+        var pb = document.createElement('button');
+        pb.type = 'button'; pb.className = 'play-mini'; pb.setAttribute('data-k', c.k); pb.textContent = '▶';
+        pb.addEventListener('click', function(){ playCard(c); });
+        li.appendChild(pb);
+      }
+      ol.appendChild(li);
+    });
+  }
+  btnReveal.addEventListener('click', reveal);
+  eRates.addEventListener('click', function(e){ var b = e.target.closest('[data-rate]'); if (b) grade(b.getAttribute('data-rate')); });
+  btnPlay.addEventListener('click', function(){ if (current) playCard(current); });
+  btnSpeak.addEventListener('click', function(){ if (current) speak(current.jp); });
+  eQ.addEventListener('click', function(e){ if (e.target.closest('button')) return; reveal(); });
+  $('btnAgain').addEventListener('click', startSession);
+  document.addEventListener('keydown', function(e){
+    if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName || '')) return;
+    if (e.key === ' ' || e.key === 'Enter') {
+      if (e.target && e.target.tagName === 'BUTTON') return;
+      if (current && !revealed) { e.preventDefault(); reveal(); }
+    } else if (revealed && (e.key === '1' || e.key === '2' || e.key === '3')) {
+      grade(e.key === '1' ? 'again' : e.key === '2' ? 'hard' : 'good');
+    }
+  });
+  renderList();
+  startSession();
+})();
+<\/script>
+</body>
+</html>`;
+          }
+
+          function buildDeckHtml(pkg) {
+            var cards = [];
+            for (var i = 0; i < pkg.items.length; i++) {
+              var it = pkg.items[i], en = it.en;
+              var jp = String(en.sentence || '').trim() || String(en.note || '').split('\n')[0] || '';
+              var meta = '';
+              if (en.drama) meta = '🎬 ' + en.drama;
+              else if (en.sourceFile) meta = '📁 ' + en.sourceFile;
+              if (en.time) meta += (meta ? ' · ' : '') + '⏱ ' + en.time;
+              cards.push({
+                k: String(en.key || ''),
+                jp: jp,
+                zh: String(en.sentenceZh || ''),
+                note: String(en.note || ''),
+                meta: meta,
+                dur: (it.clip && it.clip.dur) ? it.clip.dur : 0,
+                lv: (en.srs && typeof en.srs.lv === 'number') ? en.srs.lv : 0,
+                due: (en.srs && en.srs.due) ? String(en.srs.due).slice(0, 10) : '',
+                audio: (it.clip && it.clip.dataUrl) ? it.clip.dataUrl : ''
+              });
+            }
+            var now = new Date();
+            var title = '小葉複習卡 · ' + now.getFullYear() + '-' + pad2(now.getMonth() + 1) + '-' + pad2(now.getDate());
+            var headSub = cards.length + ' 句' + (pkg.audioCount ? ' · 原聲 ' + pkg.audioCount : '') + ' · 匯出 ' + now.toLocaleString('zh-Hant');
+            // JSON 內嵌到 <script>：把 < > & 與行分隔符轉義，避免筆記文字把 script 提前關掉
+            var json = JSON.stringify({ v: 1, exportedAt: now.toISOString(), cards: cards })
+              .replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026')
+              .replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
+            return deckTemplate()
+              .split('__TITLE__').join(escapeHtml(title))
+              .split('__HEADSUB__').join(escapeHtml(headSub))
+              .split('__DECK_JSON__').join(json);
+          }
+
+          function exportReviewDeck() {
+            if (_exportBusy) return;
+            var list = favEntries();
+            if (!list.length) { showGlobalStatus('還沒有收藏的句子：先寫筆記（寫了會自動收藏）再匯出', 2800); return; }
+            _exportBusy = true;
+            showGlobalStatus('正在整理複習卡…', 8000);
+            collectDeckPack().then(function (pkg) {
+              var est = fmtBytes(pkg.audioBytes * 1.37);
+              var ask = pkg.audioCount
+                ? ('複習卡：共 ' + pkg.total + ' 句，其中 ' + pkg.audioCount + ' 句含原聲（原聲約 ' + fmtBytes(pkg.audioBytes) + '，內嵌後檔案約 ' + est + '）。\n\n要匯出成一個可離線打開的 HTML 嗎？')
+                : ('複習卡：共 ' + pkg.total + ' 句，目前都沒有原聲（iPhone 擷取不到原聲）。\n\n仍要匯出文字版 HTML（可用系統語音朗讀）嗎？');
+              var yes = true;
+              try { yes = window.confirm(ask); } catch (e) { yes = true; }
+              if (!yes) { showGlobalStatus('已取消匯出複習卡', 1800); return; }
+              var html = buildDeckHtml(pkg);
+              var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+              downloadBlob(blob, 'xiaoye-review-' + stamp() + '.html');
+              showGlobalStatus('🎧 複習卡已匯出：' + pkg.total + ' 句' + (pkg.audioCount ? '、含原聲 ' + pkg.audioCount + ' 句' : '、無原聲') + '，檔案約 ' + fmtBytes(blob.size), 3800);
+            }, function (e) {
+              showGlobalStatus('匯出複習卡失敗：' + (e && e.message ? e.message : e), 3200);
+            }).then(function () { _exportBusy = false; });
+          }
+
+          function copyEntry(en) {
+            var copy = {};
+            for (var f in en) if (Object.prototype.hasOwnProperty.call(en, f)) copy[f] = en[f];
+            return copy;
+          }
+
+          // 備份：全部詞彙／筆記條目（不只收藏）＋對應的原聲
+          function collectBackup() {
+            var keys = Object.keys(vocabMap);
+            var vocab = [];
+            keys.forEach(function (k) { if (vocabMap[k]) vocab.push(copyEntry(vocabMap[k])); });
+            var clipKeys = keys.filter(function (k) { return vocabMap[k] && vocabMap[k].clip; });
+            return Promise.all(clipKeys.map(function (k) {
+              return clipGet(k).then(function (r) { return r && r.blob ? r : null; }).catch(function () { return null; });
+            })).then(function (recs) {
+              var clips = {}, jobs = [];
+              for (var i = 0; i < clipKeys.length; i++) {
+                (function (k, r) {
+                  if (!r || !r.blob) return;
+                  jobs.push(blobToDataURL(r.blob).then(function (url) {
+                    clips[k] = { dur: Number(r.dur || (vocabMap[k] && vocabMap[k].clip && vocabMap[k].clip.dur) || 0), mime: r.mime || 'audio/wav', sentence: r.sentence || '', createdAt: r.createdAt || '', data: url };
+                  }).catch(function () { }));
+                })(clipKeys[i], recs[i]);
+              }
+              return Promise.all(jobs).then(function () {
+                return { vocab: vocab, clips: clips, clipCount: Object.keys(clips).length };
+              });
+            });
+          }
+
+          function exportBackup() {
+            if (_exportBusy) return;
+            _exportBusy = true;
+            showGlobalStatus('正在整理備份…', 8000);
+            collectBackup().then(function (b) {
+              var payload = { app: 'xiaoye-subtitle-reader', kind: BACKUP_KIND, schemaVersion: BACKUP_VER, exportedAt: new Date().toISOString(), vocab: b.vocab, clips: b.clips };
+              var blob = new Blob([JSON.stringify(payload)], { type: 'application/json;charset=utf-8' });
+              downloadBlob(blob, 'xiaoye-backup-' + stamp() + '.json');
+              showGlobalStatus('💾 備份已匯出：' + b.vocab.length + ' 條筆記／詞彙、' + b.clipCount + ' 段原聲，檔案約 ' + fmtBytes(blob.size), 3800);
+            }, function (e) {
+              showGlobalStatus('備份失敗：' + (e && e.message ? e.message : e), 3200);
+            }).then(function () { _exportBusy = false; });
+          }
+
+          // 還原備份：合併（新增缺少的條目；同一條目以 updatedAt 較新的為準，不覆蓋較新的），原聲按 key 寫回 IndexedDB
+          function importBackupText(text) {
+            var data;
+            try { data = JSON.parse(text); } catch (e) { throw new Error('不是有效的 JSON 檔'); }
+            if (!data || data.kind !== BACKUP_KIND || !Array.isArray(data.vocab)) throw new Error('這不是小葉的備份檔（缺少 kind/vocab）');
+            var added = 0, updated = 0, kept = 0;
+            data.vocab.forEach(function (en) {
+              if (!en || typeof en.key !== 'string' || !en.key) return;
+              var cur = vocabMap[en.key];
+              if (!cur) { vocabMap[en.key] = en; added++; return; }
+              if (String(en.updatedAt || '') > String(cur.updatedAt || '')) { vocabMap[en.key] = en; updated++; }
+              else kept++;
+            });
+            var clipsIn = (data.clips && typeof data.clips === 'object') ? data.clips : {};
+            var jobs = [], clipQueued = 0;
+            Object.keys(clipsIn).forEach(function (k) {
+              var c = clipsIn[k]; var target = vocabMap[k];
+              if (!c || typeof c.data !== 'string' || !target || !target.clip) return;
+              var m = /^data:([^;,]+)?(?:;charset=[^;,]+)?;base64,(.*)$/.exec(c.data);
+              var b64 = m ? m[2] : (c.data.indexOf(',') >= 0 ? c.data.slice(c.data.indexOf(',') + 1) : '');
+              if (!b64) return;
+              var bin;
+              try { bin = atob(b64); } catch (e) { return; }
+              var u8 = new Uint8Array(bin.length);
+              for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+              var mime = (m && m[1]) || c.mime || 'audio/wav';
+              var rec = { blob: new Blob([u8], { type: mime }), dur: Number(c.dur || (target.clip && target.clip.dur) || 0), mime: mime, sentence: c.sentence || target.sentence || '', createdAt: c.createdAt || new Date().toISOString() };
+              clipQueued++;
+              jobs.push(clipPut(k, rec).then(function () { return true; }, function () { return false; }));
+            });
+            return Promise.all(jobs).then(function (res) {
+              var clipOk = 0; for (var i = 0; i < res.length; i++) if (res[i]) clipOk++;
+              try { persistVocabBook(); } catch (e) { }
+              try { updateNoteCount(); } catch (e) { }
+              try { if (window.__sdFavRender) window.__sdFavRender(); } catch (e) { }
+              try {
+                var pg = document.getElementById('vocabBookPage');
+                if (pg && !pg.hidden && window.__vocabBookOpen) window.__vocabBookOpen();
+              } catch (e) { }
+              return '📥 已還原備份：詞彙／筆記新增 ' + added + ' 條、更新 ' + updated + ' 條、保留較新的 ' + kept + ' 條；原聲還原 ' + clipOk + '/' + clipQueued + ' 段';
+            });
+          }
+
+          function on(el, ev, fn) { if (el) el.addEventListener(ev, fn); }
+          on(document.getElementById('sdExportDeckBtn'), 'click', exportReviewDeck);
+          on(document.getElementById('navExportDeckBtn'), 'click', exportReviewDeck);
+          on(document.getElementById('sdExportBackupBtn'), 'click', exportBackup);
+          on(document.getElementById('navExportBackupBtn'), 'click', exportBackup);
+          var fi = document.getElementById('backupFileInput');
+          function pickBackup() { if (fi) { try { fi.value = ''; } catch (e) { } fi.click(); } }
+          on(document.getElementById('sdImportBackupBtn'), 'click', pickBackup);
+          on(document.getElementById('navImportBackupBtn'), 'click', pickBackup);
+          on(fi, 'change', function () {
+            var f = fi.files && fi.files[0]; if (!f) return;
+            var fr = new FileReader();
+            fr.onload = function () {
+              try {
+                Promise.resolve(importBackupText(String(fr.result || ''))).then(function (msg) {
+                  showGlobalStatus(msg, 4600);
+                }, function (e) {
+                  showGlobalStatus('還原失敗：' + (e && e.message ? e.message : e), 4000);
+                });
+              } catch (e) {
+                showGlobalStatus('還原失敗：' + (e && e.message ? e.message : e), 4000);
+              }
+            };
+            fr.onerror = function () { showGlobalStatus('還原失敗：讀不到檔案', 3600); };
+            fr.readAsText(f);
+          });
+          window.__exportReviewDeck = exportReviewDeck;
+          window.__exportBackup = exportBackup;
+          window.__importBackupText = importBackupText;
         })();
 
         // ==================== 生词本弹窗（查看 / 删除 / 跳转来源） ====================
