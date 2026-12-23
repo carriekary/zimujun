@@ -161,46 +161,6 @@
         .offset-control .offset-reset { border: 1px solid #d8cdb4; background: #fff; color: #6b6357; border-radius: 6px; padding: 3px 8px; cursor: pointer; font-size: 12px; }
         .offset-control .offset-reset:hover { background: #f3ead8; color: #b02430; }
         /* 設定抽屜：小屏把右下角「生词本／汇出档案」搬進來的動作項 */
-        .settings-sep { height: 1px; background: #f0e6d4; margin: 8px 0; }
-        .settings-action { display: flex; align-items: center; gap: 12px; width: 100%; box-sizing: border-box;
-          padding: 13px 18px; border: none; background: transparent; cursor: pointer; text-align: left;
-          font-family: inherit; font-size: 13px; font-weight: 600; color: var(--ink, #3c3530);
-          transition: background .15s ease, color .15s ease; }
-        .settings-action:hover { background: #f7efe0; color: var(--vermillion, #b02430); }
-        .settings-action .sa-ico { font-size: 15px; flex: none; }
-        .settings-action .sa-arrow { margin-left: auto; color: #b3aa9a; font-size: 18px; line-height: 1; transition: transform .15s ease; }
-        .settings-action.open .sa-arrow { transform: rotate(90deg); }
-        .settings-export { display: flex; flex-direction: column; gap: 6px; padding: 4px 18px 10px 42px; }
-        .settings-export:not(.open) { display: none; }
-        .settings-export-btn { display: flex; align-items: center; gap: 8px; border: 1px solid #e6ddc8; background: #fff;
-          color: #5a5246; font-size: 12.5px; font-weight: 600; padding: 9px 12px; border-radius: 8px; cursor: pointer;
-          text-align: left; width: 100%; box-sizing: border-box; font-family: inherit;
-          transition: background .15s ease, color .15s ease, border-color .15s ease; }
-        .settings-export-btn:hover { background: #f7efe0; color: var(--vermillion, #b02430); border-color: var(--gold, #c9a15f); }
-        /* 小屏設定抽屜：「已收藏的句子」（播放劇集時按 ☆ 收藏的句子＋原聲） */
-        .settings-action .sd-fav-n { display: inline-block; margin-left: 6px; min-width: 18px; box-sizing: border-box; padding: 1px 6px;
-          border-radius: 999px; background: #f6ecd6; color: #8a5a1a; font-size: 11px; font-weight: 700; line-height: 1.5; text-align: center; }
-        .settings-action .sd-fav-n[data-zero="1"] { background: #f1ece2; color: #a89b85; }
-        .sd-fav-box { padding: 2px 12px 10px; }
-        .sd-fav-box:not(.open) { display: none; }
-        .sd-fav-empty { padding: 8px 6px 4px; font-size: 11.5px; line-height: 1.7; color: #9a8f7d; }
-        .sd-fav-list { display: flex; flex-direction: column; gap: 8px; max-height: 46vh; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 2px 2px 2px 0; }
-        .sd-fav-list[hidden] { display: none; }
-        .sd-fav-item { border: 1px solid #eedfc2; background: #fffaf0; border-radius: 10px; padding: 9px 10px 8px; }
-        .sd-fav-jp { font-size: 13px; font-weight: 600; line-height: 1.55; color: #3c3530; word-break: break-word; }
-        .sd-fav-zh { margin-top: 3px; font-size: 12px; line-height: 1.5; color: #7a6f5e; word-break: break-word; }
-        .sd-fav-note { margin-top: 4px; font-size: 11.5px; line-height: 1.5; color: #8a5a1a; word-break: break-word; }
-        .sd-fav-meta { margin-top: 5px; font-size: 10.5px; line-height: 1.5; color: #a89b85; word-break: break-word; }
-        .sd-fav-meta-i { display: inline-block; max-width: 100%; margin-right: 4px; vertical-align: top; }
-        .sd-fav-acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
-        .sd-fav-btn { border: 1px solid #e3cfa8; background: #fff; color: #8a5a1a; border-radius: 999px; padding: 5px 11px;
-          font-size: 11.5px; font-weight: 600; font-family: inherit; line-height: 1.3; cursor: pointer; min-height: 28px;
-          transition: background .15s ease, color .15s ease, border-color .15s ease; }
-        .sd-fav-btn:hover { border-color: var(--gold, #c9a15f); color: var(--vermillion, #b02430); }
-        .sd-fav-btn.clip { background: #fff3d9; }
-        .sd-fav-btn.clip.clip-playing { background: #ffe3b0; border-color: #d99a2b; color: #8a4a00; }
-        .sd-fav-btn.star { color: #b02430; border-color: #ecc9c9; }
-        .sd-fav-btn.star:hover { background: #fdeeee; }
         @media (max-width: 900px) { .offset-control { width: 100%; justify-content: space-between; } .offset-control input[type="range"] { flex: 1; width: auto; } }
 
         /* ===== 大屏：主頁左側導航欄（像參考圖的「首頁」選單）；設置回歸左滑抽屜，由導航欄打開 ===== */
@@ -218,14 +178,11 @@
         #mainSideNav .sl-emoji { display: none; }
         #mainSideNav .sl-svg { display: inline-flex; vertical-align: -3px; margin-right: 7px; }
         #mainSideNav .sl-svg svg { width: 15px; height: 15px; display: block; }
-        /* 左欄分區標題（阅读设置 / 其他）與徽章 */
+        /* 左欄分區標題（阅读设置 / 其他） */
         .msn-sec-h { font-size: 11px; color: #b3aa9a; letter-spacing: 1px; padding: 14px 6px 4px; font-weight: 700; }
-        .msn-badge { margin-left: auto; background: #b02430; color: #fff; font-size: 10.5px; font-weight: 700;
-          min-width: 20px; height: 18px; padding: 0 6px; border-radius: 999px;
-          display: flex; align-items: center; justify-content: center; flex: none; }
         .msn-arrow { margin-left: auto; color: #b3aa9a; font-size: 18px; line-height: 1; transition: transform .15s ease; flex: none; }
         .msn-row.open .msn-arrow { transform: rotate(90deg); }
-        /* 大屏左欄：複習計劃下的匯出按鈕組（小屏左欄隱藏，不會出現） */
+        /* 大屏左欄：「导出」折叠下的匯出按鈕組（小屏左欄隱藏，不會出現） */
         .msn-export { display: flex; flex-direction: column; gap: 3px; margin: 0 0 0 30px; }
         .msn-export:not(.open) { display: none; }
         .msn-export.open { margin: 4px 0 6px 30px; }
@@ -277,25 +234,17 @@
           main { margin-left: 190px !important; margin-right: 0 !important; max-width: none !important; }
           /* 大屏頭部齒輪鈕隱藏，設置入口在左欄「⚙ 設置」 */
           #settingsBtn { display: none !important; }
-          /* 大屏：左欄已有生詞本入口，隱藏右下角的生詞本按鈕；小屏保留 */
+          /* 大屏：左欄已有「笔记」入口，隱藏右下角的生詞本按鈕（小屏抽屜入口已移除） */
           #vocabBookBtn { display: none !important; }
-          /* 生詞本等全屏覆層開啟時蓋住左欄，避免穿幫 */
-          #vocabBookPage:not([hidden]) { z-index: 3000 !important; }
-          /* 大屏：匯出按鈕已移至左欄「複習計劃」下，隱藏首頁頂部下拉；小屏保留 */
-          #exportDropdownContainer { display: none !important; }
           /* 大屏左欄開關：ON 段以暖灰打亮、整軌維持米色（小屏抽屜維持原色） */
           #mainSideNav .settings-switch input:checked + .settings-slider { background: #f3edde; }
           #mainSideNav .settings-switch input:checked + .settings-slider .ss-on { background: #a89c86; color: #fffdf9; }
         }
 
-        /* 小屏：強制隱藏右欄內嵌視圖（全部詞彙 / 今日複習），確保首頁不會出現這些版面；
-           小屏仍由右下角「生詞本」鈕開啟全屏頁，任何小屏設置不受影響 */
+        /* 小屏：全屏生詞本頁已移除；詞彙頁入口只留在大屏左欄「笔记」，抽屜不再提供入口 */
         @media (max-width: 900px) {
-          #vocabInline, #reviewInline { display: none !important; }
-          /* 右下角的「生词本／汇出档案」已搬到設定抽屜，小屏隱藏原懸浮按鈕組 */
+          /* 小屏隱藏右下角原懸浮按鈕組 */
           .button-container { display: none !important; }
-          /* 小屏：依需求移除設定抽屜裡的「生词本」入口（大屏左欄入口不受影響，元素保留以免接線出錯） */
-          #sdVocabBookBtn { display: none !important; }
           /* 小屏：輕點跳句、長按查詞——關掉 iOS 長按的原生選取／放大鏡選單，避免干擾 */
           .japanese-text .wf-word { -webkit-touch-callout: none; }
           /* 手機點日文原字時，上方假名不接收觸控，避免誤選注音或誤開讀音編輯；點擊仍落到原字 */
@@ -412,17 +361,7 @@
         .import-btn { background: #28a745; color: white; border: none; padding: 10px 18px; border-radius: 20px; cursor: pointer; font-size: 14px; font-weight: bold; box-shadow: 0 4px 10px rgba(0,0,0,0.15); }
         .import-btn:hover { background: #218838; transform: translateY(-2px); }
 
-        .export-dropdown { position: relative; display: none; }
-        .main-export-btn { background: #2c3e50; color: white; border: none; padding: 10px 18px; border-radius: 20px; cursor: pointer; font-size: 14px; font-weight: bold; display: flex; align-items: center; gap: 6px; box-shadow: 0 4px 10px rgba(0,0,0,0.15); }
-        .main-export-btn:hover { background: #1a252f; transform: translateY(-2px); }
-        .dropdown-content { display: none; position: absolute; bottom: calc(100% + 10px); right: 0; background: #fff; min-width: 170px; max-height: 72vh; overflow-y: auto; box-shadow: 0 6px 16px rgba(0,0,0,0.15); border-radius: 10px; overflow: hidden; animation: slideUp 0.2s ease; border: 1px solid #eee; }
-        .dropdown-content.show { display: block; }
-        .dropdown-content button { color: #444; padding: 12px 16px; display: block; width: 100%; text-align: left; border: none; background: none; cursor: pointer; font-size: 14px; transition: background 0.2s; border-bottom: 1px solid #f0f0f0; }
-        .dropdown-content button:hover { background: #f8f9fa; color: #000; }
-        .dropdown-content button.pdf-btn { color: #e74c3c; font-weight: bold; }
-        .dropdown-content button.pdf-notes-btn { color: #e67e22; font-weight: bold; }
 
-        @keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
         
         .global-status { position: fixed; top: calc(var(--header-height) + 10px); right: calc(18px + var(--safe-right)); background: rgba(255, 255, 255, 0.98); border-radius: 6px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12); padding: 6px 10px; font-size: 12px; color: #333; z-index: 1000; display: none; }
         .global-status.show { display: block; }
@@ -608,13 +547,6 @@
         .button-container { gap: 12px; }
         .import-btn { background: var(--vermillion); border-radius: 6px; box-shadow: none; }
         .import-btn:hover { background: var(--accent2-hover); transform: none; }
-        .main-export-btn { background: var(--accent3); border-radius: 6px; box-shadow: none; }
-        .main-export-btn:hover { background: var(--accent3-hover); transform: none; }
-        .dropdown-content { border-radius: 6px; border: 1px solid #e6ddc8; padding: 6px; }
-        .dropdown-content button { border-radius: 4px; padding: 12px 16px; }
-        .dropdown-content button:hover { background: var(--menu-hover-bg); color: var(--menu-hover-color); }
-        .dropdown-content button.pdf-btn { color: var(--vermillion); }
-        .dropdown-content button.pdf-notes-btn { color: #9a7a3c; }
 
         .progress-bar { background: var(--vermillion); }
         .file-info { border-radius: 6px; box-shadow: 0 4px 14px rgba(60, 53, 48, 0.14); }
@@ -704,10 +636,9 @@
         #bilingualBtn::before { content: "🌐 "; }
         #furiganaBtn::before { content: "🔤 "; }
         #vocabBookBtn::before { content: "📒 "; }
-        #mainExportBtn::before { content: "📤 "; }
-        .toggle-notes-btn, .bilingual-btn, .import-btn, .main-export-btn { transition: transform .18s var(--pop), box-shadow .18s ease, background .18s ease; }
+        .toggle-notes-btn, .bilingual-btn, .import-btn { transition: transform .18s var(--pop), box-shadow .18s ease, background .18s ease; }
         .toggle-notes-btn:hover, .bilingual-btn:hover { transform: translateY(-2px) rotate(-1.5deg); }
-        .toggle-notes-btn:active, .bilingual-btn:active, .import-btn:active, .main-export-btn:active { transform: scale(.94); }
+        .toggle-notes-btn:active, .bilingual-btn:active, .import-btn:active { transform: scale(.94); }
         .custom-file-upload:active { transform: scale(.95); }
         .action-btn { font-size: 15px !important; box-shadow: none; transition: transform .18s var(--pop); }
         .action-btn:hover { transform: scale(1.12); }
@@ -802,16 +733,24 @@
             position: fixed; inset: 0; z-index: 2200; background: #fffdf9; display: flex; flex-direction: column;
         }
         .vocab-page[hidden] { display: none; }
+        /* ============ 單一詞彙頁外殼（P1 階段 0-1；tab 條已移除） ============ */
+        .vocab-page-shell[hidden] { display: none; }
+        .vp-back { display: none; }
+        @media (max-width: 900px) {
+          .vp-back { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--gold); background: #fff;
+            color: #7c6f56; border-radius: 999px; padding: 7px 14px; font-size: 13px; font-weight: 700;
+            font-family: inherit; cursor: pointer; margin: 0 0 10px; }
+          .vp-back:active { transform: scale(.96); }
+        }
         /* ============ 主頁右欄「全部詞彙」內嵌視圖 ============ */
         .vocab-inline { display: block; padding: 2px 2px 40px; }
         .vocab-inline[hidden] { display: none; }
         .vi-head { display: flex; align-items: center; gap: 12px; padding: 4px 2px 14px; border-bottom: 1px solid var(--gold); margin-bottom: 14px; }
         .vi-head h2 { margin: 0; font-size: 20px; color: var(--vermillion); letter-spacing: 1px; }
-        .vi-open-btn { margin-left: auto; border: 1px solid var(--gold); background: #fff; color: #7c6f56; border-radius: 8px; padding: 7px 14px; cursor: pointer; font-size: 13.5px; font-weight: 700; transition: background .15s ease, color .15s ease, border-color .15s ease; }
-        .vi-open-btn:hover { background: #f7efe0; color: var(--vermillion); border-color: var(--vermillion); }
+        /* 「📤 汇出笔记」沿用与「批量删除」相同的 chip 样式（.vocab-chip + .vi-bulk-chip），不再有独立按鈕樣式 */
         .vocab-inline .vocab-toolbar { padding: 0 0 10px; border-bottom: none; }
         .vocab-inline .vocab-chips { padding: 0 0 12px; border-bottom: none; }
-        /* ===== 大屏右欄「全部词汇」設計圖版面（只影響 #vocabInline；小屏全屏生詞本不受影響） ===== */
+        /* ===== 大屏右欄「全部笔记」設計圖版面（只影響 #vocabInline；小屏全屏生詞本不受影響） ===== */
         #vocabInline { position: relative; }
         #vocabInline .vi-head { align-items: center; gap: 14px; flex-wrap: wrap; padding: 6px 2px 16px; border-bottom: none; }
         #vocabInline .vi-book-ico { color: var(--vermillion, #b02430); flex: none; }
@@ -820,24 +759,40 @@
         #vocabInline .vi-count { font-size: 12.5px; color: #a89e8e; }
         #vocabInline .vi-search { margin-left: auto; width: min(300px, 42%); border: 1px solid #e6ddc8; background: #fffdf9; border-radius: 10px; padding: 9px 14px; font-size: 13px; color: #4a4458; outline: none; }
         #vocabInline .vi-search:focus { border-color: var(--gold, #c9a15f); box-shadow: 0 0 0 3px rgba(201,161,95,.12); }
-        #vocabInline .vi-cat-sel { border: 1px solid #e6ddc8; background: #fffdf9; border-radius: 10px; padding: 9px 10px; font-size: 13px; color: #4a4458; cursor: pointer; }
+        /* 「全部分类」下拉排在文件下拉前，兩者共用 .vocab-group-toggle 那一組樣式（見下方） */
         #vocabInline .vi-row2 { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 0 0 14px; }
         #vocabInline .vi-row2 .vocab-chips { flex: 1 1 auto; padding: 0; border-bottom: none; }
         #vocabInline .vi-row2-right { display: flex; align-items: center; gap: 8px; margin-left: auto; flex-wrap: wrap; }
-        #vocabInline .vi-row2-right .vocab-group-toggle { font-size: 12px; color: #8a8073; white-space: nowrap; cursor: pointer; }
+        #vocabInline .vi-row2-right .vocab-group-toggle, #vocabInline .vi-row2-right .vi-cat-sel { font-size: 12px; color: #8a8073; white-space: nowrap; cursor: pointer; font-family: inherit; }
         #vocabInline .vi-row2-right .vocab-sort { padding: 7px 8px; font-size: 12.5px; border: 1px solid #e6ddc8; background: #fffdf9; border-radius: 8px; color: #4a4458; cursor: pointer; }
-        #vocabInline .vi-open-btn { margin-left: 0; padding: 7px 12px; font-size: 12.5px; }
+        /* 文件下拉：取代原「按文件分组」勾选框，可多选来源档（筛选＋按文件分组显示） */
+        #vocabInline .vi-file-wrap { position: relative; }
+        #vocabInline .vi-file-btn { white-space: nowrap; }
+        #vocabInline .vi-file-caret { color: #b3aa9a; font-size: 11px; }
+        #vocabInline .vi-file-pick { position: absolute; top: calc(100% + 6px); right: 0; z-index: 40;
+          width: max-content; min-width: 210px; max-width: min(300px, 78vw); max-height: 320px; overflow: auto;
+          border: 1px solid #e3d8c2; background: #fffdf9; border-radius: 10px; padding: 10px 12px;
+          box-shadow: 0 8px 24px rgba(60,53,48,.16); }
+        #vocabInline .vi-file-pick[hidden] { display: none; }
+        #vocabInline .vi-file-pick-h { font-size: 11.5px; color: #a09789; margin-bottom: 6px; }
+        #vocabInline .vi-file-tools { display: flex; gap: 6px; margin-bottom: 6px; }
+        #vocabInline .vi-file-tools button { border: 1px solid #e6ddc8; background: #fff; color: #6b6355;
+          border-radius: 6px; padding: 3px 8px; font-size: 11px; cursor: pointer; font-family: inherit; }
+        #vocabInline .vi-file-tools button:hover { border-color: var(--gold, #c9a15f); color: var(--vermillion, #b02430); }
+        #vocabInline .vi-file-opt { display: flex; align-items: center; gap: 7px; padding: 5px 2px;
+          font-size: 12.5px; color: #5a5246; cursor: pointer; white-space: nowrap; }
+        #vocabInline .vi-file-opt:hover { color: var(--vermillion, #b02430); }
+        #vocabInline .vi-file-opt input { accent-color: var(--vermillion, #b02430); flex: none; }
+        #vocabInline .vi-file-opt .n { color: #b3aa9a; font-size: 11px; }
+        #vocabInline .vi-file-empty { font-size: 12px; color: #a09789; padding: 6px 2px; }
         #vocabInline .vocab-chip { border: 1px solid #e6ddc8; background: #fffdf9; color: #6b6355; border-radius: 999px; padding: 7px 16px; font-size: 13px; font-weight: 600; cursor: pointer; font-family: inherit; transition: all .15s ease; }
         #vocabInline .vocab-chip:hover { border-color: var(--gold, #c9a15f); color: var(--vermillion, #b02430); }
         #vocabInline .vocab-chip.active { background: var(--vermillion, #b02430); border-color: var(--vermillion, #b02430); color: #fff; }
         #vocabInline .vi-list { padding: 4px 0 96px; }
-        #vocabInline .vi-card { position: relative; background: #fffdf9; border: 1px solid #f0e6d4; border-left: 4px solid #e0cfae; border-radius: 14px; padding: 13px 18px 12px 16px; cursor: pointer; transition: box-shadow .15s ease; }
+        #vocabInline .vi-card { position: relative; background: #fffdf9; border: 1px solid #f0e6d4; border-left: 4px solid #e0cfae; border-radius: 14px; padding: 13px 18px 12px 16px; transition: box-shadow .15s ease; }
         #vocabInline .vi-card:hover { box-shadow: 0 4px 14px rgba(60,53,48,.09); }
         #vocabInline .vi-card.st-due { border-left-color: #e8919c; background: #fff8f6; }
         #vocabInline .vi-card.st-mastered { border-left-color: #8fbf8f; }
-        #vocabInline .vi-card.flipped { border-left-color: var(--gold, #c9a15f); box-shadow: 0 4px 14px rgba(176,36,48,.08); }
-        #vocabInline .vi-card .vb-flip-ans { display: none; margin-top: 10px; padding-top: 10px; border-top: 1px dashed #e6ddc8; }
-        #vocabInline .vi-card.flipped .vb-flip-ans { display: block; }
         #vocabInline .vi-card-head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
         #vocabInline .vi-idx { font-size: 11px; color: #b3aa9a; font-weight: 700; }
         #vocabInline .vi-tag { background: #fdecec; color: var(--vermillion, #b02430); font-size: 10.5px; font-weight: 700; padding: 2px 9px; border-radius: 999px; white-space: nowrap; }
@@ -848,22 +803,48 @@
         #vocabInline .vocab-cat { max-width: 118px; font-size: 11px; padding: 2px 4px; border-radius: 6px; border: 1px solid #e6ddc8; background: #fff; color: #8a8073; cursor: pointer; font-family: inherit; }
         #vocabInline .vi-del { border: none; background: none; color: #b3aa9a; cursor: pointer; font-size: 13px; padding: 2px 4px; }
         #vocabInline .vi-del:hover { color: var(--vermillion, #b02430); }
-        #vocabInline .vi-word-row { display: flex; align-items: baseline; gap: 8px; }
-        #vocabInline .vi-word { font-size: 17px; font-weight: 700; color: #3a342b; line-height: 1.5; word-break: break-word; }
-        #vocabInline .vi-speak { border: none; background: none; cursor: pointer; font-size: 14px; color: #c08a3e; padding: 0 2px; flex: none; }
-        #vocabInline .vi-speak:hover { color: var(--vermillion, #b02430); }
+        /* 批量删除：开关是 chips 行里「已掌握」后面的一颗 chip，工具条只在批量模式出现 */
+        #vocabInline .vi-bulk { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 0 0 12px; }
+        #vocabInline .vi-bulk[hidden] { display: none !important; }
+        #vocabInline .vi-bulk [hidden] { display: none !important; }
+        #vocabInline .vi-bulk-chip { border-color: #e3cfa8; background: #fff8e8; color: #8a5a1a; font-weight: 700; }
+        #vocabInline .vi-bulk-chip:hover { border-color: var(--vermillion, #b02430); color: var(--vermillion, #b02430); }
+        #vocabInline .vi-bulk-chip.on { background: var(--vermillion, #b02430); border-color: var(--vermillion, #b02430); color: #fff; }
+        #vocabInline .vi-bulk button { border: 1px solid #e6ddc8; background: #fffdf9; color: #6b6355; border-radius: 8px;
+          padding: 6px 12px; font-size: 12.5px; font-weight: 700; cursor: pointer; font-family: inherit; }
+        #vocabInline .vi-bulk button:hover { border-color: var(--gold, #c9a15f); color: var(--vermillion, #b02430); }
+        #vocabInline .vi-bulk-toggle.on { background: #f7efe0; border-color: var(--gold, #c9a15f); color: #8a6a3a; }
+        #vocabInline .vi-bulk-info { font-size: 12.5px; color: #8a8073; }
+        #vocabInline .vi-bulk-info b { color: var(--vermillion, #b02430); font-size: 14px; }
+        #vocabInline .vi-bulk-del { background: var(--vermillion, #b02430) !important; border-color: var(--vermillion, #b02430) !important; color: #fff !important; }
+        #vocabInline .vi-bulk-del:hover { filter: brightness(1.08); color: #fff !important; }
+        #vocabInline .vi-bulk-del:disabled { opacity: .45; cursor: not-allowed; filter: none; }
+        #vocabInline .vi-check { width: 16px; height: 16px; flex: none; cursor: pointer; accent-color: var(--vermillion, #b02430); }
+        #vocabInline .vi-card.vi-selected { border-color: var(--gold, #c9a15f); box-shadow: 0 0 0 2px rgba(201,161,95,.22); }
+        /* 筆記內容：每一行都是重點，等權並列（不再分「單詞大字／釋義小灰字」） */
+        #vocabInline .vi-notes { display: flex; flex-direction: column; gap: 6px; margin: 2px 0 8px; }
+        #vocabInline .vi-note-line { display: flex; align-items: flex-start; gap: 9px; background: #fff8e8;
+          border: 1px solid #f0e2c4; border-left: 3px solid var(--gold, #c9a15f); border-radius: 9px; padding: 8px 11px; }
+        #vocabInline .vi-note-n { flex: none; min-width: 19px; height: 19px; margin-top: 2px; border-radius: 999px;
+          background: #f3e3c4; color: #9a7a3c; font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+        #vocabInline .vi-note-text { flex: 1; min-width: 0; font-size: 15px; font-weight: 600; color: #3a342b;
+          line-height: 1.6; word-break: break-word; white-space: pre-wrap; }
+        #vocabInline .vi-note-speak { flex: none; border: none; background: none; cursor: pointer; font-size: 13px;
+          color: #c08a3e; padding: 2px 3px; line-height: 1; }
+        #vocabInline .vi-note-speak:hover { color: var(--vermillion, #b02430); }
+        /* 原句作为脉络单独成块，不与笔记行争视觉层级 */
+        #vocabInline .vi-src { margin-top: 8px; padding: 9px 12px 10px; background: #fbf8f1;
+          border: 1px dashed #e6ddc8; border-radius: 10px; }
+        #vocabInline .vi-src-tag { display: inline-block; font-size: 10.5px; font-weight: 700; color: #a89e8e; letter-spacing: .5px; margin-bottom: 2px; }
+        #vocabInline .vi-jp { font-size: 13.5px; color: #3a342b; margin-top: 2px; line-height: 1.6; word-break: break-word; }
+        #vocabInline .vi-zh { font-size: 13px; color: #6b6355; margin-top: 3px; line-height: 1.55; word-break: break-word; }
         /* 收藏句的原聲：一句一颗「▶ 原聲」小按钮（播放時從劇集音訊擷取的 WAV） */
         #vocabInline .vi-clip { margin-top: 8px; border: 1px solid #e3cfa8; background: #fff8e8; color: #8a5a1a; border-radius: 999px; padding: 5px 12px; font-size: 12px; font-weight: 700; cursor: pointer; font-family: inherit; }
         #vocabInline .vi-clip:hover { border-color: var(--gold, #c9a15f); color: var(--vermillion, #b02430); }
-        #vocabInline .vi-gloss { font-size: 12.5px; color: #8a8073; margin-top: 2px; }
-        #vocabInline .vi-jp { font-size: 13px; color: #3a342b; margin-top: 6px; line-height: 1.6; }
-        #vocabInline .vi-zh { font-size: 13px; color: #6b6355; margin-top: 3px; }
         #vocabInline .vi-card-meta { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 10px; font-size: 11.5px; color: #a89e8e; }
         #vocabInline .vi-card-actions { margin-top: 10px; display: flex; justify-content: flex-end; align-items: center; gap: 8px; flex-wrap: wrap; }
         #vocabInline .vi-srs { border: 1px solid #e0d4bd; background: #fff; color: #6b6355; border-radius: 8px; padding: 6px 12px; font-size: 12px; font-weight: 700; cursor: pointer; font-family: inherit; }
         #vocabInline .vi-srs:hover { border-color: var(--gold, #c9a15f); color: var(--vermillion, #b02430); }
-        #vocabInline .vi-ans-btn { border: none; background: var(--vermillion, #b02430); color: #fff; border-radius: 8px; padding: 7px 14px; font-size: 12.5px; font-weight: 700; cursor: pointer; font-family: inherit; box-shadow: 0 2px 8px rgba(176,36,48,.22); }
-        #vocabInline .vi-ans-btn:hover { filter: brightness(1.08); }
         #vocabInline .vi-review-fab { position: fixed; right: 30px; bottom: 26px; z-index: 65; border: none; background: var(--vermillion, #b02430); color: #fff; border-radius: 999px; padding: 12px 20px; font-size: 13.5px; font-weight: 700; cursor: pointer; font-family: inherit; box-shadow: 0 8px 22px rgba(176,36,48,.35); display: flex; align-items: center; gap: 6px; transition: transform .15s ease, filter .15s ease; }
         #vocabInline .vi-review-fab:hover { filter: brightness(1.07); transform: translateY(-1px); }
         /* ==================== 主頁右欄內嵌：今日複習 ==================== */
@@ -961,7 +942,7 @@
         .vocab-toolbar { display: flex; gap: 10px; align-items: center; padding: 12px 22px; flex-wrap: wrap; border-bottom: 1px solid #ece3d2; }
         .vocab-search { flex: 1; min-width: 180px; padding: 8px 12px; border: 1px solid #e3d8c2; border-radius: 8px; font-size: 14px; background: #fff; }
         .vocab-search:focus { outline: none; border-color: var(--vermillion); }
-        .vocab-sort, .vocab-group-toggle {
+        .vocab-sort, .vocab-group-toggle, .vi-cat-sel {
           border: 1px solid #e3d8c2; background: #fff; color: #7c6f56; border-radius: 8px; padding: 8px 10px; font-size: 13px; cursor: pointer;
         }
         .vocab-group-toggle { display: inline-flex; align-items: center; gap: 6px; user-select: none; }
@@ -978,28 +959,34 @@
         .vocab-manage-btn { border: 1px solid #e3d8c2; background: #fff; color: #7c6f56; border-radius: 8px; padding: 8px 12px; font-size: 13px; cursor: pointer; white-space: nowrap; }
         .vocab-manage-btn:hover { background: #f7efe0; }
         .vocab-manage-btn.active { background: var(--vermillion); color: #fff; border-color: var(--vermillion); }
-        /* 生词本匯出 PDF 弹窗 */
-        .vocab-pdf-btn { border: 1px solid var(--vermillion); background: #fff; color: var(--vermillion); border-radius: 8px; padding: 8px 12px; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; }
-        .vocab-pdf-btn:hover { background: var(--vermillion); color: #fff; }
+        /* 「📤 汇出笔记」弹窗：范围 + 复习卡／备份／还原，统一同一套卡片样式 */
         .vocab-pdf-modal { position: fixed; inset: 0; z-index: 3000; display: flex; align-items: center; justify-content: center; }
         .vocab-pdf-modal[hidden] { display: none; }
         .vocab-pdf-backdrop { position: absolute; inset: 0; background: rgba(40,30,20,.45); }
         .vocab-pdf-card { position: relative; background: #fffdf9; border: 1px solid #e3d8c2; border-radius: 14px; padding: 20px 22px 18px; width: min(440px, 92vw); max-height: 86vh; overflow: auto; box-shadow: 0 18px 50px rgba(0,0,0,.25); }
         .vocab-pdf-card h3 { margin: 0 0 14px; font-size: 17px; color: #7c6f56; }
-        .vpdf-scope { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+        /* 区块标题：导出范围 / 选择汇出方式共用 */
+        .vpdf-sect { font-size: 11.5px; font-weight: 700; color: #a89e8e; letter-spacing: .3px; margin: 0 0 10px; }
+        .vpdf-sect-gap { margin-top: 18px; padding-top: 14px; border-top: 1px dashed #e3d8c2; }
+        .vpdf-scope { display: flex; flex-direction: column; gap: 8px; }
         .vpdf-radio { display: flex; align-items: center; gap: 8px; font-size: 14px; color: #5a5142; cursor: pointer; }
         .vpdf-radio input { accent-color: var(--vermillion); }
-        .vpdf-pick { margin: 4px 0 10px; padding: 10px 12px; background: #fbf6ec; border: 1px solid #ece3d2; border-radius: 10px; }
+        /* 勾选面板与范围提示共用浅底 */
+        .vpdf-pick, .vpdf-current { background: #fbf6ec; border: 1px solid #ece3d2; border-radius: 10px; }
+        .vpdf-pick { margin: 10px 0 0; padding: 10px 12px; }
         .vpdf-pick-hint { font-size: 12.5px; color: #a89e8e; margin-bottom: 8px; }
         .vpdf-list { display: flex; flex-direction: column; gap: 6px; max-height: 240px; overflow: auto; }
         .vpdf-opt { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #5a5142; cursor: pointer; padding: 3px 2px; }
         .vpdf-opt input { accent-color: var(--vermillion); }
-        .vpdf-empty { font-size: 12.5px; color: #a89e8e; }
-        .vpdf-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 14px; }
+        .vpdf-empty, .vpdf-current { font-size: 12.5px; color: #a89e8e; }
+        .vpdf-current { margin-top: 10px; padding: 8px 12px; }
+        /* 三颗功能按钮同款、等宽竖排 */
+        .vpdf-actions { display: flex; flex-direction: column; gap: 8px; }
+        .vpdf-more-btn { display: flex; align-items: center; gap: 8px; width: 100%; border: 1px solid #e6ddc8; background: #fff; color: #7c6f56; border-radius: 8px; padding: 10px 12px; font-size: 13px; font-weight: 600; cursor: pointer; text-align: left; transition: background .15s ease, color .15s ease, border-color .15s ease; }
+        .vpdf-more-btn:hover { background: #f7efe0; color: var(--vermillion, #b02430); border-color: var(--gold, #c9a15f); }
+        .vpdf-foot { display: flex; justify-content: flex-end; margin-top: 14px; padding-top: 14px; border-top: 1px dashed #e3d8c2; }
         .vpdf-cancel { border: 1px solid #e3d8c2; background: #fff; color: #7c6f56; border-radius: 8px; padding: 8px 16px; font-size: 13px; cursor: pointer; }
         .vpdf-cancel:hover { background: #f3ede1; }
-        .vpdf-go { border: 1px solid var(--vermillion); background: var(--vermillion); color: #fff; border-radius: 8px; padding: 8px 18px; font-size: 13px; font-weight: 700; cursor: pointer; }
-        .vpdf-go:hover { filter: brightness(1.05); }
 
         .vocab-cat-manager { padding: 10px 22px 14px; border-bottom: 1px solid #ece3d2; background: #fbf6ec; }
         .vocab-cat-manager-head { font-size: 13px; color: #7c6f56; font-weight: 700; margin-bottom: 8px; }
@@ -1027,6 +1014,11 @@
         /* 卡片內各區塊不要被 flex 收縮：已被 min-height 壓過一次，結果整段文字跑出卡外 */
         .vocab-item > * { flex-shrink: 0; }
         .vocab-left { flex: 0 0 220px; min-width: 0; }
+        /* 筆記每一行等權：統一樣式，不再區分「單詞／釋義」 */
+        .vocab-note-lines .vocab-word { font-size: calc(15px * var(--vb-scale)); font-weight: 700; line-height: 1.5;
+          margin: 0 0 6px; padding: 6px 9px; background: #fff8e8; border-left: 3px solid #c9a15f; border-radius: 8px; display: flex; gap: 8px; align-items: flex-start; }
+        .vocab-note-lines .vocab-word-n { flex: none; min-width: 18px; height: 18px; border-radius: 999px; background: #f3e3c4;
+          color: #9a7a3c; font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
         .vocab-body { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
         .vocab-item > .vocab-body { flex-shrink: 1; }
         /* ===== 音訊播放器（只播聲音，沒有畫面） ===== */
@@ -1144,22 +1136,12 @@
         .dict-card-list .dict-card-none { list-style: none; margin-left: -18px; color: #8a8073; font-size: 12.5px; }
         .dict-card-close { position: absolute; top: 6px; right: 8px; width: 26px; height: 26px; border: 0; background: transparent; font-size: 18px; line-height: 1; color: #8a8073; cursor: pointer; }
 
-        .vocab-item .vocab-gloss {
-            font-family: var(--vb-font-zh);
-            font-size: calc(18px * var(--vb-scale));
-            font-weight: 600;
-            line-height: 1.5;
-            color: #453f37;
-            margin-bottom: 6px;
-            word-break: break-word;
-        }
         .vocab-item .vocab-sentence { font-family: var(--vb-font); font-size: calc(18px * var(--vb-scale)); color: #232c38; line-height: 1.6; margin-bottom: 5px; word-break: break-word; }
         .vocab-item .vocab-zh { font-family: var(--vb-font-zh); font-size: calc(16px * var(--vb-scale)); line-height: 1.55; color: #5a544b; margin-bottom: 5px; word-break: break-word; }
         @media (max-width: 640px) {
           .vocab-item { flex-direction: column; gap: 10px; padding: 13px 14px; align-items: stretch; }
           .vocab-left { flex-basis: auto; flex: 0 0 auto; }
           .vocab-item .vocab-word { font-size: calc(15px * var(--vb-scale)); }
-          .vocab-item .vocab-gloss { font-size: calc(14px * var(--vb-scale)); }
           .vocab-item .vocab-sentence { font-size: calc(15px * var(--vb-scale)); }
           .vocab-item .vocab-zh { font-size: calc(13px * var(--vb-scale)); }
           .vocab-item .vocab-meta { font-size: 12.5px; }
@@ -1209,21 +1191,9 @@
         .rv-grade.ok { border-color: #b7d9c0; color: #2f7d4f; background: #f2faf4; }
         .rv-foot { margin-top: 12px; font-size: 11.5px; color: #b3aa9a; line-height: 1.7; }
         /* ---- 複習模式 2.0：分頁＋閃卡＋五級自評＋側欄統計（沿用和風紙白主題） ---- */
-        .rv-card.rv2 { width: min(960px, 100%); padding: 20px 22px 16px; }
-        .rv2-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; padding-right: 26px; }
-        .rv2-ico { flex: none; width: 40px; height: 40px; border-radius: 10px; background: #fdf0ee; border: 1px solid #eccfc9; display: flex; align-items: center; justify-content: center; font-size: 20px; }
-        .rv2-title h3 { margin: 0; font-size: 18px; color: var(--ink); }
-        .rv2-title span { font-size: 11.5px; color: #a09789; }
-        .rv2-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
-        .rv2-tabs button { border: 1px solid #e0d4bd; background: #fff; color: #7c756a; border-radius: 999px; padding: 6px 14px; font-size: 13px; cursor: pointer; font-family: inherit; }
-        .rv2-tabs button.on { background: var(--vermillion); border-color: var(--vermillion); color: #fff; }
-        .rv2-catsel { margin: -4px 0 10px; display: flex; gap: 6px; flex-wrap: wrap; }
         .rv2-chip { border: 1px solid #e0d4bd; background: #fff; color: #6b6355; border-radius: 999px; padding: 4px 12px; font-size: 12.5px; cursor: pointer; font-family: inherit; }
         .rv2-chip.on { background: #fdf0ee; border-color: var(--vermillion); color: var(--vermillion); font-weight: 700; }
         .rv2-cat-empty { font-size: 12.5px; color: #a09789; }
-        .rv2-body { display: flex; gap: 16px; align-items: flex-start; }
-        .rv2-main { flex: 1; min-width: 0; }
-        .rv2-side { flex: 0 0 232px; display: flex; flex-direction: column; gap: 10px; }
         .rv2-prog-row { display: flex; justify-content: space-between; font-size: 12px; color: #a09789; margin-bottom: 5px; }
         .rv2-track { height: 7px; background: #f0ead9; border-radius: 4px; overflow: hidden; margin-bottom: 14px; }
         .rv2-fill { height: 100%; width: 0; background: linear-gradient(90deg, var(--vermillion), #d0604f); border-radius: 4px; transition: width .3s ease; }
@@ -1276,16 +1246,12 @@
         .dot.new { background: #c9a15f; }
         .dot.rev { background: #b02430; }
         .dot.left { background: #d8cbb2; }
-        .rv2-curve-cap { font-size: 10.5px; color: #b3aa9a; margin-top: 4px; }
         .rv2-radio { display: block; padding: 7px 9px; border-radius: 9px; cursor: pointer; border: 1px solid transparent; }
         .rv2-radio:hover { background: var(--menu-hover-bg); }
         .rv2-radio span { display: block; font-size: 13px; color: var(--ink); font-weight: 700; }
         .rv2-radio small { display: block; font-size: 11px; color: #a09789; margin-top: 1px; }
         .rv2-rec { font-style: normal; font-size: 10px; color: #fff; background: var(--vermillion); border-radius: 999px; padding: 1px 7px; margin-left: 4px; vertical-align: 1px; }
-        .rv2-card.tip .rv2-tip-b { font-size: 12px; color: #8a6a3a; line-height: 1.7; }
         @media (max-width: 860px) {
-          .rv2-body { flex-direction: column; }
-          .rv2-side { flex: none; width: 100%; }
           .rv2-mood-row { flex-wrap: wrap; }
           .rv2-mood { flex: 1 1 30%; }
           .rv2-ans-grid { grid-template-columns: 1fr; }
@@ -1307,60 +1273,28 @@
         .vb-all-head { display: flex; align-items: center; gap: 10px; margin: 4px 2px 10px; font-size: 16px; color: var(--ink); font-weight: 700; }
         .vb-all-head .vb-all-n { font-size: 13px; color: #a09789; font-weight: 400; }
         .vb-all-head .vb-all-hint { font-size: 12px; color: #b3aa9a; font-weight: 400; margin-left: auto; }
-        .vocab-item { cursor: pointer; }
-        .vocab-item .vb-flip-ans { display: none; margin-top: 10px; padding-top: 10px; border-top: 1px dashed #e6ddc8; }
-        .vocab-item.flipped { border-left-color: var(--gold); box-shadow: 0 4px 14px rgba(176,36,48,.08); }
-        .vocab-item.flipped .vb-flip-ans { display: block; }
-        .vb-flip-ans .vb-ans-h { font-size: 12px; color: #a09789; margin-bottom: 4px; }
-        .vb-flip-ans .vb-ans-b { font-size: 15px; color: var(--ink); line-height: 1.6; white-space: pre-wrap; word-break: break-word; }
-        .vb-flip-moods { display: flex; gap: 6px; margin-top: 12px; flex-wrap: wrap; }
-        .vb-flip-mood { flex: 1 1 18%; border: 1px solid #e6ddc8; background: #fffdf9; border-radius: 10px; padding: 8px 2px; cursor: pointer; font-size: 11px; color: #6b6355; font-family: inherit; text-align: center; transition: transform .1s ease, border-color .15s ease, color .15s ease; }
-        .vb-flip-mood .face { display: block; font-size: 20px; margin-bottom: 2px; }
-        .vb-flip-mood:hover { border-color: var(--vermillion); color: var(--vermillion); transform: translateY(-2px); }
+        /* 長列表效能：屏外卡片跳過版面與繪製，捲動到附近才還原（auto 會記住實際尺寸） */
+        #vocabInline .vi-card, .vocab-item, .rp-item { content-visibility: auto; contain-intrinsic-size: auto 180px; }
+        .rp-item { contain-intrinsic-size: auto 96px; }
         @media (max-width: 860px) {
           .vb-home { grid-template-columns: 1fr; }
-          .vb-flip-mood { flex: 1 1 30%; }
         }
-        /* ==================== 生詞本 3.0：左導航＋中央複習＋右統計（對照版面圖） ==================== */
+        /* ==================== 詞彙頁閃卡會話（#vbSession）與卡片裝飾 ==================== */
         .vocab-page-head h2 { margin-left: 0; }
-        .vocab-page-head .vb3-setbtn { margin-left: auto; border: 1px solid #e0d4bd; background: #fff; color: #7c756a; border-radius: 999px; padding: 6px 14px; font-size: 12.5px; cursor: pointer; font-family: inherit; }
-        .vocab-page-head .vb3-setbtn:hover { color: var(--vermillion); border-color: var(--vermillion); }
-        .vb3-wrap { flex: 1; overflow-y: auto; }
-        .vb3-body { display: grid; grid-template-columns: 178px minmax(0, 1fr); gap: 14px; align-items: stretch; min-height: 100%; width: 100%; padding: 16px 18px 46px; box-sizing: border-box; }
-        .vb3-nav { position: sticky; top: 0; display: flex; flex-direction: column; gap: 4px; background: #fff; border: 1px solid #e6ddc8; border-radius: 14px; padding: 10px 8px; }
-        .vb3-nav button { display: flex; align-items: center; gap: 8px; border: none; background: transparent; padding: 10px 10px; border-radius: 9px; font-size: 13.5px; color: #6b6355; cursor: pointer; font-family: inherit; text-align: left; transition: background .12s ease, color .12s ease; }
-        .vb3-nav button:hover { background: #fdf6ec; color: var(--vermillion); }
-        .vb3-nav button.on { background: #fdf0ee; color: var(--vermillion); font-weight: 700; }
-        .vb3-nav .ico { width: 20px; text-align: center; font-size: 15px; }
-        .vb3-nav .vb3-navn { margin-left: auto; font-size: 11px; font-weight: 700; background: #fdf0ee; color: var(--vermillion); border-radius: 999px; padding: 1px 7px; }
-        .vb3-nav-foot { margin-top: auto; padding: 10px 6px 4px; border-top: 1px dashed #e6ddc8; font-size: 11px; color: #b3aa9a; line-height: 1.7; text-align: center; }
-        .vb3-nav-foot .vb3-cat { display: block; font-size: 24px; margin-top: 4px; }
-        .vb3-main { min-width: 0; display: flex; flex-direction: column; }
         /* 中欄填滿：複習會話撐滿剩餘高度，閃卡自動長高，不留大片空隙 */
         #vbSession { flex: 1; display: flex; flex-direction: column; }
         #vbSession[hidden] { display: none; }
         #vbSession .rv2-flash { flex: 1; min-height: 240px; }
-        #vbListView { flex: 1; display: flex; flex-direction: column; }
-        #vbListView[hidden] { display: none; }
-        #vbListView .vocab-list { flex: 1; }
-        .vb3-side { position: sticky; top: 0; display: flex; flex-direction: column; gap: 10px; }
-        .vb3-side .rv2-card { background: #fff; }
+        /* 會話搬到單一詞彙頁後：補上與右欄視圖一致的留白 */
+        #vocabPage > #vbSession { padding: 4px 2px 40px; max-width: 980px; }
+        #vocabPage > #vbSession[hidden] { display: none; }
         .rv2-flash { overflow: hidden; }
         .rv2-flash::before { content: ''; position: absolute; left: -20px; bottom: -30px; width: 200px; height: 130px; background: radial-gradient(ellipse at center, rgba(224,180,120,.16), transparent 70%); pointer-events: none; }
         .rv2-flash::after { content: '🌸'; position: absolute; right: 14px; bottom: 8px; font-size: 24px; opacity: .3; pointer-events: none; }
         .rv2-mood.picked { border-color: var(--vermillion); background: #fdf0ee; color: var(--vermillion); font-weight: 700; box-shadow: 0 2px 8px rgba(176,36,48,.15); }
         .rv2-next { flex: 0 0 auto; align-self: center; border: none; background: var(--vermillion); color: #fff; border-radius: 10px; padding: 9px 20px; font-size: 13px; font-weight: 700; font-family: inherit; cursor: pointer; box-shadow: 0 4px 12px rgba(176,36,48,.25); }
         .rv2-next:hover { background: #97202b; }
-        @media (max-width: 1100px) {
-          .vb3-body { grid-template-columns: 150px minmax(0, 1fr); gap: 10px; }
-        }
         @media (max-width: 900px) {
-          .vb3-body { grid-template-columns: 1fr; padding: 12px 12px 40px; }
-          .vb3-nav { position: static; flex-direction: row; flex-wrap: wrap; align-items: center; }
-          .vb3-nav button { padding: 8px 10px; }
-          .vb3-nav .vb3-navn { margin-left: 2px; }
-          .vb3-nav-foot { display: none; }
-          .vb3-side { position: static; }
           .rv2-mood-row { flex-wrap: wrap; }
           .rv2-mood { flex: 1 1 30%; }
           .rv2-next { flex: 1 1 100%; padding: 12px; }
@@ -1530,30 +1464,16 @@
           <span class="settings-label">📖 wiki词典</span>
           <label class="settings-switch"><input type="checkbox" id="swDict" checked><span class="settings-slider"><span class="ss-on">ON</span><span class="ss-off">OFF</span></span></label>
         </div>
-        <div class="settings-sep"></div>
-        <button type="button" class="settings-action settings-fold open" id="sdFavToggle" aria-expanded="true" aria-controls="sdFavBox"><span class="sa-ico">⭐</span>已收藏的句子<span class="sd-fav-n" id="sdFavN" data-zero="1">0</span><span class="sa-arrow">›</span></button>
-        <div class="sd-fav-box open" id="sdFavBox">
-          <div class="sd-fav-empty" id="sdFavEmpty">還沒有收藏的句子。寫了筆記的句子會自動收藏到這裡（播放劇集時寫筆記，會順手把那句的原聲一起收起來；iPhone 只收句子，可用 🔊 朗讀）。</div>
-          <div class="sd-fav-list" id="sdFavList" hidden></div>
-        </div>
-        <button type="button" class="settings-action" id="sdVocabBookBtn"><span class="sa-ico">📚</span>生词本</button>
-        <button type="button" class="settings-action settings-fold" id="sdExportToggle"><span class="sa-ico">📤</span>汇出档案<span class="sa-arrow">›</span></button>
-        <div class="settings-export" id="sdExport">
-          <button type="button" class="settings-export-btn" id="sdExportPdfBtn">📕 导全文 PDF</button>
-          <button type="button" class="settings-export-btn" id="sdExportPdfNotesBtn">📝 导笔记 PDF</button>
-          <button type="button" class="settings-export-btn" id="sdExportDeckBtn">🎧 导出复习卡 HTML</button>
-          <button type="button" class="settings-export-btn" id="sdExportBackupBtn">💾 备份 JSON（笔记＋原声）</button>
-          <button type="button" class="settings-export-btn" id="sdImportBackupBtn">📥 还原备份 JSON</button>
-          <input type="file" id="backupFileInput" accept=".json,application/json" hidden>
-        </div>
+        <!-- 小屏設定抽屜只保留四個開關；「已收藏的句子」與「笔记」入口及其專屬代碼已移除，
+             大屏左欄「笔记」／右欄詞彙頁／汇出笔记弹窗不受影響 -->
       </div>
     </aside>
 
-    <!-- 大屏左側導航欄（依設計圖）：首頁／全部词汇／复习计划（線條 SVG 圖標）＋阅读设置＋其他＋支持作者 -->
+    <!-- 大屏左側導航欄（依設計圖）：首頁／笔记（線條 SVG 圖標）＋阅读设置＋其他＋支持作者 -->
+    <!-- 「复习计划」入口已移除：與「笔记」同進單一詞彙頁；複習功能目前停用 -->
     <nav id="mainSideNav" aria-label="主導航">
         <button type="button" class="msn-item on" data-msn="home"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4.6v-5.6H9.6V21H5a1 1 0 0 1-1-1z"/></svg></span>首页</button>
-        <button type="button" class="msn-item" data-msn="vocab"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.6C10.5 5.1 8.5 4.5 6 4.5c-1 0-2 .1-3 .4v14.2c1-.3 2-.4 3-.4 2.5 0 4.5.6 6 2.1 1.5-1.5 3.5-2.1 6-2.1 1 0 2 .1 3 .4V4.9c-1-.3-2-.4-3-.4-2.5 0-4.5.6-6 2.1z"/><path d="M12 6.6v14.2"/></svg></span>全部词汇</button>
-        <button type="button" class="msn-item" data-msn="review"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span>复习计划<span class="msn-badge" id="msnReviewBadge">0</span></button>
+        <button type="button" class="msn-item" data-msn="vocab"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.6C10.5 5.1 8.5 4.5 6 4.5c-1 0-2 .1-3 .4v14.2c1-.3 2-.4 3-.4 2.5 0 4.5.6 6 2.1 1.5-1.5 3.5-2.1 6-2.1 1 0 2 .1 3 .4V4.9c-1-.3-2-.4-3-.4-2.5 0-4.5.6-6 2.1z"/><path d="M12 6.6v14.2"/></svg></span>笔记</button>
 
         <div class="msn-sec-h">阅读设置</div>
         <div class="msn-settings" id="msnSettings"></div>
@@ -1561,13 +1481,10 @@
         <div class="msn-sec-h">其他</div>
         <button type="button" class="msn-row msn-fold" id="msnExportToggle"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4"/><path d="m7.5 8.5 4.5-4.5 4.5 4.5"/><path d="M4.5 15v3.5a1.5 1.5 0 0 0 1.5 1.5h12a1.5 1.5 0 0 0 1.5-1.5V15"/></svg></span>导出<span class="msn-arrow">›</span></button>
         <div class="msn-export" id="msnExport" hidden>
+            <!-- 复习卡／备份／还原统一在「笔记 → 汇出笔记」弹窗 -->
             <button type="button" class="msn-export-btn" id="navExportPdfBtn">📕 导出全文pdf</button>
             <button type="button" class="msn-export-btn" id="navExportPdfNotesBtn">📝 导出笔记pdf</button>
-            <button type="button" class="msn-export-btn" id="navExportDeckBtn">🎧 导出复习卡 HTML</button>
-            <button type="button" class="msn-export-btn" id="navExportBackupBtn">💾 备份 JSON</button>
-            <button type="button" class="msn-export-btn" id="navImportBackupBtn">📥 还原备份 JSON</button>
         </div>
-
         <button type="button" class="msn-support" id="msnSupportBtn"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9h11v6a4.5 4.5 0 0 1-4.5 4.5h-2A4.5 4.5 0 0 1 5 15z"/><path d="M16 10.5h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M8.5 5.8c.8-.9.8-1.8 0-2.8M12 5.8c.8-.9.8-1.8 0-2.8"/></svg></span>支持作者</button>
     </nav>
 
@@ -1588,12 +1505,10 @@
     <div class="button-container" data-page-node-id="dTIdAHAHmNZ0E3v5grXnxN">
         <button class="import-btn" id="vocabBookBtn" data-page-node-id="25T7wXS8f0IGmHBOotD4RH">生词本</button>
         
-        <div class="export-dropdown" id="exportDropdownContainer" data-page-node-id="WCKDrez4NjF7jDfwzAldvT">
-            <button class="main-export-btn" id="mainExportBtn" data-page-node-id="POWoZh6u3uf60fmlfhHKwh">汇出档案 ▴</button>
-            <div class="dropdown-content" id="exportMenu" data-page-node-id="KPCUYa6LSmMyTm3gi8EWn8">
-                <button class="pdf-notes-btn" id="exportPdfNotesBtn" style="display:none;" data-page-node-id="0KBhC9unoXVbCYT6CXGr3X">📝 PDF (仅笔记)</button>
-                <button class="pdf-btn" id="exportPdfBtn" data-page-node-id="Qd6gR4tqXFPjl6gRWHAQxZ">📕 PDF (全文)</button>
-            </div>
+        <!-- 首頁頂部「汇出档案 ▴」下拉菜單已移除（與左欄／抽屜的匯出入口重複）；兩顆隱藏觸發鈕保留給既有匯出邏輯轉發 -->
+        <div id="exportActions" hidden>
+            <button type="button" class="pdf-notes-btn" id="exportPdfNotesBtn">📝 PDF (仅笔记)</button>
+            <button type="button" class="pdf-btn" id="exportPdfBtn">📕 PDF (全文)</button>
         </div>
     </div>
 
@@ -1634,31 +1549,92 @@
         </div>
         <div id="subtitles" aria-live="polite" data-page-node-id="eKUYvcbYFa3Of3QCO9lkcs"></div>
         <div id="scrollSentinel" style="height: 20px; width: 100%;" data-page-node-id="KWEcCVEiK1XPaIb0ZFnhHT"></div>
+        <div id="vocabPage" class="vocab-page-shell" hidden>
+        <!-- 全屏生詞本頁移除後，手機端唯一的返回入口（大屏靠左欄「首页」） -->
+        <button type="button" class="vp-back" id="vpBackBtn">← 返回字幕</button>
+        <!-- 「全部 + 數字」分頁已移除：筆記頁只呈現單一清單，篩選改用下方狀態 chips -->
+        <!-- 單一詞彙頁「今日複習」面板：唯一一套閃卡會話（原 #vbSession，ir* 那套已移除） -->
+        <div id="vbSession" hidden>
+            <div class="rv2-prog-row"><span id="rvProgress">第 1 / 1 詞</span><span id="rvDoneLbl">今日已複習 0 詞</span></div>
+            <div class="rv2-track"><div class="rv2-fill" id="rvFill"></div></div>
+            <div class="rv2-flash" id="rvFlash">
+                <span class="rv2-badge">日語 → 中文</span>
+                <button type="button" class="rv2-speak" id="rvSpeak" title="朗讀">🔊</button>
+                <button type="button" class="rv2-speak rv2-clip" id="rvSpeakClip" title="播放收藏時從劇集擷取的原聲" hidden>▶ 原聲</button>
+                <div class="rv-word" id="rvWord"></div>
+                <div class="rv2-reading" id="rvReading"></div>
+                <div class="rv2-taphint" id="rvTaphint">👀 點擊查看答案</div>
+            </div>
+            <div class="rv2-actions" id="rvPreBtns">
+                <button type="button" class="rv2-btn ghost" id="rvThink">🔄 再想想<br /><span>（排到最後再來一次）</span></button>
+                <button type="button" class="rv2-btn solid" id="rvHint">👁 查看答案<br /><span>（顯示釋義）</span></button>
+            </div>
+            <div class="rv-answer" id="rvAnswer" hidden>
+                <div class="rv2-ans-head"><span class="rv2-ans-ok">✅ 答案已揭示</span><span class="rv2-ans-rec" id="rvAnsRec">評分後加入複習記錄</span></div>
+                <div class="rv2-ans-grid">
+                    <div class="rv2-ans-col">
+                        <div class="rv2-sec"><div class="rv-ans-h">釋義 / 筆記</div><div class="rv-ans-b" id="rvAnswerText"></div></div>
+                        <div class="rv2-sec"><div class="rv-ans-h">記憶強度</div><div class="rv2-stars-row"><span id="rvStars"></span><span class="rv2-lvbadge" id="rvLv"></span></div></div>
+                    </div>
+                    <div class="rv2-ans-col">
+                        <div class="rv2-sec"><div class="rv-ans-h">例句</div><div class="rv-ans-b jp" id="rvSentence"></div><div class="rv2-ans-zh" id="rvZh"></div></div>
+                        <div class="rv2-sec"><div class="rv-ans-h">來源 / 分類</div><div class="rv2-src" id="rvSource"></div></div>
+                    </div>
+                </div>
+            </div>
+            <div class="rv2-moods" id="rvGrades" hidden>
+                <div class="rv2-mood-q">本次記憶效果如何？</div>
+                <div class="rv2-mood-row">
+                    <button type="button" class="rv2-mood m1" data-g="1" title="退回第一階，10 分鐘後再練"><span class="face">😣</span>完全沒記住</button>
+                    <button type="button" class="rv2-mood m2" data-g="2" title="維持階級，明天再見"><span class="face">🙁</span>有點模糊</button>
+                    <button type="button" class="rv2-mood m3" data-g="3" title="間隔拉一階"><span class="face">😐</span>一般</button>
+                    <button type="button" class="rv2-mood m4" data-g="4" title="間隔拉兩階"><span class="face">🙂</span>比較清楚</button>
+                    <button type="button" class="rv2-mood m5" data-g="5" title="間隔拉三階"><span class="face">😄</span>非常清楚</button>
+                    <button type="button" class="rv2-next" id="rvNext" hidden>下一詞 ›</button>
+                </div>
+                <div class="rv2-mood-hint">評分後自動排下次見面：完全沒記住 → 10 分鐘；有點模糊 → 明天；其他 → 間隔 1→3→7→15→30→60→120 天逐步拉長。快捷鍵 1～5 評分，Enter 下一詞。</div>
+            </div>
+        </div>
         <div id="vocabInline" class="vocab-inline" hidden>
             <div class="vi-head">
                 <svg class="vi-book-ico" viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M12 5.6C10.6 4.3 8.7 3.6 6.6 3.6c-1.4 0-2.7.3-3.9.9v13.9c1.2-.6 2.5-.9 3.9-.9 2.1 0 4 .7 5.4 2 1.4-1.3 3.3-2 5.4-2 1.4 0 2.7.3 3.9.9V4.5c-1.2-.6-2.5-.9-3.9-.9-2.1 0-4 .7-5.4 2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 5.6v13.9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
                 <div class="vi-title-wrap">
-                    <h2>全部词汇</h2>
-                    <span class="vi-count" id="vocabInlineCount">共 0 个词条 · 其中 0 个待复习</span>
+                    <h2>全部笔记</h2>
+                    <span class="vi-count" id="vocabInlineCount">共 0 条笔记 · 其中 0 个待复习</span>
                 </div>
                 <input type="search" class="vi-search" id="vocabInlineSearch" placeholder="搜索日语、中文或笔记..." />
-                <select class="vi-cat-sel" id="vocabInlineCat"></select>
             </div>
             <div class="vi-row2">
                 <div class="vocab-chips" id="vocabInlineChips"></div>
                 <div class="vi-row2-right">
-                    <label class="vocab-group-toggle"><input type="checkbox" id="vocabInlineGroup" /> 按文件分组</label>
+                    <select class="vi-cat-sel" id="vocabInlineCat"></select>
+                    <div class="vi-file-wrap" id="viFileWrap">
+                        <button type="button" class="vocab-group-toggle vi-file-btn" id="viFileBtn" aria-expanded="false">📁 全部文件 <span class="vi-file-caret">▾</span></button>
+                        <div class="vi-file-pick" id="viFilePick" hidden>
+                            <div class="vi-file-pick-h">选择要查看的文件（可多选）</div>
+                            <div class="vi-file-tools">
+                                <button type="button" id="viFileAll">全选</button>
+                                <button type="button" id="viFileClear">清除</button>
+                            </div>
+                            <div class="vi-file-list" id="viFileList"></div>
+                        </div>
+                    </div>
                     <select class="vocab-sort vi-sort" id="vocabInlineSort">
                         <option value="new">最近添加</option>
                         <option value="old">最早添加</option>
                         <option value="file">按来源文件</option>
                         <option value="due">按复习日期</option>
                     </select>
-                    <button type="button" id="vocabInlineExportBtn" class="vi-open-btn">📤 汇出生词本</button>
+                    <button type="button" id="vocabInlineExportBtn" class="vocab-chip vi-bulk-chip">📤 汇出笔记</button>
                 </div>
             </div>
+            <div class="vi-bulk" id="viBulkBar" hidden>
+                <span class="vi-bulk-info" id="viBulkInfo" hidden>已选 <b id="viBulkN">0</b> 条</span>
+                <button type="button" class="vi-bulk-all" id="viBulkAll" hidden>全选当前筛选</button>
+                <button type="button" class="vi-bulk-clear" id="viBulkClear" hidden>取消选择</button>
+                <button type="button" class="vi-bulk-del" id="viBulkDel" hidden>🗑 删除所选</button>
+            </div>
             <div id="vocabInlineList" class="vocab-list vi-list"></div>
-            <button type="button" class="vi-review-fab" id="viReviewFab">🎯 复习今日 (<span id="viReviewFabN">0</span>)</button>
         </div>
         <div id="reviewInline" class="review-inline" hidden>
             <!-- 視圖一：複習計劃（列表版面） -->
@@ -1717,76 +1693,9 @@
                     </div>
                 </aside>
             </div><!-- /#riPlanBody -->
-            <!-- 視圖二：複習會話（閃卡） -->
-            <div class="ri-body" id="riSessionBody" hidden>
-                <div class="ri-main">
-                    <button type="button" class="rp-back" id="rpBackBtn">← 返回复习计划</button>
-            <div class="rv2-prog-row"><span id="irProgress">第 1 / 1 詞</span><span id="irDoneLbl">今日已複習 0 詞</span></div>
-            <div class="rv2-track"><div class="rv2-fill" id="irFill"></div></div>
-            <div class="rv2-flash" id="irFlash">
-                <span class="rv2-badge">日語 → 中文</span>
-                <button type="button" class="rv2-speak" id="irSpeak" title="朗讀">🔊</button>
-                <button type="button" class="rv2-speak rv2-clip" id="irSpeakClip" title="播放收藏時從劇集擷取的原聲" hidden>▶ 原聲</button>
-                <div class="rv-word" id="irWord"></div>
-                <div class="rv2-reading" id="irReading"></div>
-                <div class="rv2-taphint" id="irTaphint">👀 點擊查看答案</div>
-            </div>
-            <div class="rv2-actions" id="irPreBtns">
-                <button type="button" class="rv2-btn ghost" id="irThink">🔄 再想想<br /><span>（排到最後再來一次）</span></button>
-                <button type="button" class="rv2-btn solid" id="irHint">👁 查看答案<br /><span>（顯示釋義）</span></button>
-            </div>
-            <div class="rv2-answer" id="irAnswer" hidden>
-                <div class="rv2-ans-head"><span class="rv2-ans-ok">✅ 答案已揭示</span><span class="rv2-ans-rec" id="irAnsRec">評分後加入複習記錄</span></div>
-                <div class="rv2-ans-grid">
-                    <div class="rv2-ans-col">
-                        <div class="rv2-sec"><div class="rv-ans-h">釋義 / 筆記</div><div class="rv2-ans-b" id="irAnswerText"></div></div>
-                        <div class="rv2-sec"><div class="rv-ans-h">記憶強度</div><div class="rv2-stars-row"><span id="irStars"></span><span class="rv2-lvbadge" id="irLv"></span></div></div>
-                    </div>
-                    <div class="rv2-ans-col">
-                        <div class="rv2-sec"><div class="rv-ans-h">例句</div><div class="rv2-ans-b jp" id="irSentence"></div><div class="rv2-ans-zh" id="irZh"></div></div>
-                        <div class="rv2-sec"><div class="rv-ans-h">來源 / 分類</div><div class="rv2-src" id="irSource"></div></div>
-                    </div>
-                </div>
-            </div>
-            <div class="rv2-moods" id="irGrades" hidden>
-                <div class="rv2-mood-q">本次記憶效果如何？</div>
-                <div class="rv2-mood-row">
-                    <button type="button" class="rv2-mood m1" data-g="1" title="退回第一階，10 分鐘後再練"><span class="face">😣</span>完全沒記住</button>
-                    <button type="button" class="rv2-mood m2" data-g="2" title="維持階級，明天再見"><span class="face">🙁</span>有點模糊</button>
-                    <button type="button" class="rv2-mood m3" data-g="3" title="間隔拉一階"><span class="face">😐</span>一般</button>
-                    <button type="button" class="rv2-mood m4" data-g="4" title="間隔拉兩階"><span class="face">🙂</span>比較清楚</button>
-                    <button type="button" class="rv2-mood m5" data-g="5" title="間隔拉三階"><span class="face">😄</span>非常清楚</button>
-                    <button type="button" class="rv2-next" id="irNext" hidden>下一詞 ›</button>
-                </div>
-                <div class="rv2-mood-hint">評分後自動排下次見面：完全沒記住 → 10 分鐘；有點模糊 → 明天；其他 → 間隔 1→3→7→15→30→60→120 天逐步拉長。快捷鍵 1～5 評分，Enter 下一詞。</div>
-            </div>
-                </div><!-- /.ri-main -->
-                <aside class="ri-side">
-                    <div class="rv2-card">
-                        <div class="rv2-card-h">今日複習進度</div>
-                        <div class="rv2-ring-row">
-                            <div class="rv2-ring"><svg viewBox="0 0 84 84" width="84" height="84"><circle class="ring-bg" cx="42" cy="42" r="36" /><circle class="ring-fg" id="irRing" cx="42" cy="42" r="36" /><text x="42" y="40" text-anchor="middle" class="ring-num" id="irRingNum">0/0</text><text x="42" y="56" text-anchor="middle" class="ring-lbl">已完成</text></svg></div>
-                            <div class="rv2-ring-stats">
-                                <div><i class="dot new"></i>新學詞彙 <b id="irStatNew">0</b></div>
-                                <div><i class="dot rev"></i>複習詞彙 <b id="irStatRev">0</b></div>
-                                <div><i class="dot left"></i>剩餘詞彙 <b id="irStatLeft">0</b></div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="rv2-card">
-                        <div class="rv2-card-h">記憶曲線</div>
-                        <svg id="riCurve" viewBox="0 0 220 100" width="100%" height="78" preserveAspectRatio="none"></svg>
-                        <div class="rv2-curve-cap">各間隔階段記住的詞數，記得越牢曲線越平緩 ♪</div>
-                    </div>
-                    <div class="rv2-card">
-                        <div class="rv2-card-h">複習模式</div>
-                        <label class="rv2-radio"><input type="radio" name="rvMode" value="smart" checked /><span>智能複習<i class="rv2-rec">推薦</i></span><small>根據遺忘曲線自動安排</small></label>
-                        <label class="rv2-radio"><input type="radio" name="rvMode" value="seq" /><span>順序複習</span><small>按加入時間排序</small></label>
-                        <label class="rv2-radio"><input type="radio" name="rvMode" value="cat" /><span>按分類複習</span><small>選擇特定分類來練</small></label>
-                    </div>
-                </aside>
-            </div><!-- /#riSessionBody -->
+            <!-- 舊 ir* 閃卡視圖（#riSessionBody）已移除；閃卡統一由 #vbSession 供應 -->
         </div>
+        </div><!-- /#vocabPage -->
     </main>
 
     <div id="authorModal" class="author-modal" hidden>
@@ -1803,134 +1712,38 @@
         </div>
     </div>
 
-        <div id="vocabBookPage" class="vocab-page" hidden>
-        <div class="vocab-page-head">
-            <button class="vocab-back" type="button" id="vocabBackBtn">← 返回字幕</button>
-            <h2>📒 生詞本</h2>
-            <span class="vocab-count" id="vocabCount"></span>
-            <button type="button" class="vb3-setbtn" id="vbSettingBtn" title="調整複習模式">⚙ 複習設置</button>
-        </div>
-        <div class="vb3-wrap">
-        <div class="vb3-body">
-            <!-- 左：功能導航欄 -->
-            <aside class="vb3-nav" id="vbNav">
-                <button type="button" data-vnav="home" class="on"><span class="ico">🏠</span>生詞本首頁</button>
-                <button type="button" data-vnav="due"><span class="ico">📅</span>今日複習<b class="vb3-navn" id="vbNavDueN">0</b></button>
-                <button type="button" data-vnav="cats"><span class="ico">🏷</span>分類管理</button>
-                <button type="button" data-vnav="export"><span class="ico">📤</span>匯出 PDF</button>
-                <button type="button" data-vnav="settings"><span class="ico">⚙</span>複習模式</button>
-                <div class="vb3-nav-foot">每天一點點，<br />日語更進一步～<span class="vb3-cat">🐱</span></div>
-            </aside>
-            <!-- 中：分頁＋複習會話／詞彙清單 -->
-            <main class="vb3-main">
-                <div class="rv2-tabs" id="vbTabs">
-                    <button type="button" data-rtab="due">今日複習 <b id="rvTabDueN">0</b></button>
-                    <button type="button" data-rtab="all" class="on">全部詞彙 <b id="rvTabAllN">0</b></button>
-                    <button type="button" data-rtab="cat">按分類</button>
-                </div>
-                <div class="rv2-catsel" id="rvCatSel" hidden></div>
-                <!-- 複習會話：嵌在頁面中央（不再用彈窗） -->
-                <div id="vbSession" hidden>
-                    <div class="rv2-prog-row"><span id="rvProgress">第 1 / 1 詞</span><span id="rvDoneLbl">今日已複習 0 詞</span></div>
-                    <div class="rv2-track"><div class="rv2-fill" id="rvFill"></div></div>
-                    <div class="rv2-flash" id="rvFlash">
-                        <span class="rv2-badge">日語 → 中文</span>
-                        <button type="button" class="rv2-speak" id="rvSpeak" title="朗讀">🔊</button>
-                        <button type="button" class="rv2-speak rv2-clip" id="rvSpeakClip" title="播放收藏時從劇集擷取的原聲" hidden>▶ 原聲</button>
-                        <div class="rv-word" id="rvWord"></div>
-                        <div class="rv2-reading" id="rvReading"></div>
-                        <div class="rv2-taphint" id="rvTaphint">👀 點擊查看答案</div>
-                    </div>
-                    <div class="rv2-actions" id="rvPreBtns">
-                        <button type="button" class="rv2-btn ghost" id="rvThink">🔄 再想想<br /><span>（排到最後再來一次）</span></button>
-                        <button type="button" class="rv2-btn solid" id="rvHint">👁 查看答案<br /><span>（顯示釋義）</span></button>
-                    </div>
-                    <div class="rv-answer" id="rvAnswer" hidden>
-                        <div class="rv2-ans-head"><span class="rv2-ans-ok">✅ 答案已揭示</span><span class="rv2-ans-rec" id="rvAnsRec">評分後加入複習記錄</span></div>
-                        <div class="rv2-ans-grid">
-                            <div class="rv2-ans-col">
-                                <div class="rv2-sec"><div class="rv-ans-h">釋義 / 筆記</div><div class="rv-ans-b" id="rvAnswerText"></div></div>
-                                <div class="rv2-sec"><div class="rv-ans-h">記憶強度</div><div class="rv2-stars-row"><span id="rvStars"></span><span class="rv2-lvbadge" id="rvLv"></span></div></div>
-                            </div>
-                            <div class="rv2-ans-col">
-                                <div class="rv2-sec"><div class="rv-ans-h">例句</div><div class="rv-ans-b jp" id="rvSentence"></div><div class="rv2-ans-zh" id="rvZh"></div></div>
-                                <div class="rv2-sec"><div class="rv-ans-h">來源 / 分類</div><div class="rv2-src" id="rvSource"></div></div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="rv2-moods" id="rvGrades" hidden>
-                        <div class="rv2-mood-q">本次記憶效果如何？</div>
-                        <div class="rv2-mood-row">
-                            <button type="button" class="rv2-mood m1" data-g="1" title="退回第一階，10 分鐘後再練"><span class="face">😣</span>完全沒記住</button>
-                            <button type="button" class="rv2-mood m2" data-g="2" title="維持階級，明天再見"><span class="face">🙁</span>有點模糊</button>
-                            <button type="button" class="rv2-mood m3" data-g="3" title="間隔拉一階"><span class="face">😐</span>一般</button>
-                            <button type="button" class="rv2-mood m4" data-g="4" title="間隔拉兩階"><span class="face">🙂</span>比較清楚</button>
-                            <button type="button" class="rv2-mood m5" data-g="5" title="間隔拉三階"><span class="face">😄</span>非常清楚</button>
-                            <button type="button" class="rv2-next" id="rvNext" hidden>下一詞 ›</button>
-                        </div>
-                        <div class="rv2-mood-hint">評分後自動排下次見面：完全沒記住 → 10 分鐘；有點模糊 → 明天；其他 → 間隔 1→3→7→15→30→60→120 天逐步拉長。快捷鍵 1～5 評分，Enter 下一詞。</div>
-                    </div>
-                </div>
-                <!-- 詞彙清單（全部詞彙分頁） -->
-                <div id="vbListView">
-                    <div class="vocab-toolbar">
-                        <input type="search" class="vocab-search" id="vocabSearch" placeholder="搜索笔记 / 单字 / 来源句…" />
-                        <select class="vocab-sort" id="vocabSort">
-                            <option value="new">最新更新</option>
-                            <option value="old">最早更新</option>
-                            <option value="file">按来源文件</option>
-                            <option value="due">按複習日期（快到期在前）</option>
-                        </select>
-                        <label class="vocab-group-toggle"><input type="checkbox" id="vocabGroup" /> 📁 按文件分组</label>
-                        <span class="vb-fs-box" title="調整單詞顯示大小">
-                            <span class="vb-fsval" id="vbFsVal">100%</span>
-                            <button type="button" class="vb-fsbtn" id="vbFsm" title="字體縮小">A－</button>
-                            <button type="button" class="vb-fsbtn" id="vbFsp" title="字體放大">A＋</button>
-                            <button type="button" class="vb-fsbtn" id="vbFsr" title="復原 100%">復原</button>
-                        </span>
-                        <button type="button" id="vocabReviewBtn" class="vocab-review-btn">▶ 開始複習</button>
-                        <button type="button" id="vocabManageBtn" class="vocab-manage-btn">🏷 管理分类</button>
-                        <button type="button" id="vocabPdfBtn" class="vocab-pdf-btn">📤 匯出</button>
-                    </div>
-                    <div class="vocab-chips" id="vocabChips"></div>
-                    <div class="vocab-cat-manager" id="vocabCatManager" hidden>
-                        <div class="vocab-cat-manager-head">分类管理</div>
-                        <div class="vocab-cat-list" id="vocabCatList"></div>
-                        <div class="vocab-cat-add">
-                            <input type="text" id="vocabCatInput" class="vocab-cat-input" placeholder="输入新分类，如 英语" />
-                            <button type="button" id="vocabCatAddBtn" class="vocab-cat-addbtn">新增</button>
-                        </div>
-                    </div>
-                    <div class="vb-all-head">📚 全部詞彙 <span class="vb-all-n" id="vbAllN"></span><span class="vb-all-hint">點卡片可翻面複習並評分 ♡</span></div>
-                    <div class="vocab-list" id="vocabBookList"></div>
-                </div>
-            </main>
-        </div>
-        </div>
-    </div>
-    <!-- 生词本匯出 PDF 弹窗 -->
+    <!-- 全屏生詞本頁 #vocabBookPage 已移除：詞彙功能統一由 #vocabPage 的四個 tab 供應 -->
+    <!-- 「📤 汇出笔记」弹窗：导出范围 + 复习卡／备份／还原 -->
     <div id="vocabPdfModal" class="vocab-pdf-modal" hidden>
         <div class="vocab-pdf-backdrop" data-vpdf-close></div>
         <div class="vocab-pdf-card">
-            <button class="dict-card-close" type="button" data-vpdf-close title="關閉">×</button>
-            <h3>📤 匯出生詞本</h3>
+            <button class="dict-card-close" type="button" data-vpdf-close title="关闭">×</button>
+            <h3>📤 汇出笔记</h3>
+            <div class="vpdf-sect">导出范围 · 复习卡与备份共用</div>
             <div class="vpdf-scope">
-                <label class="vpdf-radio"><input type="radio" name="vpdfScope" value="all" checked /> 全部生詞（<span id="vpdfAllN">0</span> 條）</label>
-                <label class="vpdf-radio"><input type="radio" name="vpdfScope" value="group" /> 自選分組（來源檔）</label>
-                <label class="vpdf-radio"><input type="radio" name="vpdfScope" value="cat" /> 自選分類</label>
+                <label class="vpdf-radio"><input type="radio" name="vpdfScope" value="all" checked /> 全部笔记（<span id="vpdfAllN">0</span> 条）</label>
+                <label class="vpdf-radio"><input type="radio" name="vpdfScope" value="group" /> 自选分组（来源档）</label>
+                <label class="vpdf-radio"><input type="radio" name="vpdfScope" value="cat" /> 自选分类</label>
             </div>
             <div class="vpdf-pick" id="vpdfPickGroup" hidden>
-                <div class="vpdf-pick-hint">勾選要匯出的來源檔：</div>
+                <div class="vpdf-pick-hint">勾选要导出的来源档：</div>
                 <div class="vpdf-list" id="vpdfGroupList"></div>
             </div>
             <div class="vpdf-pick" id="vpdfPickCat" hidden>
-                <div class="vpdf-pick-hint">勾選要匯出的分類：</div>
+                <div class="vpdf-pick-hint">勾选要导出的分类：</div>
                 <div class="vpdf-list" id="vpdfCatList2"></div>
             </div>
+            <div class="vpdf-current" id="vpdfDeckScope">范围：全部笔记</div>
+            <div class="vpdf-sect vpdf-sect-gap">选择汇出方式</div>
             <div class="vpdf-actions">
-                <button type="button" class="vpdf-cancel" data-vpdf-close>取消</button>
-                <button type="button" class="vpdf-go" id="vpdfGo">📄 匯出 PDF</button>
+                <button type="button" class="vpdf-more-btn" id="vpdfDeckBtn">🎧 导出复习卡</button>
+                <button type="button" class="vpdf-more-btn" id="vpdfBackupBtn" data-vpdf-close>💾 备份笔记</button>
+                <button type="button" class="vpdf-more-btn" id="vpdfRestoreBtn" data-vpdf-close>📥 还原备份</button>
             </div>
+            <div class="vpdf-foot">
+                <button type="button" class="vpdf-cancel" data-vpdf-close>关闭</button>
+            </div>
+            <input type="file" id="backupFileInput" accept=".json,application/json" hidden>
         </div>
     </div>
 
@@ -2668,13 +2481,10 @@
           AppState.noteCount = Object.values(AppState.notesData).filter(n => (n || '').trim()).length;
           const { noteCount, processedSubtitles } = AppState;
           
-          document.getElementById('exportDropdownContainer').style.display = processedSubtitles.length > 0 ? 'block' : 'none';
-          document.getElementById('exportPdfBtn').style.display = processedSubtitles.length > 0 ? 'block' : 'none';
-
+          // 頂部下拉菜單已移除；#exportPdfBtn／#exportPdfNotesBtn 改為隱藏觸發鈕，不需再控制顯示
           const hasNotes = noteCount > 0;
-          document.getElementById('exportPdfNotesBtn').style.display = hasNotes ? 'block' : 'none';
           if (hasNotes) showGlobalStatus(`目前共有 ${noteCount} 条笔记`);
-          // 大屏左欄「複習計劃」下的匯出按鈕組：有字幕或筆記時才顯示（小屏左欄隱藏，自動不見）
+          // 大屏左欄「导出」折叠下的匯出按鈕組：有字幕或筆記時才顯示（小屏左欄隱藏，自動不見）
           const msnExport = document.getElementById('msnExport');
           if (msnExport) msnExport.hidden = !(processedSubtitles.length > 0 || hasNotes);
           const navPdf = document.getElementById('navExportPdfBtn');
@@ -4263,12 +4073,12 @@
                     syncFavBtnByKey(key);
                     if (mode === 'note') {
                         showGlobalStatus(partial
-                            ? '📝 已筆記＋收藏（原聲只收到一半，約 ' + r.dur + ' 秒）— 設定「已收藏的句子」可按 ▶ 原聲'
-                            : '📝 已筆記＋收藏這句（含原聲 ' + r.dur + ' 秒）— 到設定「已收藏的句子」或生詞本按 ▶ 原聲 就能重聽', partial ? 3600 : 3200);
+                            ? '📝 已筆記＋收藏（原聲只收到一半，約 ' + r.dur + ' 秒）'
+                            : '📝 已筆記＋收藏這句（含原聲 ' + r.dur + ' 秒）', partial ? 3600 : 3200);
                     } else if (mode === 'auto') {
                         showGlobalStatus(partial
-                            ? '🎧 這句有筆記 → 原聲收到一半（約 ' + r.dur + ' 秒）— 設定「已收藏的句子」可按 ▶ 原聲'
-                            : '🎧 這句有筆記 → 原聲已自動收好（' + r.dur + ' 秒）— 設定「已收藏的句子」可按 ▶ 原聲重聽', partial ? 3600 : 3200);
+                            ? '🎧 這句有筆記 → 原聲收到一半（約 ' + r.dur + ' 秒）'
+                            : '🎧 這句有筆記 → 原聲已自動收好（' + r.dur + ' 秒）', partial ? 3600 : 3200);
                     } else {
                         showGlobalStatus(partial
                             ? '⭐ 已收藏這句（原聲只錄到一半，約 ' + r.dur + ' 秒）'
@@ -6104,8 +5914,8 @@
                 try { enforceFuriganaMediaGuard(false); } catch (e) { }
               }
               syncSwitches();   // 初始同步一次：大屏時開關已搬進左欄、抽屜不開，也要先反映真實狀態
-              function openSettings() { syncSwitches(); try { if (window.__sdFavRender) window.__sdFavRender(); } catch (e) { } drawer.classList.add('open'); backdrop.classList.add('show'); }
-              function closeSettings() { try { if (window.__sdFavStop) window.__sdFavStop(); } catch (e) { } drawer.classList.remove('open'); backdrop.classList.remove('show'); }
+              function openSettings() { syncSwitches(); drawer.classList.add('open'); backdrop.classList.add('show'); }
+              function closeSettings() { drawer.classList.remove('open'); backdrop.classList.remove('show'); }
               document.getElementById('settingsBtn').addEventListener('click', openSettings);
               document.getElementById('settingsCloseBtn').addEventListener('click', closeSettings);
               backdrop.addEventListener('click', closeSettings);
@@ -6133,14 +5943,12 @@
                 var act = b.getAttribute('data-msn');
                 setOn(act);
                 if (act === 'vocab') {
-                  // 大屏：左欄「全部词汇」→ 主頁右欄直接顯示「全部詞彙」內嵌視圖（不開全屏獨立頁）
-                  if (window.__vocabInline) window.__vocabInline.show();
-                } else if (act === 'review') {
-                  // 大屏：左欄複習計劃 → 主頁右欄直接顯示「今日複習」內嵌視圖（不開全屏生詞本頁）
-                  if (window.__reviewInline) window.__reviewInline.show();
-                  if (window.__msnReviewRender) window.__msnReviewRender();
+                  // 统一词汇页：「全部」清单；复习相关入口已停用（左栏不再放重复入口）
+                  if (window.__vocabPage) window.__vocabPage.open('all');
+                  else if (window.__vocabInline) window.__vocabInline.show();
                 } else {
                   // 切到其它分頁時，還原字幕視圖並收起內嵌視圖
+                  if (window.__vocabPage) window.__vocabPage.close();
                   if (window.__vocabInline) window.__vocabInline.hide();
                   if (window.__reviewInline) window.__reviewInline.hide();
                   if (act === 'home') {
@@ -6148,7 +5956,7 @@
                   }
                 }
               });
-              // 「其他」區：导出 / 帮助与反馈 展開收合
+              // 「其他」區：导出 展開收合
               var exT = document.getElementById('msnExportToggle'), ex = document.getElementById('msnExport');
               if (exT && ex) exT.addEventListener('click', function () {
                 ex.classList.toggle('open'); exT.classList.toggle('open', ex.classList.contains('open'));
@@ -6953,10 +6761,11 @@
               try { var fi = favSubInfo(index); if (fi && fi.key === key && fi.drama) nv.drama = fi.drama; } catch (e) { }
             }
             vocabMap[key] = nv;
+            invalidateSrsCache();
             persistVocabBookDebounced();
             if (becameFav) {
               // 第一次寫進筆記：提示已自動收藏；能擷取的瀏覽器順便說明「播到這句時會收原聲」
-              var _tip = '📝 已寫筆記 → 這句自動收藏到「已收藏的句子」';
+              var _tip = '📝 已寫筆記 → 這句自動收藏';
               _tip += (typeof ClipCap !== 'undefined' && ClipCap.supported)
                 ? '（播到這句時會順手把原聲收起來）'
                 : '（這個瀏覽器不支援擷取原聲，可用 🔊 朗讀）';
@@ -6972,6 +6781,7 @@
           const prev2 = vocabMap[key];
           if (prev2 && prev2.note && String(prev2.note).trim()) {
             delete vocabMap[key];
+            invalidateSrsCache();
             try { stopClipAudio(); } catch (e) { }
             try { clipDel(key); } catch (e) { }
             persistVocabBookDebounced();
@@ -6984,10 +6794,12 @@
           if (!en) return;
           en.category = (category || '').trim();
           en.updatedAt = new Date().toISOString();
+          invalidateSrsCache();
           persistVocabBookDebounced();
         }
         function deleteVocabEntry(key) {
           delete vocabMap[key];
+          invalidateSrsCache();
           try { clipDel(key); } catch (e) { }   // 收藏的原聲也一起清掉，不留下孤兒 Blob
           persistVocabBookDebounced();
           // 若目前字幕檔正是該筆記來源，同步清空對應列筆記顯示
@@ -7005,11 +6817,52 @@
           try { syncFavBtnByKey(key); } catch (e) { }
           scheduleSessionSave(false);
         }
+        // 批次刪除：一次清掉多條，避免逐條掃描字幕表、重算快取與重複寫入
+        function deleteVocabEntries(keys) {
+          var arr = (keys || []).filter(function (k) { return !!vocabMap[k]; });
+          if (!arr.length) return 0;
+          var set = {};
+          arr.forEach(function (k) {
+            delete vocabMap[k];
+            set[k] = 1;
+            try { clipDel(k); } catch (e) { }        // 原聲一併清掉，不留孤兒 Blob
+            try { syncFavBtnByKey(k); } catch (e) { }
+          });
+          invalidateSrsCache();
+          persistVocabBookDebounced();
+          // 若目前字幕檔正是來源，同步清空對應列筆記顯示（只掃一次）
+          var sf = currentSourceFileName();
+          AppState.processedSubtitles.forEach(function (sub, i) {
+            if (!set[noteKey(sf, sub.japanese || sub.originalText || '')]) return;
+            delete AppState.notesData[i];
+            var box = subtitlesContainer.querySelector('.note-box[data-index="' + i + '"]');
+            if (box) { box.value = ''; box.classList.remove('has-content'); }
+            var row = subtitlesContainer.querySelector('.row[data-index="' + i + '"] .subtitle');
+            if (row) row.classList.remove('has-written-note');
+          });
+          updateNoteCount();
+          scheduleSessionSave(false);
+          return arr.length;
+        }
 
         // ==================== 記憶曲線：間隔重複（SRS） ====================
         // 階級 0…7 對應下次複習間隔（天）：馬上 → 1 → 3 → 7 → 15 → 30 → 60 → 120
         const SRS_STEPS = [0, 1, 3, 7, 15, 30, 60, 120];
         const SRS_MIN = 10 * 60 * 1000;   // 忘掉之後，10 分鐘再練一次
+        // 到期數快取：詞多時「每 2 秒全表掃描」會變成常態卡頓，改為資料變動才重算
+        var _srsDueCache = { n: 0, at: 0, day: '' };
+        function invalidateSrsCache() {
+          _srsDueCache.at = 0;
+          try { if (typeof window.__rpCountsInvalidate === 'function') window.__rpCountsInvalidate(); } catch (e) { }
+        }
+        function srsDueCount() {
+          var day = new Date().toDateString(), now = Date.now();
+          if (_srsDueCache.at && _srsDueCache.day === day && now - _srsDueCache.at < 60000) return _srsDueCache.n;
+          var keys = Object.keys(vocabMap), n = 0;
+          for (var i = 0; i < keys.length; i++) { if (srsGet(vocabMap[keys[i]]).due <= now) n++; }
+          _srsDueCache = { n: n, at: now, day: day };
+          return n;
+        }
         function srsGet(en) {
           var s = (en && en.srs && typeof en.srs === 'object') ? en.srs : null;
           var lv = (s && typeof s.lv === 'number') ? Math.max(0, Math.min(Number(s.lv), SRS_STEPS.length - 1)) : 0;
@@ -7036,22 +6889,23 @@
           s.reps = (Number(s.reps) || 0) + 1;
           s.last = new Date(now).toISOString();
           en.updatedAt = new Date(now).toISOString();
+          invalidateSrsCache();
           persistVocabBookDebounced();
         }
-        // 今天到期（含已逾期）要複習的條目
+        // 今天到期（含已逾期）要複習的條目（不再順手 mutate 全表）
         function srsTodayList() {
           var now = Date.now();
           var arr = Object.keys(vocabMap).map(function (k) { return vocabMap[k]; });
-          arr.forEach(ensureSrs);
           return arr.filter(function (en) { return srsGet(en).due <= now; });
         }
-        // 大屏左欄徽章：复习计划＝今日待複習數（0 時隱藏）
+        // 舊「大屏左欄复习计划徽章」已隨入口移除；保留相容空函式（多處呼叫），待複習數目前不另顯示
         function updateMsnBadges() {
           var rv = document.getElementById('msnReviewBadge');
-          if (rv) { var d = srsTodayList().length; rv.textContent = d; rv.style.display = d > 0 ? 'flex' : 'none'; }
+          if (rv) { var d = srsDueCount(); rv.textContent = d; rv.style.display = d > 0 ? 'flex' : 'none'; }
         }
-        setInterval(updateMsnBadges, 2000);
+        setInterval(updateMsnBadges, 60000);
         setTimeout(updateMsnBadges, 600);
+        document.addEventListener('visibilitychange', function () { if (!document.hidden) updateMsnBadges(); });
         function srsDueText(en) {
           var s = srsGet(en);
           var d = Math.ceil((s.due - Date.now()) / (24 * 3600 * 1000));
@@ -7069,27 +6923,48 @@
 
         // ==================== 生词本：用户自定分类（持久化在本机） ====================
         const VOCAB_CATS_KEY = 'xiaoye_vocab_categories_v1';
+        const DEFAULT_CATS = ['文法', '日语', '英语'];          // 内建分类只留这三类，其余由使用者自行新增
+        const LEGACY_CAT_MAP = { '日語': '日语', '英語': '英语' };  // 舊版繁體內建分類 → 簡體
+        const LEGACY_EXTRA_CATS = ['片語', '單字'];             // 舊版內建、現已不提供的分類
+        const VOCAB_CATS_REMOVED_KEY = 'xiaoye_vocab_cats_removed_v1';  // 被使用者刪掉的內建分類，重載後不再加回
+        function loadRemovedCats() {
+          try { const a = JSON.parse(localStorage.getItem(VOCAB_CATS_REMOVED_KEY) || '[]'); return Array.isArray(a) ? a : []; }
+          catch (e) { return []; }
+        }
+        function saveRemovedCats(arr) {
+          try { localStorage.setItem(VOCAB_CATS_REMOVED_KEY, JSON.stringify(arr)); } catch (e) {}
+        }
         function loadVocabCategories() {
+          // 舊資料正規化：條目分類與清單一起轉成簡體，避免「清單簡體、條目繁體」篩不到
+          let catChanged = false;
+          Object.keys(vocabMap).forEach(k => {
+            const en = vocabMap[k];
+            if (en && LEGACY_CAT_MAP[en.category]) { en.category = LEGACY_CAT_MAP[en.category]; catChanged = true; }
+          });
+          const used = {};
+          Object.keys(vocabMap).forEach(k => { const c = vocabMap[k].category; if (c) used[c] = 1; });
+          let stored = null;
           try {
             const raw = localStorage.getItem(VOCAB_CATS_KEY);
-            if (raw) {
-              const arr = JSON.parse(raw);
-              if (Array.isArray(arr)) {
-                const set = {};
-                arr.forEach(c => { if (c && c.trim()) set[c.trim()] = 1; });
-                // 合并：若既有条目已用过某分类但不在列表里，也纳入（避免孤儿分类）
-                Object.keys(vocabMap).forEach(k => { const c = vocabMap[k].category; if (c) set[c] = 1; });
-                return Object.keys(set).sort((a, b) => a.localeCompare(b));
-              }
-            }
+            if (raw) { const arr = JSON.parse(raw); if (Array.isArray(arr)) stored = arr; }
           } catch (e) {}
-          // 首次使用：提供常用默认分类，并合并既有条目分类
-          const defaults = ['日語', '英語', '文法', '片語', '單字'];
           const set = {};
-          defaults.forEach(c => set[c] = 1);
-          Object.keys(vocabMap).forEach(k => { const c = vocabMap[k].category; if (c) set[c] = 1; });
+          if (stored) {
+            stored.forEach(c => {
+              if (!c || !c.trim()) return;
+              const old = c.trim(), n = LEGACY_CAT_MAP[old] || old;
+              // 舊版多餘的內建分類：沒有任何條目在用就移除；使用者自訂／實際在用的都保留
+              if (LEGACY_EXTRA_CATS.indexOf(old) >= 0 && !used[n] && !used[old]) return;
+              set[n] = 1;
+            });
+          }
+          const removed = loadRemovedCats();
+          DEFAULT_CATS.forEach(c => { if (removed.indexOf(c) < 0) set[c] = 1; });
+          // 既有條目已用過但不在清單裡的分類仍納入，避免孤兒分類
+          Object.keys(used).forEach(c => { set[LEGACY_CAT_MAP[c] || c] = 1; });
           const init = Object.keys(set).sort((a, b) => a.localeCompare(b));
           try { localStorage.setItem(VOCAB_CATS_KEY, JSON.stringify(init)); } catch (e) {}
+          if (catChanged) { try { persistVocabBookDebounced(); } catch (e) {} }
           return init;
         }
         let userCategories = loadVocabCategories();   // 用户定义的分类列表（含默认）
@@ -7110,6 +6985,8 @@
           userCategories.push(name);
           userCategories.sort((a, b) => a.localeCompare(b));
           persistVocabCategories();
+          // 重新加回曾被删除的内建分类时，清掉移除记录
+          if (DEFAULT_CATS.indexOf(name) >= 0) saveRemovedCats(loadRemovedCats().filter(c => c !== name));
           return true;
         }
         function removeUserCategory(name) {
@@ -7117,6 +6994,11 @@
           if (!name) return;
           userCategories = userCategories.filter(c => c !== name);
           persistVocabCategories();
+          // 内建分类也允许删除：记下来，避免下次载入又被 DEFAULT_CATS 加回
+          if (DEFAULT_CATS.indexOf(name) >= 0) {
+            const rm = loadRemovedCats();
+            if (rm.indexOf(name) < 0) { rm.push(name); saveRemovedCats(rm); }
+          }
           // 把使用此分类的条目改回「未分类」
           let changed = false;
           Object.keys(vocabMap).forEach(k => {
@@ -7657,9 +7539,7 @@
           if (e.persisted && isMobileView() && AppState.furiganaEnabled && !isAudioPlaying()) scheduleKuroRebuildMobile();
         });
 
-        const exportMenu = document.getElementById('exportMenu');
-        document.getElementById('mainExportBtn').addEventListener('click', e => { e.stopPropagation(); exportMenu.classList.toggle('show'); });
-        window.addEventListener('click', () => exportMenu.classList.remove('show'));
+        // 頂部下拉菜單／抽屜「汇出档案」已移除；左欄「导出」折叠的兩顆 PDF 轉發到隱藏觸發鈕，複習卡／備份在「汇出笔记」弹窗
 
         // ==================== 點擊字幕詞 → 修正讀音 UI ====================
         (function setupReadingEditor() {
@@ -8114,118 +7994,12 @@
           triggerPrint(`<!doctype html><html lang="zh"><head><meta charset="utf-8"><title>${escapeHtml(AppState.currentFileName)} - 全文讲义</title><style>@page{margin:20mm 15mm;}body{font-family:sans-serif; background:#fdfdfd; padding:20px;}.row-item{background:#fff; padding:16px 20px; margin-bottom:12px; border-radius:8px; page-break-inside:avoid; border:1px solid #f0f0f0;}.biling{display:flex; gap:24px; align-items:flex-start;}.jp{font-size:16px; font-weight:600; color:#2c3e50; line-height:1.9;}.zh{flex:1; width:50%; font-size:15px; color:#555; line-height:1.7;}.divi{flex:1; width:50%; padding-right:24px;}.full{width:100%;}.note-box{background:#fffaf0; border-left:4px solid #f39c12; padding:12px 16px; margin-top:12px;}.note-label{font-size:12px; font-weight:bold; color:#d35400; margin-bottom:6px;}.note-content{font-size:14px; white-space:pre-wrap;} rt{color:#7f8c8d; font-size:0.55em; padding-bottom:2px;} ruby{ruby-position:over; ruby-align:center;} body.hide-furigana rt{display:none !important;} @media print{body{background:#fff; padding:0;}.row-item{border:none; border-bottom:1px solid #eee; margin-bottom:15px; padding:15px 0; border-radius:0;}.note-box{-webkit-print-color-adjust:exact; print-color-adjust:exact; background:#fffaf0 !important; border-color:#f39c12 !important; padding:10px 14px;}}</style></head><body class="${AppState.furiganaEnabled ? '' : 'hide-furigana'}"><div style="text-align:center; margin-bottom:40px; padding-bottom:20px; border-bottom:1px solid #e0e0e0;"><h1 style="margin:0; font-size:26px;">${escapeHtml(getSafeFileName())}</h1></div>${items}</body></html>`);
         });
 
-        // 大屏左欄「複習計劃」下的匯出按鈕：直接觸發既有的匯出邏輯（不重複實作）
+        // 大屏左欄「导出」折叠下的匯出按鈕：直接觸發既有的匯出邏輯（不重複實作）
         (function wireNavExport() {
           const navPdf = document.getElementById('navExportPdfBtn');
           if (navPdf) navPdf.addEventListener('click', () => { const b = document.getElementById('exportPdfBtn'); if (b) b.click(); });
           const navNotes = document.getElementById('navExportPdfNotesBtn');
           if (navNotes) navNotes.addEventListener('click', () => { const b = document.getElementById('exportPdfNotesBtn'); if (b) b.click(); });
-        })();
-
-        // 小屏：把設定抽屜裡的「生词本／汇出档案」接到既有邏輯（右下角按鈕已隱藏，功能搬到設定）
-        (function wireSettingsDrawerActions() {
-          var drawer = document.getElementById('settingsDrawer');
-          var backdrop = document.getElementById('settingsBackdrop');
-          function closeDrawer() { try { if (window.__sdFavStop) window.__sdFavStop(); } catch (e) { } if (drawer) drawer.classList.remove('open'); if (backdrop) backdrop.classList.remove('show'); }
-          var vb = document.getElementById('sdVocabBookBtn');
-          if (vb) vb.addEventListener('click', function () { closeDrawer(); if (window.__vocabBookOpen) window.__vocabBookOpen(); });
-          var exTog = document.getElementById('sdExportToggle');
-          var exBox = document.getElementById('sdExport');
-          if (exTog && exBox) exTog.addEventListener('click', function () { exBox.classList.toggle('open'); exTog.classList.toggle('open'); });
-          var exPdf = document.getElementById('sdExportPdfBtn');
-          if (exPdf) exPdf.addEventListener('click', function () { closeDrawer(); var b = document.getElementById('exportPdfBtn'); if (b) b.click(); });
-          var exNotes = document.getElementById('sdExportPdfNotesBtn');
-          if (exNotes) exNotes.addEventListener('click', function () { closeDrawer(); var b = document.getElementById('exportPdfNotesBtn'); if (b) b.click(); });
-        })();
-
-        // ==================== 小屏設定抽屜：「已收藏的句子」（有筆記的句子自動收藏＋原聲，手機在設定裡就能看／重聽） ====================
-        (function setupSettingsFavorites() {
-          var btn = document.getElementById('sdFavToggle');
-          var box = document.getElementById('sdFavBox');
-          var list = document.getElementById('sdFavList');
-          var empty = document.getElementById('sdFavEmpty');
-          var countEl = document.getElementById('sdFavN');
-          if (!btn || !box || !list || !empty || !countEl) return;
-          function favEntries() {
-            var arr = [];
-            for (var k in vocabMap) {
-              if (Object.prototype.hasOwnProperty.call(vocabMap, k) && vocabMap[k] && vocabMap[k].fav) arr.push(vocabMap[k]);
-            }
-            arr.sort(function (a, b) { return String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')); });
-            return arr;
-          }
-          function itemHtml(en) {
-            var key = escapeHtml(en.key);
-            var jp = en.sentence || (en.note || '').split('\n')[0] || '';
-            var h = '<div class="sd-fav-item" data-favkey="' + key + '">';
-            h += '<div class="sd-fav-jp">' + escapeHtml(jp) + '</div>';
-            if (en.sentenceZh) h += '<div class="sd-fav-zh">' + escapeHtml(en.sentenceZh) + '</div>';
-            if (en.note && en.note.trim()) h += '<div class="sd-fav-note">📝 ' + escapeHtml(en.note.trim()).replace(/\n/g, '<br>') + '</div>';
-            var metaHtml = '';
-            if (en.drama) metaHtml += '<span class="sd-fav-meta-i">🎬 ' + escapeHtml(en.drama) + '</span>';
-            else if (en.sourceFile) metaHtml += '<span class="sd-fav-meta-i">📁 ' + escapeHtml(en.sourceFile) + '</span>';
-            if (en.time) metaHtml += '<span class="sd-fav-meta-i">⏱ ' + escapeHtml(en.time) + '</span>';
-            if (metaHtml) h += '<div class="sd-fav-meta">' + metaHtml + '</div>';
-            h += '<div class="sd-fav-acts">';
-            if (en.clip) h += '<button type="button" class="sd-fav-btn clip" data-sdfav-clip="' + key + '" title="播放收藏時從劇集擷取的原聲">▶ 原聲 ' + escapeHtml(String(en.clip.dur || '')) + 's</button>';
-            h += '<button type="button" class="sd-fav-btn" data-sdfav-speak="' + key + '" title="用系統語音朗讀這句">🔊 朗讀</button>';
-            h += '<button type="button" class="sd-fav-btn star" data-sdfav-unfav="' + key + '" title="' + (en.note && en.note.trim() ? '取消收藏這句（這句的筆記也會一起清掉）' : '取消收藏這句') + '">★ 取消收藏</button>';
-            h += '</div></div>';
-            return h;
-          }
-          function render() {
-            var arr = favEntries();
-            countEl.textContent = String(arr.length);
-            countEl.setAttribute('data-zero', arr.length ? '0' : '1');
-            if (!arr.length) {
-              list.hidden = true; list.innerHTML = '';
-              if (empty) empty.hidden = false;
-              return;
-            }
-            if (empty) empty.hidden = true;
-            list.hidden = false;
-            list.innerHTML = arr.map(itemHtml).join('');
-          }
-          btn.addEventListener('click', function () {
-            var open = box.classList.toggle('open');
-            btn.classList.toggle('open', open);
-            btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-            if (open) { render(); try { box.scrollIntoView({ block: 'nearest' }); } catch (e) { } }
-          });
-          list.addEventListener('click', function (e) {
-            var t = e.target.closest('button'); if (!t) return;
-            var k;
-            if ((k = t.getAttribute('data-sdfav-clip')) !== null) { playClip(k, t); return; }
-            if ((k = t.getAttribute('data-sdfav-speak')) !== null) {
-              var enS = vocabMap[k]; if (!enS) return;
-              var txt = enS.sentence || (enS.note || '').split('\n')[0] || ''; if (!txt) return;
-              var tmp = document.createElement('span'); tmp.setAttribute('data-text', txt); window.speakText(tmp);
-              return;
-            }
-            if ((k = t.getAttribute('data-sdfav-unfav')) !== null) {
-              var en = vocabMap[k]; if (!en || !en.fav) { render(); return; }
-              stopClipAudio();
-              var hadNote = !!(en.note && en.note.trim());
-              if (hadNote) {
-                // 有筆記＝靠筆記自動收藏的：取消收藏要連筆記一起清掉，不然下次寫筆記又會被自動收藏
-                deleteVocabEntry(k);   // 刪條目＋原聲，並清掉目前字幕列對應的筆記框
-                showGlobalStatus('已取消收藏這句（筆記也一起清除了）', 2000);
-              } else {
-                // 舊版 ☆ 留下、沒有筆記的收藏：只刪收藏與原聲
-                delete vocabMap[k];
-                try { clipDel(k); } catch (e2) { }
-                persistVocabBookDebounced();
-                try { updateNoteCount(); } catch (e3) { }
-                try { syncFavBtnByKey(k); } catch (e4) { }
-                showGlobalStatus('已取消收藏這句', 1600);
-              }
-              render();
-              return;
-            }
-          });
-          window.__sdFavRender = render;
-          window.__sdFavStop = function () { try { stopClipAudio(); } catch (e) { } };
-          render();   // 初始渲染一次（沒開抽屜時只更新數字）
         })();
 
         // ==================== 匯出複習卡（自包含 HTML）＋ 備份／還原 JSON（筆記＋原聲） ====================
@@ -8271,9 +8045,36 @@
             }, 30000);
           }
 
+          // 「汇出笔记」弹窗的导出范围：复习卡与备份共用同一组 radio／勾选清单
+          function vpdfScopeNow() {
+            var m = document.getElementById('vocabPdfModal');
+            return ((m && m.querySelector('input[name="vpdfScope"]:checked')) || {}).value || 'all';
+          }
+          function vpdfScopeEntries(pool, label) {
+            var sc = vpdfScopeNow();
+            var entries;
+            if (sc === 'group') {
+              var gl = document.getElementById('vpdfGroupList');
+              var files = gl ? Array.prototype.slice.call(gl.querySelectorAll('input:checked')).map(function (c) { return c.value; }) : [];
+              if (!files.length) { alert('请勾选至少一个来源档'); return null; }
+              entries = pool.filter(function (en) { return files.indexOf(en.sourceFile || '未知文件') >= 0; });
+            } else if (sc === 'cat') {
+              var cl = document.getElementById('vpdfCatList2');
+              var cats = cl ? Array.prototype.slice.call(cl.querySelectorAll('input:checked')).map(function (c) { return c.value; }) : [];
+              if (!cats.length) { alert('请勾选至少一个分类'); return null; }
+              entries = pool.filter(function (en) { return cats.indexOf(en.category || '') >= 0; });
+            } else entries = pool.slice();
+            if (!entries.length) { alert('这个范围内没有可导出的' + label); return null; }
+            entries.sort(function (a, b) { return String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')); });
+            return { entries: entries, sc: sc };
+          }
+          window.__vpdfScopeEntries = vpdfScopeEntries;
+          window.__vpdfScopeLabel = function (sc) { return sc === 'group' ? '自选分组' : (sc === 'cat' ? '自选分类' : '全部笔记'); };
+
           // 逐條讀出收藏句的原聲（IndexedDB clips）→ data URL（不一次全部塞進記憶體）
-          function collectDeckPack() {
-            var list = favEntries();
+          // list 由呼叫端給定（可為「自選分組／自選分類」篩過的收藏句），不給則全部收藏句
+          function collectDeckPack(list) {
+            list = Array.isArray(list) ? list : favEntries();
             var jobs = list.map(function (en) {
               if (!en.clip) return Promise.resolve(null);
               return clipGet(en.key).then(function (rec) {
@@ -8349,7 +8150,7 @@ li button{flex:none;padding:5px 10px;font-size:12px}
 </head>
 <body>
 <div class="wrap">
-  <header><h1>小葉複習卡</h1><span class="sub">__HEADSUB__</span></header>
+  <header><h1>复习卡</h1><span class="sub">__HEADSUB__</span></header>
   <div class="bar"><i id="bar"></i></div>
   <section class="card" id="cardBox">
     <div id="q">
@@ -8511,7 +8312,12 @@ li button{flex:none;padding:5px 10px;font-size:12px}
       var li = document.createElement('li');
       var t = document.createElement('div'); t.className = 't';
       var b = document.createElement('b'); b.textContent = c.jp; t.appendChild(b);
-      if (c.note && c.note.trim()) { var sp = document.createElement('span'); sp.textContent = c.note.trim().split(String.fromCharCode(10)).join(' '); t.appendChild(sp); }
+      if (c.note && c.note.trim()) {
+        c.note.trim().split(String.fromCharCode(10)).forEach(function(ln){
+          if (!ln.trim()) return;
+          var sp = document.createElement('span'); sp.textContent = ln; t.appendChild(sp);
+        });
+      }
       li.appendChild(t);
       if (c.audio) {
         var pb = document.createElement('button');
@@ -8567,8 +8373,9 @@ li button{flex:none;padding:5px 10px;font-size:12px}
               });
             }
             var now = new Date();
-            var title = '小葉複習卡 · ' + now.getFullYear() + '-' + pad2(now.getMonth() + 1) + '-' + pad2(now.getDate());
-            var headSub = cards.length + ' 句' + (pkg.audioCount ? ' · 原聲 ' + pkg.audioCount : '') + ' · 匯出 ' + now.toLocaleString('zh-Hant');
+            var scopeLabel = pkg.scopeLabel || '全部笔记';
+            var title = '复习卡';
+            var headSub = cards.length + ' 句 · ' + scopeLabel + (pkg.audioCount ? ' · 原声 ' + pkg.audioCount : '') + ' · 导出 ' + now.toLocaleString('zh-Hans');
             // JSON 內嵌到 <script>：把 < > & 與行分隔符轉義，避免筆記文字把 script 提前關掉
             var json = JSON.stringify({ v: 1, exportedAt: now.toISOString(), cards: cards })
               .replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026')
@@ -8579,26 +8386,30 @@ li button{flex:none;padding:5px 10px;font-size:12px}
               .split('__DECK_JSON__').join(json);
           }
 
-          function exportReviewDeck() {
+          // entries 可由弹窗的「自选分组／自选分类」传入；不传则维持原行为（全部收藏句）
+          function exportReviewDeck(entries, sc) {
             if (_exportBusy) return;
-            var list = favEntries();
-            if (!list.length) { showGlobalStatus('還沒有收藏的句子：先寫筆記（寫了會自動收藏）再匯出', 2800); return; }
+            var list = Array.isArray(entries) ? entries : favEntries();
+            if (!list.length) { showGlobalStatus('还没有收藏的句子：先写笔记（写了会自动收藏）再导出', 2800); return; }
+            var scopeLabel = window.__vpdfScopeLabel ? window.__vpdfScopeLabel(sc) : '全部笔记';
             _exportBusy = true;
-            showGlobalStatus('正在整理複習卡…', 8000);
-            collectDeckPack().then(function (pkg) {
+            showGlobalStatus('正在整理复习卡（' + scopeLabel + '）…', 8000);
+            return collectDeckPack(list).then(function (pkg) {
+              pkg.scopeLabel = scopeLabel;
               var est = fmtBytes(pkg.audioBytes * 1.37);
-              var ask = pkg.audioCount
-                ? ('複習卡：共 ' + pkg.total + ' 句，其中 ' + pkg.audioCount + ' 句含原聲（原聲約 ' + fmtBytes(pkg.audioBytes) + '，內嵌後檔案約 ' + est + '）。\n\n要匯出成一個可離線打開的 HTML 嗎？')
-                : ('複習卡：共 ' + pkg.total + ' 句，目前都沒有原聲（iPhone 擷取不到原聲）。\n\n仍要匯出文字版 HTML（可用系統語音朗讀）嗎？');
+              var ask = ('复习卡【' + scopeLabel + '】：共 ' + pkg.total + ' 句' +
+                (pkg.audioCount ? '，其中 ' + pkg.audioCount + ' 句含原声（原声约 ' + fmtBytes(pkg.audioBytes) + '，内嵌后文件约 ' + est + '）。\n\n要导出成一个可离线打开的 HTML 吗？'
+                               : '，目前都没有原声（iPhone 获取不到原声）。\n\n仍要导出文字版 HTML（可用系统语音朗读）吗？'));
               var yes = true;
               try { yes = window.confirm(ask); } catch (e) { yes = true; }
-              if (!yes) { showGlobalStatus('已取消匯出複習卡', 1800); return; }
+              if (!yes) { showGlobalStatus('已取消导出复习卡', 1800); return; }
               var html = buildDeckHtml(pkg);
               var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
               downloadBlob(blob, 'xiaoye-review-' + stamp() + '.html');
-              showGlobalStatus('🎧 複習卡已匯出：' + pkg.total + ' 句' + (pkg.audioCount ? '、含原聲 ' + pkg.audioCount + ' 句' : '、無原聲') + '，檔案約 ' + fmtBytes(blob.size), 3800);
+              showGlobalStatus('🎧 复习卡已导出：' + pkg.total + ' 句（' + scopeLabel + '）' + (pkg.audioCount ? '、含原声 ' + pkg.audioCount + ' 句' : '、无原声') + '，文件约 ' + fmtBytes(blob.size), 3800);
+              return { total: pkg.total, scope: scopeLabel, bytes: blob.size, html: html };
             }, function (e) {
-              showGlobalStatus('匯出複習卡失敗：' + (e && e.message ? e.message : e), 3200);
+              showGlobalStatus('导出复习卡失败：' + (e && e.message ? e.message : e), 3200);
             }).then(function () { _exportBusy = false; });
           }
 
@@ -8635,22 +8446,22 @@ li button{flex:none;padding:5px 10px;font-size:12px}
           function exportBackup() {
             if (_exportBusy) return;
             _exportBusy = true;
-            showGlobalStatus('正在整理備份…', 8000);
+            showGlobalStatus('正在整理备份…', 8000);
             collectBackup().then(function (b) {
               var payload = { app: 'xiaoye-subtitle-reader', kind: BACKUP_KIND, schemaVersion: BACKUP_VER, exportedAt: new Date().toISOString(), vocab: b.vocab, clips: b.clips };
               var blob = new Blob([JSON.stringify(payload)], { type: 'application/json;charset=utf-8' });
               downloadBlob(blob, 'xiaoye-backup-' + stamp() + '.json');
-              showGlobalStatus('💾 備份已匯出：' + b.vocab.length + ' 條筆記／詞彙、' + b.clipCount + ' 段原聲，檔案約 ' + fmtBytes(blob.size), 3800);
+              showGlobalStatus('💾 备份已导出：' + b.vocab.length + ' 条笔记、' + b.clipCount + ' 段原声，文件约 ' + fmtBytes(blob.size), 3800);
             }, function (e) {
-              showGlobalStatus('備份失敗：' + (e && e.message ? e.message : e), 3200);
+              showGlobalStatus('备份失败：' + (e && e.message ? e.message : e), 3200);
             }).then(function () { _exportBusy = false; });
           }
 
           // 還原備份：合併（新增缺少的條目；同一條目以 updatedAt 較新的為準，不覆蓋較新的），原聲按 key 寫回 IndexedDB
           function importBackupText(text) {
             var data;
-            try { data = JSON.parse(text); } catch (e) { throw new Error('不是有效的 JSON 檔'); }
-            if (!data || data.kind !== BACKUP_KIND || !Array.isArray(data.vocab)) throw new Error('這不是小葉的備份檔（缺少 kind/vocab）');
+            try { data = JSON.parse(text); } catch (e) { throw new Error('不是有效的 JSON 文件'); }
+            if (!data || data.kind !== BACKUP_KIND || !Array.isArray(data.vocab)) throw new Error('这不是小叶的备份文件（缺少 kind/vocab）');
             var added = 0, updated = 0, kept = 0;
             data.vocab.forEach(function (en) {
               if (!en || typeof en.key !== 'string' || !en.key) return;
@@ -8678,26 +8489,27 @@ li button{flex:none;padding:5px 10px;font-size:12px}
             });
             return Promise.all(jobs).then(function (res) {
               var clipOk = 0; for (var i = 0; i < res.length; i++) if (res[i]) clipOk++;
+              try { invalidateSrsCache(); } catch (e) { }
               try { persistVocabBook(); } catch (e) { }
               try { updateNoteCount(); } catch (e) { }
-              try { if (window.__sdFavRender) window.__sdFavRender(); } catch (e) { }
-              try {
-                var pg = document.getElementById('vocabBookPage');
-                if (pg && !pg.hidden && window.__vocabBookOpen) window.__vocabBookOpen();
-              } catch (e) { }
-              return '📥 已還原備份：詞彙／筆記新增 ' + added + ' 條、更新 ' + updated + ' 條、保留較新的 ' + kept + ' 條；原聲還原 ' + clipOk + '/' + clipQueued + ' 段';
+              try { if (window.__vocabPage) window.__vocabPage.refreshCounts(); } catch (e) { }
+              return '📥 已还原备份：笔记新增 ' + added + ' 条、更新 ' + updated + ' 条、保留较新的 ' + kept + ' 条；原声还原 ' + clipOk + '/' + clipQueued + ' 段';
             });
           }
 
           function on(el, ev, fn) { if (el) el.addEventListener(ev, fn); }
-          on(document.getElementById('sdExportDeckBtn'), 'click', exportReviewDeck);
-          on(document.getElementById('navExportDeckBtn'), 'click', exportReviewDeck);
-          on(document.getElementById('sdExportBackupBtn'), 'click', exportBackup);
-          on(document.getElementById('navExportBackupBtn'), 'click', exportBackup);
+          // 三颗功能统一由「笔记 → 汇出笔记」弹窗触发（抽屉「汇出档案」已收掉；左栏「导出」只放讲义 PDF）
           var fi = document.getElementById('backupFileInput');
           function pickBackup() { if (fi) { try { fi.value = ''; } catch (e) { } fi.click(); } }
-          on(document.getElementById('sdImportBackupBtn'), 'click', pickBackup);
-          on(document.getElementById('navImportBackupBtn'), 'click', pickBackup);
+          // 复习卡：按弹窗共用的「导出范围」筛选收藏句後再打包；校验不过时保留弹窗让用户改选
+          on(document.getElementById('vpdfDeckBtn'), 'click', function () {
+            var g = vpdfScopeEntries(favEntries(), '收藏句');
+            if (!g) return;
+            var m = document.getElementById('vocabPdfModal'); if (m) m.hidden = true;
+            exportReviewDeck(g.entries, g.sc);
+          });
+          on(document.getElementById('vpdfBackupBtn'), 'click', exportBackup);
+          on(document.getElementById('vpdfRestoreBtn'), 'click', pickBackup);
           on(fi, 'change', function () {
             var f = fi.files && fi.files[0]; if (!f) return;
             var fr = new FileReader();
@@ -8706,13 +8518,13 @@ li button{flex:none;padding:5px 10px;font-size:12px}
                 Promise.resolve(importBackupText(String(fr.result || ''))).then(function (msg) {
                   showGlobalStatus(msg, 4600);
                 }, function (e) {
-                  showGlobalStatus('還原失敗：' + (e && e.message ? e.message : e), 4000);
+                  showGlobalStatus('还原失败：' + (e && e.message ? e.message : e), 4000);
                 });
               } catch (e) {
-                showGlobalStatus('還原失敗：' + (e && e.message ? e.message : e), 4000);
+                showGlobalStatus('还原失败：' + (e && e.message ? e.message : e), 4000);
               }
             };
-            fr.onerror = function () { showGlobalStatus('還原失敗：讀不到檔案', 3600); };
+            fr.onerror = function () { showGlobalStatus('还原失败：读不到文件', 3600); };
             fr.readAsText(f);
           });
           window.__exportReviewDeck = exportReviewDeck;
@@ -8722,16 +8534,19 @@ li button{flex:none;padding:5px 10px;font-size:12px}
 
         // ==================== 生词本弹窗（查看 / 删除 / 跳转来源） ====================
         (function setupVocabBook() {
-          var page = document.getElementById('vocabBookPage');
+          // 全屏生詞本頁已刪除：專屬元素用「脫離文件且 hidden」的啞節點兜底，讓同一 IIFE 內的
+          // 詞彙頁路由／rv* 閃卡照常初始化；renderVocabBook 因 page.hidden 會直接跳過。
+          function vbStub(tag) { var el = document.createElement(tag || 'div'); el.hidden = true; return el; }
+          var page = document.getElementById('vocabBookPage') || vbStub();
           var btn = document.getElementById('vocabBookBtn');
-          var list = document.getElementById('vocabBookList');
-          var chips = document.getElementById('vocabChips');
-          var search = document.getElementById('vocabSearch');
-          var sortSel = document.getElementById('vocabSort');
-          var groupChk = document.getElementById('vocabGroup');
-          var countEl = document.getElementById('vocabCount');
-          var backBtn = document.getElementById('vocabBackBtn');
-          if (!page || !btn || !list || !chips || !search || !sortSel || !groupChk || !countEl || !backBtn) return;
+          var list = document.getElementById('vocabBookList') || vbStub();
+          var chips = document.getElementById('vocabChips') || vbStub();
+          var search = document.getElementById('vocabSearch') || vbStub('input');
+          var sortSel = document.getElementById('vocabSort') || vbStub('select');
+          var groupChk = document.getElementById('vocabGroup') || vbStub('input');
+          var countEl = document.getElementById('vocabCount') || vbStub('span');
+          var backBtn = document.getElementById('vocabBackBtn') || vbStub('button');
+          page.hidden = true;   // 確保永不對啞節點重建清單（保住上一輪 P0 的局部更新效能）
 
           var manageBtn = document.getElementById('vocabManageBtn');
           var catManager = document.getElementById('vocabCatManager');
@@ -8742,11 +8557,12 @@ li button{flex:none;padding:5px 10px;font-size:12px}
           var activeCat = '';   // '' = 全部, '__uncat' = 未分类, 否则 = 分类名称
           var srsOnly = false;  // 只顯示今天到期要複習的
 
-          function open() { page.hidden = false; renderVocabBook(); vbTab('all'); document.body.style.overflow = 'hidden'; try { search.focus(); } catch (e) {} }
-          function close() { page.hidden = true; document.body.style.overflow = ''; if (vi && !vi.hidden) renderInlineVocab(); }
-          window.__vocabBookOpen = open;  // 大屏左欄「生词本」入口
+          function open() { /* 全屏生詞本頁已移除，改由 __vocabPage.open('all') */ }
+          function close() { /* 相容別名，無副作用 */ }
+          window.__vocabBookOpen = open;   // 舊鉤子保留為空殼，避免殘留呼叫拋錯
+          window.__vocabBookClose = close;
 
-          btn.addEventListener('click', open);
+          if (btn) btn.addEventListener('click', function () { if (window.__vocabPage) window.__vocabPage.open('all'); });
           backBtn.addEventListener('click', close);
           // 複習模式開啟時，Esc 只關複習面板，不要連帶把生詞本一起關掉
           document.addEventListener('keydown', function (e) {
@@ -8811,25 +8627,27 @@ li button{flex:none;padding:5px 10px;font-size:12px}
             if (activeCat === '__uncat') arr = arr.filter(function (en) { return !en.category; });
             else if (activeCat) arr = arr.filter(function (en) { return en.category === activeCat; });
             var mode = sortSel.value;
+            var dueMap = (mode === 'due') ? new Map() : null;
+            if (dueMap) arr.forEach(function (en) { dueMap.set(en, srsGet(en).due); });
             arr.sort(function (a, b) {
               if (mode === 'old') return (a.updatedAt || '').localeCompare(b.updatedAt || '');
               if (mode === 'file') return (a.sourceFile || '').localeCompare(b.sourceFile || '') || (b.updatedAt || '').localeCompare(a.updatedAt || '');
-              if (mode === 'due') return srsGet(a).due - srsGet(b).due;
+              if (mode === 'due') return dueMap.get(a) - dueMap.get(b);
               return (b.updatedAt || '').localeCompare(a.updatedAt || '');
             });
             return arr;
           }
 
-          // 把 note 拆成「單詞」與「中文釋義」兩塊：第一非空行＝單詞（大），其餘＝釋義（另一行、另一顏色）
+          // 筆記每一行都是重點：等權並列，不再「第一非空行＝單詞、其餘＝釋義」
           function wordBlockHtml(note) {
             var lines = String(note == null ? '' : note).split('\n')
               .map(function (l) { return String(l); })
               .filter(function (l) { return l.trim() !== ''; });
             if (!lines.length) return '';
-            var word = lines.shift().trim();
-            var h = '<div class="vocab-word">' + escapeHtml(word) + '</div>';
-            if (lines.length) h += '<div class="vocab-gloss">' + lines.map(escapeHtml).join('<br>') + '</div>';
-            return '<div class="vocab-left">' + h + '</div>';
+            var h = lines.map(function (l, i) {
+              return '<div class="vocab-word"><span class="vocab-word-n">' + (i + 1) + '</span>' + escapeHtml(l.trim()) + '</div>';
+            }).join('');
+            return '<div class="vocab-left vocab-note-lines">' + h + '</div>';
           }
 
           function cardHtml(en) {
@@ -8852,24 +8670,10 @@ li button{flex:none;padding:5px 10px;font-size:12px}
               + '<button class="vocab-srsbtn ok" type="button" data-srsok="' + escapeHtml(key) + '" title="間隔拉長：' + (SRS_STEPS[Math.min(s.lv + 1, SRS_STEPS.length - 1)] || 120) + ' 天後再見">✓ 記住</button>'
               + '<button class="vocab-srsbtn" type="button" data-srsno="' + escapeHtml(key) + '" title="退回第一階，10 分鐘後再練">↺ 忘掉</button>'
               + '</div>';
-            var lv = Math.min(s.lv, 5), st = '';
-            for (var i = 0; i < 5; i++) st += '<span class="rv2-star' + (i < lv ? ' on' : '') + '">★</span>';
-            var flip = '<div class="vb-flip-ans">'
-              + '<div class="vb-ans-h">釋義 / 筆記</div>'
-              + '<div class="vb-ans-b">' + escapeHtml(en.note || '（沒有筆記）') + '</div>'
-              + '<div class="vb-ans-h" style="margin-top:8px;">記憶強度</div>'
-              + '<div class="rv2-stars-row"><span>' + st + '</span><span class="rv2-lvbadge">第 ' + (s.lv + 1) + ' 階</span></div>'
-              + '<div class="vb-flip-moods">'
-              + '<button type="button" class="vb-flip-mood" data-g="1"><span class="face">😣</span>完全沒記住</button>'
-              + '<button type="button" class="vb-flip-mood" data-g="2"><span class="face">🙁</span>有點模糊</button>'
-              + '<button type="button" class="vb-flip-mood" data-g="3"><span class="face">😐</span>一般</button>'
-              + '<button type="button" class="vb-flip-mood" data-g="4"><span class="face">🙂</span>比較清楚</button>'
-              + '<button type="button" class="vb-flip-mood" data-g="5"><span class="face">😄</span>非常清楚</button>'
-              + '</div></div>';
             return '<div class="vocab-item" data-key="' + escapeHtml(key) + '">'
               + wordBlockHtml(en.note)
               + '<div class="vocab-body">'
-              + sentence + zh + clipBtn + srsBar + flip
+              + sentence + zh + clipBtn + srsBar
               + '<div class="vocab-meta"><span class="vocab-file">' + (en.drama ? '🎬 ' + escapeHtml(en.drama) + ' · ' : '') + '📁 ' + escapeHtml(en.sourceFile || '未知文件') + time + '</span>'
               + '<span><select class="vocab-cat" data-catkey="' + escapeHtml(key) + '">' + opts + '</select>'
               + '<button class="vocab-del" type="button" data-del="' + escapeHtml(key) + '">删除</button></span></div>'
@@ -8877,8 +8681,9 @@ li button{flex:none;padding:5px 10px;font-size:12px}
               + '</div>';
           }
 
-          // —— 分頁渲染：先只畫第一批卡片，捲動接近底部再補下一批，避免一次重建上千張卡片 ——
-          // 同一篩選條件下重繪（評分/刪除/改分類）會保留已載入深度與捲動位置，卡片不跳動
+          // —— 分頁渲染：先只畫第一批卡片，捲動接近底部再補下一批 ——
+          // 同條件重繪改為「先 40 張 + 逐幀補回原本載入量」，不再一次重建上千張卡片；
+          // 單筆評分／改分類／刪除走 vbPatch 局部替換，完全不重繪整表。
           var VB_PAGE_SIZE = 40;
           function vbScroller(el) {
             var oy = getComputedStyle(el).overflowY;
@@ -8894,25 +8699,26 @@ li button{flex:none;padding:5px 10px;font-size:12px}
             var scroller = vbScroller(container);
             var prev = container.__vbPager;
             var keep = prev && prev.sig === sig && prev.pos > 0;
-            var first = keep ? Math.max(VB_PAGE_SIZE, Math.min(prev.pos, items.length)) : VB_PAGE_SIZE;
+            var target = keep ? Math.min(prev.pos, items.length) : VB_PAGE_SIZE;
             var savedTop = keep ? scroller.scrollTop : 0;
             vbResetPager(container);
-            var st = container.__vbPager = { sig: sig, pos: 0, io: null, sentinel: null };
-            function append(n) {
-              var end = Math.min(st.pos + n, items.length);
-              var html = [];
-              for (var i = st.pos; i < end; i++) html.push(buildHtml(items[i]));
-              st.pos = end;
-              if (st.io) { st.io.disconnect(); st.io = null; }
-              if (st.sentinel && st.sentinel.parentNode) st.sentinel.parentNode.removeChild(st.sentinel);
-              st.sentinel = null;
-              container.insertAdjacentHTML('beforeend', html.join(''));
-              if (st.pos >= items.length) return;
+            var st = container.__vbPager = {
+              sig: sig, pos: 0, io: null, sentinel: null,
+              items: items, buildHtml: buildHtml, container: container
+            };
+            function ensureSentinel() {
+              if (st.pos >= st.items.length) {
+                if (st.io) { st.io.disconnect(); st.io = null; }
+                if (st.sentinel && st.sentinel.parentNode) st.sentinel.parentNode.removeChild(st.sentinel);
+                st.sentinel = null;
+                return;
+              }
+              if (st.sentinel) return;
               var sen = document.createElement('div');
               sen.style.height = '1px';
               container.appendChild(sen);
               st.sentinel = sen;
-              if (typeof IntersectionObserver !== 'function') { append(items.length - st.pos); return; }
+              if (typeof IntersectionObserver !== 'function') { append(st.items.length - st.pos); return; }
               st.io = new IntersectionObserver(function (ents) {
                 for (var j = 0; j < ents.length; j++) {
                   if (ents[j].isIntersecting) { append(VB_PAGE_SIZE); break; }
@@ -8920,10 +8726,98 @@ li button{flex:none;padding:5px 10px;font-size:12px}
               }, { root: null, rootMargin: '800px 0px' });
               st.io.observe(sen);
             }
+            function append(n) {
+              var end = Math.min(st.pos + n, st.items.length);
+              var html = [];
+              for (var i = st.pos; i < end; i++) html.push(st.buildHtml(st.items[i]));
+              st.pos = end;
+              if (st.io) { st.io.disconnect(); st.io = null; }
+              if (st.sentinel && st.sentinel.parentNode) st.sentinel.parentNode.removeChild(st.sentinel);
+              st.sentinel = null;
+              if (html.length) container.insertAdjacentHTML('beforeend', html.join(''));
+              ensureSentinel();
+            }
             st.append = append;
+            st.ensureSentinel = ensureSentinel;
             container.innerHTML = '';
-            append(first);
+            append(Math.min(VB_PAGE_SIZE, items.length));
             scroller.scrollTop = savedTop;
+            if (target > st.pos) {
+              (function fill() {
+                if (container.__vbPager !== st || st.pos >= target) return;
+                st.append(Math.min(VB_PAGE_SIZE, target - st.pos));
+                if (typeof requestAnimationFrame === 'function') requestAnimationFrame(fill);
+                else setTimeout(fill, 16);
+              })();
+            }
+          }
+          // 單筆資料變動：只替換／移除那張卡，並同步 pager 的 items 與 pos
+          function vbPatch(container, key, mode) {
+            var st = container && container.__vbPager;
+            if (!st || !st.items || !st.buildHtml) return false;
+            var idx = -1;
+            for (var i = 0; i < st.items.length; i++) {
+              if (st.items[i] && st.items[i].en && st.items[i].en.key === key) { idx = i; break; }
+            }
+            if (idx < 0) return false;
+            var node = container.querySelector('[data-key="' + key + '"]');
+            if (mode === 'remove') {
+              st.items.splice(idx, 1);
+              if (idx < st.pos) st.pos--;
+              if (node && node.parentNode === container) node.parentNode.removeChild(node);
+              st.ensureSentinel();
+              return true;
+            }
+            var en = vocabMap[key];
+            if (!en) return vbPatch(container, key, 'remove');
+            st.items[idx] = { en: en, idx: st.items[idx].idx };
+            if (idx < st.pos && node && node.parentNode === container) {
+              var tmp = document.createElement('div');
+              tmp.innerHTML = st.buildHtml(st.items[idx]);
+              if (tmp.firstElementChild) node.parentNode.replaceChild(tmp.firstElementChild, node);
+            }
+            return true;
+          }
+          // 只更新計數／chips／徽章，不碰列表 DOM
+          function vbRefreshChrome() {
+            try { invalidateSrsCache(); } catch (e) { }
+            var all = Object.keys(vocabMap).map(function (k) { return vocabMap[k]; });
+            var dueN = all.filter(viIsDue).length;
+            var cnt = document.getElementById('vocabInlineCount');
+            if (cnt) cnt.textContent = '共 ' + all.length + ' 条笔记 · 其中 ' + dueN + ' 个待复习';
+            var fabN = document.getElementById('viReviewFabN'); if (fabN) fabN.textContent = dueN;
+            var fab = document.getElementById('viReviewFab'); if (fab) fab.style.display = dueN > 0 ? '' : 'none';
+            if (viChips) {
+              var masteredN = all.filter(viIsMastered).length;
+              viChips.innerHTML = [
+                '<button type="button" class="vocab-chip' + (viStatus === '' ? ' active' : '') + '" data-status="">全部 (' + all.length + ')</button>',
+                '<button type="button" class="vocab-chip' + (viStatus === 'due' ? ' active' : '') + '" data-status="due">待复习 (' + dueN + ')</button>',
+                '<button type="button" class="vocab-chip' + (viStatus === 'mastered' ? ' active' : '') + '" data-status="mastered">已掌握 (' + masteredN + ')</button>',
+                viBulkChipHtml()
+              ].join('');
+            }
+            try { viSyncBulkBar(); } catch (e) { }
+            try { viRenderFileOpts(); } catch (e) { }   // 資料變動時同步文件下拉的選項與勾選狀態
+            var fltN = getFiltered().length;
+            countEl.textContent = '共 ' + all.length + ' 条' + (fltN !== all.length ? '（筛选出 ' + fltN + ' 条）' : '');
+            var parts = ['<button type="button" class="vocab-chip' + (activeCat === '' ? ' active' : '') + '" data-cat="">全部</button>',
+                         '<button type="button" class="vocab-chip' + (srsOnly ? ' active' : '') + '" data-srs="1">⏰ 待複習 (' + dueN + ')</button>',
+                         '<button type="button" class="vocab-chip' + (activeCat === '__uncat' ? ' active' : '') + '" data-cat="__uncat">未分类</button>'];
+            userCategories.forEach(function (c) { parts.push('<button type="button" class="vocab-chip' + (activeCat === c ? ' active' : '') + '" data-cat="' + escapeHtml(c) + '">' + escapeHtml(c) + '</button>'); });
+            chips.innerHTML = parts.join('');
+            try { updateMsnBadges(); } catch (e) { }
+            try { if (typeof window.__rpRefresh === 'function') window.__rpRefresh(); } catch (e) { }
+          }
+          function vbAfterMutation(key, mode) {
+            var filtered = (viStatus !== '' || viActiveCat !== '' || srsOnly || activeCat !== '' || viFiles.size);
+            if (!filtered) {
+              var ok = vbPatch(list, key, mode) | vbPatch(viList, key, mode);
+              vbRefreshChrome();
+              if (ok) return;
+            }
+            // 篩選條件生效時（評分可能讓卡片進出「待複習／已掌握」），退回整表重繪，由新分頁邏輯逐幀補齊
+            if (vi && !vi.hidden) renderInlineVocab();
+            if (!page.hidden) renderVocabBook();
           }
 
           function renderVocabBook() {
@@ -8933,7 +8827,7 @@ li button{flex:none;padding:5px 10px;font-size:12px}
             countEl.textContent = '共 ' + total + ' 条' + (entries.length !== total ? '（筛选出 ' + entries.length + ' 条）' : '');
             // 分类 chips（显示用户自定分类，空分类也显示，方便直接筛选/指派）
             var cats = userCategories;
-            var dueN = srsTodayList().length;
+            var dueN = srsDueCount();
             var parts = ['<button type="button" class="vocab-chip' + (activeCat === '' ? ' active' : '') + '" data-cat="">全部</button>',
                          '<button type="button" class="vocab-chip' + (srsOnly ? ' active' : '') + '" data-srs="1">⏰ 待複習 (' + dueN + ')</button>'];
             parts.push('<button type="button" class="vocab-chip' + (activeCat === '__uncat' ? ' active' : '') + '" data-cat="__uncat">未分类</button>');
@@ -8942,7 +8836,7 @@ li button{flex:none;padding:5px 10px;font-size:12px}
             // 清單
             if (!entries.length) {
               vbResetPager(list);
-              list.innerHTML = '<div class="vocab-empty">没有符合条件的生词本内容。<br>在字幕的笔记框里写点东西就会自动加入；也可用上方「分类 / 搜索」来整理 ♡</div>';
+              list.innerHTML = '<div class="vocab-empty">没有符合条件的笔记内容。<br>在字幕的笔记框里写点东西就会自动加入；也可用上方「分类 / 搜索」来整理 ♡</div>';
               return;
             }
             var sig = [search.value, sortSel.value, groupChk.checked, activeCat, srsOnly].join('|');
@@ -8964,16 +8858,149 @@ li button{flex:none;padding:5px 10px;font-size:12px}
           var vi = document.getElementById('vocabInline');
           var viSearch = document.getElementById('vocabInlineSearch');
           var viSort = document.getElementById('vocabInlineSort');
-          var viGroup = document.getElementById('vocabInlineGroup');
+          var viFileWrap = document.getElementById('viFileWrap');
+          var viFileBtn = document.getElementById('viFileBtn');
+          var viFilePick = document.getElementById('viFilePick');
+          var viFileList = document.getElementById('viFileList');
+          var viFiles = new Set();   // 已選來源檔；空集合＝全部文件（不篩選、不分組）
           var viChips = document.getElementById('vocabInlineChips');
           var viCat = document.getElementById('vocabInlineCat');
           var viList = document.getElementById('vocabInlineList');
           var viOpen = document.getElementById('vocabInlineExportBtn');
           var viActiveCat = '';
-          var viStatus = '';          // ''=全部 | 'due'=待复习 | 'mastered'=已掌握 | '__uncat'=未分类
+          var viStatus = '';          // ''=全部 | 'due'=待复习 | 'mastered'=已掌握
+          var viBulkMode = false;     // 批量删除開關：關閉時卡片不顯示勾選框
+          var viSelected = new Set(); // 已勾選的筆記 key，跨分頁保留
           var VI_MASTERED_LV = 5;     // 第 6 階（30 天間隔）以上視為已掌握
-          function viIsDue(en) { return srsGet(en).due <= Date.now(); }
+          // 「批量删除」開關本身就是 chips 行「已掌握」後面的一颗 chip（随 chips 一起重建）
+          function viBulkChipHtml() {
+            return '<button type="button" class="vocab-chip vi-bulk-chip' + (viBulkMode ? ' on' : '') + '" id="viBulkToggle" data-bulk="1">'
+              + (viBulkMode ? '退出批量删除' : '批量删除') + '</button>';
+          }
+          function viSyncBulkBar() {
+            var n = viSelected.size;
+            var bn = document.getElementById('viBulkN'); if (bn) bn.textContent = String(n);
+            var bar = document.getElementById('viBulkBar'); if (bar) bar.hidden = !viBulkMode;
+            ['viBulkInfo', 'viBulkAll', 'viBulkClear', 'viBulkDel'].forEach(function (id) {
+              var el = document.getElementById(id); if (el) el.hidden = !viBulkMode;
+            });
+            var del = document.getElementById('viBulkDel'); if (del) del.disabled = n === 0;
+            var tog = document.getElementById('viBulkToggle');
+            if (tog) { tog.textContent = viBulkMode ? '退出批量删除' : '批量删除'; tog.classList.toggle('on', viBulkMode); }
+          }
+          // ===== 文件下拉：取代原「按文件分组」勾选框，可勾選一個或多個來源檔 =====
+          // 語義：空集合＝全部文件（不篩選、不分組）；有勾選＝只顯示這些檔案的筆記，並按檔案分組顯示。
+          function viFileNames() {
+            var m = new Map();
+            Object.keys(vocabMap).forEach(function (k) {
+              var f = vocabMap[k].sourceFile || '未知文件';
+              m.set(f, (m.get(f) || 0) + 1);
+            });
+            return Array.from(m.keys()).sort(function (a, b) { return a.localeCompare(b); })
+              .map(function (f) { return { name: f, n: m.get(f) }; });
+          }
+          function viSyncFileBtn() {
+            if (!viFileBtn) return;
+            var n = viFiles.size;
+            viFileBtn.innerHTML = (n ? '📁 已选 ' + n + ' 个文件' : '📁 全部文件') + ' <span class="vi-file-caret">▾</span>';
+          }
+          function viRenderFileOpts() {
+            if (!viFileList) return;
+            var names = viFileNames(), valid = new Set(names.map(function (x) { return x.name; }));
+            Array.from(viFiles).forEach(function (f) { if (!valid.has(f)) viFiles.delete(f); });
+            viFileList.innerHTML = names.length
+              ? names.map(function (x) {
+                  return '<label class="vi-file-opt"><input type="checkbox" value="' + escapeHtml(x.name) + '"' + (viFiles.has(x.name) ? ' checked' : '') + ' />'
+                    + '<span>' + escapeHtml(x.name) + '</span><span class="n">(' + x.n + ')</span></label>';
+                }).join('')
+              : '<div class="vi-file-empty">还没有来源文件</div>';
+            viSyncFileBtn();
+          }
+          function viSetFilePick(open) {
+            if (!viFilePick) return;
+            if (open) viRenderFileOpts();
+            viFilePick.hidden = !open;
+            if (viFileBtn) viFileBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+          }
+          // 「↺ 忘掉」→ 立即回到「待复习」；「✓ 记住」→ 直接进入「已掌握」。
+          // 只作用於右欄筆記卡片，不动 srsGrade／翻面评分／复习计划的阶梯逻辑。
+          function viSetSrs(key, lv, dueMs) {
+            var en = vocabMap[key]; if (!en) return;
+            var s = ensureSrs(en);
+            var now = Date.now();
+            s.lv = lv;
+            s.due = new Date(dueMs).toISOString();
+            s.reps = (Number(s.reps) || 0) + 1;
+            s.last = new Date(now).toISOString();
+            en.updatedAt = new Date(now).toISOString();
+            invalidateSrsCache();
+            persistVocabBookDebounced();
+          }
+          // 單筆／批量都先詢問，顯示條數與首條摘要
+          function viConfirmDelete(keys) {
+            var lines = [];
+            if (keys.length === 1) {
+              var en = vocabMap[keys[0]];
+              var first = en ? String(en.note || en.sentence || '').split('\n')
+                .map(function (s) { return s.trim(); }).filter(Boolean)[0] : '';
+              if (first && first.length > 36) first = first.slice(0, 36) + '…';
+              lines.push('确定删除这条笔记吗？');
+              if (first) lines.push('「' + first + '」');
+            } else {
+              lines.push('确定删除选中的 ' + keys.length + ' 条笔记吗？');
+            }
+            lines.push('删除后无法恢复，收藏的原声也会一并清除。');
+            var yes = true;
+            try { yes = window.confirm(lines.join('\n')); } catch (e) { yes = true; }
+            return yes;
+          }
+          function viPromptNewCategory() {
+            var name = prompt('请输入新分类名称：');
+            return (name && name.trim()) ? name.trim() : '';
+          }
+          function viAddCategory() {
+            var name = viPromptNewCategory();
+            if (!name) return;
+            if (!addUserCategory(name)) { showGlobalStatus('分类「' + name + '」已存在', 2400); return; }
+            showGlobalStatus('＋ 已新增分类「' + name + '」', 2600);
+            renderInlineVocab();                      // 重建「全部分类」下拉與卡片內的分類下拉
+            try { vbRefreshChrome(); } catch (e) { }
+          }
+          // 「全部分类 → 🗑 删除分类…」：先问要删哪个，再明确确认一次
+          function viDelCategory() {
+            var cats = userCategories.slice();
+            if (!cats.length) { showGlobalStatus('目前没有可删除的分类', 2400); return; }
+            var name = prompt('请输入要删除的分类名称：\n当前分类：' + cats.join('、'));
+            if (!name || !name.trim()) return;
+            var n = name.trim();
+            if (cats.indexOf(n) < 0) { showGlobalStatus('找不到分类「' + n + '」', 2600); return; }
+            var usedN = 0;
+            Object.keys(vocabMap).forEach(function (k) { if (vocabMap[k].category === n) usedN++; });
+            var msg = '确定删除分类「' + n + '」吗？\n'
+              + (usedN ? '有 ' + usedN + ' 条笔记使用此分类，会改回「未分类」，笔记本身不会删除。' : '目前没有笔记使用此分类。');
+            var yes = true;
+            try { yes = window.confirm(msg); } catch (e) { yes = true; }
+            if (!yes) return;
+            removeUserCategory(n);
+            if (viActiveCat === n) viActiveCat = '';
+            renderInlineVocab();
+            try { vbRefreshChrome(); } catch (e) { }
+            showGlobalStatus('🗑 已删除分类「' + n + '」' + (usedN ? '，' + usedN + ' 条笔记改为未分类' : ''), 3000);
+          }
+          function viBulkDelete() {
+            var keys = Array.from(viSelected);
+            if (!keys.length) { showGlobalStatus('请先勾选要删除的笔记', 2200); return; }
+            if (!viConfirmDelete(keys)) return;
+            var n = deleteVocabEntries(keys);
+            keys.forEach(function (k) { viSelected.delete(k); });
+            renderInlineVocab();
+            try { vbRefreshChrome(); } catch (e) { }
+            viSyncBulkBar();
+            showGlobalStatus('🗑 已删除 ' + n + ' 条笔记', 2600);
+          }
           function viIsMastered(en) { return srsGet(en).lv >= VI_MASTERED_LV; }
+          // 待复习与已掌握互斥：已掌握的条目不再混进「待复习」，两类各自独立
+          function viIsDue(en) { return !viIsMastered(en) && srsGet(en).due <= Date.now(); }
 
           function getInlineFiltered() {
             var q = (viSearch.value || '').trim().toLowerCase();
@@ -8985,13 +9012,15 @@ li button{flex:none;padding:5px 10px;font-size:12px}
             }
             if (viStatus === 'due') arr = arr.filter(viIsDue);
             else if (viStatus === 'mastered') arr = arr.filter(viIsMastered);
-            else if (viStatus === '__uncat') arr = arr.filter(function (en) { return !en.category; });
             if (viActiveCat) arr = arr.filter(function (en) { return en.category === viActiveCat; });
+            if (viFiles.size) arr = arr.filter(function (en) { return viFiles.has(en.sourceFile || '未知文件'); });
             var mode = viSort.value;
+            var dueMap = (mode === 'due') ? new Map() : null;
+            if (dueMap) arr.forEach(function (en) { dueMap.set(en, srsGet(en).due); });
             arr.sort(function (a, b) {
               if (mode === 'old') return (a.updatedAt || '').localeCompare(b.updatedAt || '');
               if (mode === 'file') return (a.sourceFile || '').localeCompare(b.sourceFile || '') || (b.updatedAt || '').localeCompare(a.updatedAt || '');
-              if (mode === 'due') return srsGet(a).due - srsGet(b).due;
+              if (mode === 'due') return dueMap.get(a) - dueMap.get(b);
               return (b.updatedAt || '').localeCompare(a.updatedAt || '');
             });
             return arr;
@@ -9000,53 +9029,48 @@ li button{flex:none;padding:5px 10px;font-size:12px}
           // 設計圖版面卡片：#序號＋分類標籤／狀態 chip／分類下拉／刪除、日文詞＋🔊、中文、來源＋時間碼、右下動作鈕、翻面筆記
           function inlineCardHtml(en, idx) {
             var key = en.key;
-            var s = srsGet(en);
-            var dueNow = s.due <= Date.now();
-            var mastered = s.lv >= VI_MASTERED_LV;
+            var mastered = viIsMastered(en);
+            var dueNow = viIsDue(en);
             var cls = mastered ? 'st-mastered' : (dueNow ? 'st-due' : '');
             var statusChip = mastered
               ? '<span class="vi-status s-done">✓ 已掌握</span>'
               : (dueNow ? '<span class="vi-status s-due">⊕ 今日待复习</span>'
                         : '<span class="vi-status s-wait">⊖ 待复习</span>');
+            // 筆記每一行都是重點：不再把第一行放大成「單詞」、其餘縮成灰色釋義。
+            // 每一非空行獨立成一條等權筆記行，附序號與單行朗讀。
             var lines = String(en.note == null ? '' : en.note).split('\n').map(String)
               .filter(function (l) { return l.trim() !== ''; });
-            var word = lines.length ? lines.shift().trim() : '';
-            var gloss = lines.length ? '<div class="vi-gloss">' + lines.map(escapeHtml).join('<br>') + '</div>' : '';
+            var notesHtml = lines.length
+              ? '<div class="vi-notes">' + lines.map(function (l, i) {
+                  var t = l.trim();
+                  return '<div class="vi-note-line">'
+                    +   '<span class="vi-note-n">' + (i + 1) + '</span>'
+                    +   '<span class="vi-note-text">' + escapeHtml(t) + '</span>'
+                    +   '<button class="vi-note-speak" type="button" data-speak="' + escapeHtml(t) + '" title="朗读这一行">🔊</button>'
+                    + '</div>';
+                }).join('') + '</div>'
+              : '';
             var tag = en.category ? '<span class="vi-tag">' + escapeHtml(en.category) + '</span>' : '';
             var opts = '<option value="">（未分类）</option>';
             userCategories.forEach(function (c) {
               opts += '<option value="' + escapeHtml(c) + '"' + (en.category === c ? ' selected' : '') + '>' + escapeHtml(c) + '</option>';
             });
             opts += '<option value="__new">＋ 新增分类…</option>';
-            var lv = Math.min(s.lv, 5), st = '';
-            for (var i = 0; i < 5; i++) st += '<span class="rv2-star' + (i < lv ? ' on' : '') + '">★</span>';
-            var flip = '<div class="vb-flip-ans">'
-              + '<div class="vb-ans-h">釋義 / 筆記</div>'
-              + '<div class="vb-ans-b">' + escapeHtml(en.note || '（沒有筆記）') + '</div>'
-              + '<div class="vb-ans-h" style="margin-top:8px;">記憶強度</div>'
-              + '<div class="rv2-stars-row"><span>' + st + '</span><span class="rv2-lvbadge">第 ' + (s.lv + 1) + ' 階</span></div>'
-              + '<div class="vb-flip-moods">'
-              + '<button type="button" class="vb-flip-mood" data-g="1"><span class="face">😣</span>完全沒記住</button>'
-              + '<button type="button" class="vb-flip-mood" data-g="2"><span class="face">🙁</span>有點模糊</button>'
-              + '<button type="button" class="vb-flip-mood" data-g="3"><span class="face">😐</span>一般</button>'
-              + '<button type="button" class="vb-flip-mood" data-g="4"><span class="face">🙂</span>比較清楚</button>'
-              + '<button type="button" class="vb-flip-mood" data-g="5"><span class="face">😄</span>非常清楚</button>'
-              + '</div></div>';
-            return '<div class="vi-card ' + cls + '" data-key="' + escapeHtml(key) + '">'
+            return '<div class="vi-card ' + (viBulkMode && viSelected.has(key) ? 'vi-selected ' : '') + cls + '" data-key="' + escapeHtml(key) + '">'
               + '<div class="vi-card-head">'
+              +   (viBulkMode ? '<input type="checkbox" class="vi-check" data-check="' + escapeHtml(key) + '"' + (viSelected.has(key) ? ' checked' : '') + ' title="选择这条笔记" />' : '')
               +   '<span class="vi-idx">#' + (idx + 1) + '</span>' + tag
               +   '<span style="flex:1"></span>'
               +   statusChip
               +   '<select class="vocab-cat" data-catkey="' + escapeHtml(key) + '">' + opts + '</select>'
               +   '<button class="vi-del" type="button" data-del="' + escapeHtml(key) + '" title="删除">🗑</button>'
               + '</div>'
-              + '<div class="vi-word-row">'
-              +   '<span class="vi-word">' + escapeHtml(word) + '</span>'
-              +   '<button class="vi-speak" type="button" data-speak="' + escapeHtml(word) + '" title="朗读">🔊</button>'
-              + '</div>'
-              + gloss
-              + (en.sentence ? '<div class="vi-jp">' + escapeHtml(en.sentence) + '</div>' : '')
-              + (en.sentenceZh ? '<div class="vi-zh">' + escapeHtml(en.sentenceZh) + '</div>' : '')
+              + notesHtml
+              + ((en.sentence || en.sentenceZh) ? '<div class="vi-src">'
+              +   '<span class="vi-src-tag">原句</span>'
+              +   (en.sentence ? '<div class="vi-jp">' + escapeHtml(en.sentence) + '</div>' : '')
+              +   (en.sentenceZh ? '<div class="vi-zh">' + escapeHtml(en.sentenceZh) + '</div>' : '')
+              + '</div>' : '')
               + (en.clip ? '<button class="vi-clip" type="button" data-clip="' + escapeHtml(key) + '" title="播放收藏時從劇集擷取的原聲">▶ 原聲 ' + escapeHtml(String(en.clip.dur || '')) + 's</button>' : '')
               + '<div class="vi-card-meta">'
               +   (en.drama ? '<span>🎬 ' + escapeHtml(en.drama) + '</span>' : '')
@@ -9054,11 +9078,9 @@ li button{flex:none;padding:5px 10px;font-size:12px}
               +   (en.time ? '<span>⏱ ' + escapeHtml(en.time) + '</span>' : '')
               + '</div>'
               + '<div class="vi-card-actions">'
-              +   '<button class="vi-srs" type="button" data-srsno="' + escapeHtml(key) + '" title="退回第一階，10 分鐘後再練">↺ 忘掉</button>'
-              +   '<button class="vi-srs" type="button" data-srsok="' + escapeHtml(key) + '" title="間隔拉長">✓ 记住</button>'
-              +   '<button class="vi-ans-btn" type="button" data-flip="1">查看答案</button>'
+              +   '<button class="vi-srs" type="button" data-srsno="' + escapeHtml(key) + '" title="放回「待复习」，可立即再练">↺ 忘掉</button>'
+              +   '<button class="vi-srs" type="button" data-srsok="' + escapeHtml(key) + '" title="标为「已掌握」，30 天后再复习">✓ 记住</button>'
               + '</div>'
-              + flip
               + '</div>';
           }
 
@@ -9066,11 +9088,10 @@ li button{flex:none;padding:5px 10px;font-size:12px}
             if (!vi || !viList) return;
             if (vi.hidden) return;   // 隱藏時不重建，show() 會重新渲染
             var all = Object.keys(vocabMap).map(function (k) { return vocabMap[k]; });
-            var dueN = (typeof srsTodayList === 'function') ? srsTodayList().length : 0;
+            var dueN = all.filter(viIsDue).length;
             var masteredN = all.filter(viIsMastered).length;
-            var uncatN = all.filter(function (en) { return !en.category; }).length;
             var cnt = document.getElementById('vocabInlineCount');
-            if (cnt) cnt.textContent = '共 ' + all.length + ' 个词条 · 其中 ' + dueN + ' 个待复习';
+            if (cnt) cnt.textContent = '共 ' + all.length + ' 条笔记 · 其中 ' + dueN + ' 个待复习';
             var fabN = document.getElementById('viReviewFabN');
             if (fabN) fabN.textContent = dueN;
             var fab = document.getElementById('viReviewFab');
@@ -9078,6 +9099,8 @@ li button{flex:none;padding:5px 10px;font-size:12px}
             if (viCat) {
               var copts = '<option value="">全部分类</option>';
               userCategories.forEach(function (c) { copts += '<option value="' + escapeHtml(c) + '"' + (viActiveCat === c ? ' selected' : '') + '>' + escapeHtml(c) + '</option>'; });
+              copts += '<option value="__new">＋ 新增分类…</option>';
+              copts += '<option value="__del">🗑 删除分类…</option>';
               viCat.innerHTML = copts;
             }
             if (viChips) {
@@ -9085,19 +9108,20 @@ li button{flex:none;padding:5px 10px;font-size:12px}
                 '<button type="button" class="vocab-chip' + (viStatus === '' ? ' active' : '') + '" data-status="">全部 (' + all.length + ')</button>',
                 '<button type="button" class="vocab-chip' + (viStatus === 'due' ? ' active' : '') + '" data-status="due">待复习 (' + dueN + ')</button>',
                 '<button type="button" class="vocab-chip' + (viStatus === 'mastered' ? ' active' : '') + '" data-status="mastered">已掌握 (' + masteredN + ')</button>',
-                '<button type="button" class="vocab-chip' + (viStatus === '__uncat' ? ' active' : '') + '" data-status="__uncat">未分类 (' + uncatN + ')</button>'
+                viBulkChipHtml()
               ];
               viChips.innerHTML = parts.join('');
             }
+            try { viSyncBulkBar(); } catch (e) { }
             var entries = getInlineFiltered();
             if (!entries.length) {
               vbResetPager(viList);
-              viList.innerHTML = '<div class="vocab-empty">没有符合条件的生词本内容。<br>在字幕的笔记框里写点东西就会自动加入；也可用上方「分类 / 搜索」来整理 ♡</div>';
+              viList.innerHTML = '<div class="vocab-empty">没有符合条件的笔记内容。<br>在字幕的笔记框里写点东西就会自动加入；也可用上方「分类 / 搜索」来整理 ♡</div>';
               return;
             }
-            var sig = [viSearch.value, viSort.value, viGroup.checked, viStatus, viActiveCat].join('|');
+            var sig = [viSearch.value, viSort.value, JSON.stringify(Array.from(viFiles).sort()), viStatus, viActiveCat].join('|');
             var items = [];
-            if (viGroup.checked) {
+            if (viFiles.size) {
               var idxOf = new Map();
               entries.forEach(function (en, i) { idxOf.set(en, i); });
               var groups = {};
@@ -9114,42 +9138,107 @@ li button{flex:none;padding:5px 10px;font-size:12px}
 
           if (viList) {
             viList.addEventListener('click', function (e) {
+              if (e.target.closest('[data-check]')) { e.stopPropagation(); return; }  // 勾選框不觸發翻卡
               var srsOk = e.target.getAttribute('data-srsok');
               var srsNo = e.target.getAttribute('data-srsno');
-              if (srsOk) { srsGrade(srsOk, 2); renderInlineVocab(); renderVocabBook(); return; }
-              if (srsNo) { srsGrade(srsNo, 0); renderInlineVocab(); renderVocabBook(); return; }
+              // 「✓ 记住」→ 已掌握；「↺ 忘掉」→ 待复习（两类互斥，评分后卡片会进出对应筛选）
+              if (srsOk) { viSetSrs(srsOk, VI_MASTERED_LV, Date.now() + SRS_STEPS[VI_MASTERED_LV] * 864e5); vbAfterMutation(srsOk, 'update'); return; }
+              if (srsNo) { viSetSrs(srsNo, 0, Date.now()); vbAfterMutation(srsNo, 'update'); return; }
               var delKey = e.target.getAttribute('data-del');
-              if (delKey) { deleteVocabEntry(delKey); renderInlineVocab(); renderVocabBook(); return; }
+              if (delKey) {
+                if (!viConfirmDelete([delKey])) return;
+                deleteVocabEntry(delKey);
+                viSelected.delete(delKey);
+                vbAfterMutation(delKey, 'remove');
+                viSyncBulkBar();
+                showGlobalStatus('🗑 已删除 1 条笔记', 2200);
+                return;
+              }
               var clipBtn = e.target.closest('[data-clip]');
               if (clipBtn) { e.stopPropagation(); playClip(clipBtn.getAttribute('data-clip'), clipBtn); return; }
               var sp = e.target.closest('[data-speak]');
               if (sp) { var tmp = document.createElement('span'); tmp.setAttribute('data-text', sp.getAttribute('data-speak')); window.speakText(tmp); return; }
-              var item = e.target.closest('.vi-card');
-              if (!item) return;
-              if (e.target.closest('[data-flip]')) { item.classList.toggle('flipped'); return; }
-              var mood = e.target.closest('.vb-flip-mood');
-              if (mood) { srsGrade(item.getAttribute('data-key'), parseInt(mood.getAttribute('data-g'), 10) - 1); renderInlineVocab(); renderVocabBook(); return; }
-              if (e.target.closest('.vocab-cat, .vi-card-meta')) return;
-              item.classList.toggle('flipped');
             });
             viList.addEventListener('change', function (e) {
+              var cb = e.target.closest('.vi-check');
+              if (cb) {
+                var ck = cb.getAttribute('data-check');
+                if (cb.checked) viSelected.add(ck); else viSelected.delete(ck);
+                var card = cb.closest('.vi-card'); if (card) card.classList.toggle('vi-selected', cb.checked);
+                viSyncBulkBar();
+                return;
+              }
               var sel = e.target.closest('.vocab-cat');
               if (!sel) return;
               var key = sel.getAttribute('data-catkey');
               var val = sel.value;
               if (val === '__new') {
-                var name = prompt('请输入新分类名称：');
-                if (name && name.trim()) { addUserCategory(name.trim()); setVocabCategory(key, name.trim()); }
+                var name = viPromptNewCategory();
+                if (name) {
+                  addUserCategory(name);
+                  setVocabCategory(key, name);
+                  renderInlineVocab();
+                  try { vbRefreshChrome(); } catch (e2) { }
+                  showGlobalStatus('＋ 已新增分类「' + name + '」并指派给这条笔记', 2600);
+                } else {
+                  var cur = vocabMap[key]; sel.value = cur ? (cur.category || '') : '';
+                }
+                return;
               } else { setVocabCategory(key, val); }
-              renderInlineVocab(); renderVocabBook();
+              vbAfterMutation(key, 'update');
             });
           }
           var viSearchTimer = 0;
           if (viSearch) viSearch.addEventListener('input', function () { clearTimeout(viSearchTimer); viSearchTimer = setTimeout(renderInlineVocab, 200); });
           if (viSort) viSort.addEventListener('change', renderInlineVocab);
-          if (viGroup) viGroup.addEventListener('change', renderInlineVocab);
-          if (viCat) viCat.addEventListener('change', function () { viActiveCat = viCat.value; renderInlineVocab(); });
+          // 文件下拉：點開／勾選（可多選）／全選／清除／點外面關閉
+          if (viFileBtn) viFileBtn.addEventListener('click', function (e) {
+            e.stopPropagation(); viSetFilePick(viFilePick.hidden);
+          });
+          if (viFilePick) viFilePick.addEventListener('click', function (e) { e.stopPropagation(); });
+          if (viFileList) viFileList.addEventListener('change', function (e) {
+            var cb = e.target.closest('.vi-file-opt input'); if (!cb) return;
+            if (cb.checked) viFiles.add(cb.value); else viFiles.delete(cb.value);
+            viSyncFileBtn(); renderInlineVocab();
+          });
+          var viFileAllBtn = document.getElementById('viFileAll');
+          if (viFileAllBtn) viFileAllBtn.addEventListener('click', function () {
+            viFileNames().forEach(function (x) { viFiles.add(x.name); });
+            viRenderFileOpts(); renderInlineVocab();
+          });
+          var viFileClearBtn = document.getElementById('viFileClear');
+          if (viFileClearBtn) viFileClearBtn.addEventListener('click', function () {
+            viFiles.clear(); viRenderFileOpts(); renderInlineVocab();
+          });
+          document.addEventListener('click', function (e) {
+            if (viFilePick && !viFilePick.hidden && viFileWrap && !viFileWrap.contains(e.target)) viSetFilePick(false);
+          });
+          if (viCat) viCat.addEventListener('change', function () {
+            if (viCat.value === '__new') { viCat.value = viActiveCat; viAddCategory(); return; }
+            if (viCat.value === '__del') { viCat.value = viActiveCat; viDelCategory(); return; }
+            viActiveCat = viCat.value; renderInlineVocab();
+          });
+          var viBulkAll = document.getElementById('viBulkAll');
+          if (viBulkAll) viBulkAll.addEventListener('click', function () {
+            getInlineFiltered().forEach(function (en) { viSelected.add(en.key); });
+            renderInlineVocab(); viSyncBulkBar();
+          });
+          var viBulkClear = document.getElementById('viBulkClear');
+          if (viBulkClear) viBulkClear.addEventListener('click', function () {
+            viSelected.clear(); renderInlineVocab(); viSyncBulkBar();
+          });
+          var viBulkDel = document.getElementById('viBulkDel');
+          if (viBulkDel) viBulkDel.addEventListener('click', viBulkDelete);
+          viSyncBulkBar();
           if (viChips) viChips.addEventListener('click', function (e) {
+            // 「批量删除」chip 随 chips 重建，故用事件委派而非直接绑定
+            if (e.target.closest('[data-bulk]')) {
+              viBulkMode = !viBulkMode;
+              if (!viBulkMode) viSelected.clear();
+              renderInlineVocab();
+              viSyncBulkBar();
+              return;
+            }
             var chip = e.target.closest('[data-status]');
             if (!chip) return;
             var st = chip.getAttribute('data-status');
@@ -9157,18 +9246,14 @@ li button{flex:none;padding:5px 10px;font-size:12px}
             renderInlineVocab();
           });
           if (viOpen) viOpen.addEventListener('click', function () { if (typeof vpdfOpen === 'function') vpdfOpen(); });
-          var viFab = document.getElementById('viReviewFab');
-          if (viFab) viFab.addEventListener('click', function () {
-            var btn = document.querySelector('#mainSideNav [data-msn="review"]');
-            if (btn) btn.click();
-          });
+          // 舊「複習今日」浮動按鈕已移除；複習功能目前停用
 
-          // 對外開關，供左欄導航呼叫
+          // 對外開關，供詞彙頁路由層呼叫
           window.__vocabInline = {
             show: function () {
               if (!vi) return;
               close();   // 確保完整生詞本頁已關閉
-              if (window.__reviewInline) window.__reviewInline.hide();   // 避免複習計劃視圖殘留、疊在全部词汇下方
+              if (window.__reviewInline) window.__reviewInline.hide();   // 避免複習計劃視圖殘留、疊在全部笔记下方
               var sub = document.getElementById('subtitles');
               var es = document.getElementById('emptyState');
               var ss = document.getElementById('scrollSentinel');
@@ -9194,134 +9279,31 @@ li button{flex:none;padding:5px 10px;font-size:12px}
             }
           };
 
-          // ============ 主頁右欄內嵌：今日複習（不開全屏生詞本頁） ============
-          (function setupInlineReview() {
+          // ============ 單一詞彙頁「複習計劃」視圖（列表＋統計＋週曆＋側欄） ============
+          (function setupReviewPlan() {
             var ri = document.getElementById('reviewInline');
             if (!ri) return;
-            var queue = [], pos = 0, graded = false;
             function irE(id) { return document.getElementById(id); }
-            function irTodayDone() { return rvTodayDone(); }
-            function irBuildQueue() { return rvSortArr(srsTodayList()); }
-            function irUpdateRing() {
-              var total = queue.length, done = Math.min(pos, total);
-              var C = 2 * Math.PI * 36, fg = irE('irRing');
-              if (fg) { fg.style.strokeDasharray = C; fg.style.strokeDashoffset = C * (total ? (1 - done / total) : 1); }
-              var num = irE('irRingNum'); if (num) num.textContent = done + '/' + total;
-              var prog = irE('irProgress');
-              if (prog) prog.textContent = total ? ('第 ' + Math.min(pos + 1, total) + ' / ' + total + ' 詞') : '今天沒有要複習的詞';
-              var fill = irE('irFill'); if (fill) fill.style.width = (total ? Math.round(done / total * 100) : 0) + '%';
-              var dl = irE('irDoneLbl'); if (dl) dl.textContent = '今日已複習 ' + irTodayDone() + ' 詞';
-              var nw = 0, rev = 0;
-              queue.forEach(function (en) { if (srsGet(en).reps > 0) rev++; else nw++; });
-              var e1 = irE('irStatNew'), e2 = irE('irStatRev'), e3 = irE('irStatLeft');
-              if (e1) e1.textContent = nw;
-              if (e2) e2.textContent = rev;
-              if (e3) e3.textContent = Math.max(0, total - done);
-            }
-            function irShowCard() {
-              var en = queue[pos];
-              if (!en) { irFinish(); return; }
-              var s = srsGet(en);
-              var noteLines = (en.note || '').split('\n');
-              irE('irWord').textContent = noteLines[0] || en.sentence || '（這條沒有內容）';
-              var rd = noteLines.slice(1).join(' ').trim();
-              irE('irReading').textContent = rd; irE('irReading').hidden = !rd;
-              irE('irSentence').textContent = en.sentence || '（沒有來源句）';
-              irE('irZh').textContent = en.sentenceZh || '';
-              irE('irAnswerText').textContent = en.note || '';
-              var src = [];
-              if (en.sourceFile) src.push(escapeHtml(en.sourceFile));
-              if (en.time) src.push(escapeHtml(en.time));
-              if (en.category) src.push('🏷 ' + escapeHtml(en.category));
-              irE('irSource').innerHTML = src.join(' · ') || '—';
-              var lv = Math.min(s.lv, 5), st = '';
-              for (var i = 0; i < 5; i++) st += '<span class="rv2-star' + (i < lv ? ' on' : '') + '">★</span>';
-              irE('irStars').innerHTML = st;
-              irE('irLv').textContent = '第 ' + (s.lv + 1) + ' 階';
-              var irc = irE('irSpeakClip');
-              if (irc) { if (en.clip) { irc.hidden = false; irc.textContent = '▶ 原聲 ' + (en.clip.dur || '') + 's'; } else { irc.hidden = true; } }
-              irE('irTaphint').textContent = '👀 點擊查看答案';
-              irE('irPreBtns').hidden = false;
-              irE('irHint').hidden = false;
-              irE('irAnswer').hidden = true;
-              irE('irGrades').hidden = true;
-              graded = false;
-              var rec0 = irE('irAnsRec'); if (rec0) rec0.textContent = '評分後加入複習記錄';
-              var nx0 = irE('irNext'); if (nx0) nx0.hidden = true;
-              var mg0 = irE('irGrades');
-              if (mg0) Array.prototype.forEach.call(mg0.querySelectorAll('.rv2-mood'), function (b) { b.classList.remove('picked'); });
-              irUpdateRing();
-            }
-            function irReveal() {
-              if (pos >= queue.length) return;
-              if (!irE('irAnswer').hidden) return;
-              irE('irTaphint').textContent = '☝ 想好了嗎？選一個下面的記憶效果';
-              irE('irAnswer').hidden = false;
-              irE('irGrades').hidden = false;
-              irE('irPreBtns').hidden = true;
-            }
-            function irGrade(g) {
-              var en = queue[pos];
-              if (!en) return;
-              srsGrade(en.key, g);
-              pos++;
-              irShowCard();
-            }
-            function irThink() {
-              if (pos >= queue.length) return;
-              queue.push(queue[pos]);   // 不評分，排到佇列最後再想一次
-              pos++;
-              irShowCard();
-            }
-            function irNext() {
-              var en = queue[pos];
-              if (!en) { irShowCard(); return; }
-              pos++;
-              irShowCard();
-            }
-            function irFinish(empty) {
-              irE('irWord').textContent = empty ? '😌 今天沒有要複習的詞' : '🎉 複習完成！';
-              irE('irReading').hidden = true;
-              var irc1 = irE('irSpeakClip'); if (irc1) irc1.hidden = true;
-              irE('irSentence').textContent = '';
-              irE('irZh').textContent = '';
-              irE('irTaphint').textContent = empty ? '去字幕頁的筆記框存幾個詞，或點「全部詞彙」回顧一下吧 ♡' : '休息一下，下次再來見面吧 ♡';
-              irE('irPreBtns').hidden = true;
-              irE('irHint').hidden = true;
-              irE('irAnswer').hidden = true;
-              irE('irGrades').hidden = true;
-              graded = false;
-              var nx1 = irE('irNext'); if (nx1) nx1.hidden = true;
-              var rec1 = irE('irAnsRec'); if (rec1) rec1.textContent = '評分後加入複習記錄';
-              irUpdateRing();
-            }
             function syncRiMode() {
               var c = ri.querySelector('input[name="rvMode"][value="' + rvOrder + '"]');
               if (c) c.checked = true;
             }
-            function irStartWith(arr) {
-              if (sessBody) sessBody.hidden = false;
-              if (planBody) planBody.hidden = true;
-              syncRiMode();
-              queue = rvSortArr(arr.slice()); pos = 0; graded = false;
-              if (!queue.length) { irFinish(true); return; }
-              irShowCard();
-            }
-            function irStart() {
-              if (!rvAllArr().length) { showGlobalStatus('生詞本還是空的，先在字幕的筆記框寫點東西吧 ♡', 2800); return; }
-              irStartWith(irBuildQueue());
-            }
-
             // ===== 複習計劃視圖（列表＋統計＋週曆＋側欄） =====
-            var planBody = irE('riPlanBody'), sessBody = irE('riSessionBody');
+            var planBody = irE('riPlanBody');
             var rpListArr = [], rpFilter = 'all', rpSort = 'due';
             var RP_TIPS = ['建议每天复习 3~5 次，每次 10~15 分钟，效果更佳 ♪', '记不住的词选「完全没记住」，10 分钟后会马上再练一次', '复习时先自己想答案，再点「查看答案」，记忆会更深', '新词当天复习印象最深，别攒到周末哦 ♡'];
             function rpDayStart(ms) { var x = new Date(ms); x.setHours(0, 0, 0, 0); return x.getTime(); }
             function rpIsToday(ms) { var t = rpDayStart(Date.now()); return ms >= t && ms < t + 864e5; }
+            var _rpCountsCache = null;
+            window.__rpCountsInvalidate = function () { _rpCountsCache = null; };
             function rpCounts() {
-              var all = rvAllArr(), now = Date.now(), due = 0, done = 0, mas = 0;
+              var now = Date.now();
+              if (_rpCountsCache && now - _rpCountsCache.at < 60000) return _rpCountsCache.c;
+              var all = rvAllArr(), due = 0, done = 0, mas = 0;
               all.forEach(function (en) { var s = srsGet(en); if (s.due <= now) due++; if (s.last && rpIsToday(new Date(s.last).getTime())) done++; if (s.lv >= 5) mas++; });
-              return { all: all.length, due: due, done: done, mastered: mas };
+              var c = { all: all.length, due: due, done: done, mastered: mas };
+              _rpCountsCache = { at: now, c: c };
+              return c;
             }
             function rpStatusOf(en) {
               var s = srsGet(en);
@@ -9332,11 +9314,17 @@ li button{flex:none;padding:5px 10px;font-size:12px}
             function rpWeekData() {
               var dow = (new Date().getDay() + 6) % 7, t0 = rpDayStart(Date.now()), mon = t0 - dow * 864e5;
               var labels = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'], out = [];
+              var counts = [0, 0, 0, 0, 0, 0, 0];
+              // 一次遍歷算完七天（原本七天各掃一次全表）
+              rvAllArr().forEach(function (w) {
+                var d = srsGet(w).due;
+                if (d < t0) { counts[dow]++; return; }        // 逾期算到今天
+                var idx = Math.floor((d - mon) / 864e5);
+                if (idx >= 0 && idx < 7) counts[idx]++;
+              });
               for (var i = 0; i < 7; i++) {
-                var st = mon + i * 864e5, ed = st + 864e5, c = 0;
-                rvAllArr().forEach(function (w) { var d = srsGet(w).due; if (i === dow ? d < ed : (d >= st && d < ed)) c++; });
-                var dt = new Date(st);
-                out.push({ label: labels[i], ch: labels[i].charAt(1), date: (dt.getMonth() + 1) + '/' + dt.getDate(), n: c, today: i === dow, past: i < dow });
+                var st = mon + i * 864e5, dt = new Date(st);
+                out.push({ label: labels[i], ch: labels[i].charAt(1), date: (dt.getMonth() + 1) + '/' + dt.getDate(), n: counts[i], today: i === dow, past: i < dow });
               }
               return out;
             }
@@ -9370,6 +9358,12 @@ li button{flex:none;padding:5px 10px;font-size:12px}
                 return '<button type="button" data-f="' + d[0] + '"' + (rpFilter === d[0] ? ' class="on"' : '') + '>' + d[1] + ' (' + d[2] + ')</button>';
               }).join('');
             }
+            function rpDetailHtml(en) {
+              var s = srsGet(en);
+              return '<div class="rp-d-sec"><div class="rp-d-h">釋義 / 筆記</div><div class="rp-d-b">' + (en.note ? escapeHtml(en.note) : '—') + '</div></div>'
+                + '<div class="rp-d-sec"><div class="rp-d-h">例句</div><div class="rp-d-b jp">' + escapeHtml(en.sentence || '—') + '</div>' + (en.sentenceZh ? '<div class="rp-d-zh">' + escapeHtml(en.sentenceZh) + '</div>' : '') + '</div>'
+                + '<div class="rp-d-sec"><div class="rp-d-h">記憶強度</div><div class="rp-d-b">' + srsDots(Math.min(s.lv, 5)) + '<span class="rp-d-lv">第 ' + (s.lv + 1) + ' 階</span></div></div>';
+            }
             function rpItemHtml(en, i) {
               var s = srsGet(en), st = rpStatusOf(en);
               var noteLines = (en.note || '').split('\n');
@@ -9395,11 +9389,7 @@ li button{flex:none;padding:5px 10px;font-size:12px}
                   (rd ? '<div class="rp-reading">' + escapeHtml(rd) + '</div>' : '') +
                   (en.sentenceZh ? '<div class="rp-zh">' + escapeHtml(en.sentenceZh) + '</div>' : '') +
                   (meta.length ? '<div class="rp-meta">' + meta.join('') + '</div>' : '') +
-                  '<div class="rp-detail">' +
-                    '<div class="rp-d-sec"><div class="rp-d-h">釋義 / 筆記</div><div class="rp-d-b">' + (en.note ? escapeHtml(en.note) : '—') + '</div></div>' +
-                    '<div class="rp-d-sec"><div class="rp-d-h">例句</div><div class="rp-d-b jp">' + escapeHtml(en.sentence || '—') + '</div>' + (en.sentenceZh ? '<div class="rp-d-zh">' + escapeHtml(en.sentenceZh) + '</div>' : '') + '</div>' +
-                    '<div class="rp-d-sec"><div class="rp-d-h">記憶強度</div><div class="rp-d-b">' + srsDots(Math.min(s.lv, 5)) + '<span class="rp-d-lv">第 ' + (s.lv + 1) + ' 階</span></div></div>' +
-                  '</div>' +
+                  '<div class="rp-detail" data-rpdetail="' + i + '"></div>' +
                 '</div>' +
                 '<div class="rp-actions">' + btn + '</div>' +
               '</div>';
@@ -9409,18 +9399,18 @@ li button{flex:none;padding:5px 10px;font-size:12px}
               if (rpFilter === 'due') arr = arr.filter(function (en) { return rpStatusOf(en) === 'due'; });
               else if (rpFilter === 'done') arr = arr.filter(function (en) { return rpStatusOf(en) === 'done'; });
               else if (rpFilter === 'mastered') arr = arr.filter(function (en) { return srsGet(en).lv >= 5; });
-              arr.sort(function (a, b) {
-                if (rpSort === 'seq') return (new Date(a.createdAt || 0)).getTime() - (new Date(b.createdAt || 0)).getTime();
-                return srsGet(a).due - srsGet(b).due;
-              });
+              // 排序前一次算好鍵值，避免 O(N log N) 次 new Date
+              var ord = new Map();
+              arr.forEach(function (en) { ord.set(en, rpSort === 'seq' ? new Date(en.createdAt || 0).getTime() : srsGet(en).due); });
+              arr.sort(function (a, b) { return ord.get(a) - ord.get(b); });
               rpListArr = arr;
               var box = irE('rpList');
               if (!box) return;
-              if (!arr.length) { box.innerHTML = '<div class="rp-empty">這個分類暫時沒有詞彙 ♡</div>'; return; }
-              box.innerHTML = arr.map(function (en, i) { return rpItemHtml(en, i); }).join('');
+              if (!arr.length) { vbResetPager(box); box.innerHTML = '<div class="rp-empty">這個分類暫時沒有詞彙 ♡</div>'; return; }
+              var items = arr.map(function (en, i) { return { en: en, idx: i }; });
+              vbPagedRender(box, [rpFilter, rpSort].join('|'), items, function (it) { return rpItemHtml(it.en, it.idx); });
             }
             function showPlan() {
-              if (sessBody) sessBody.hidden = true;
               if (planBody) planBody.hidden = false;
               rpRenderHead(); rpRenderWeek(); rpRenderChips(); rpRenderList();
               var tip = irE('rpTip'); if (tip) tip.textContent = RP_TIPS[Math.floor(Date.now() / 864e5) % RP_TIPS.length];
@@ -9432,7 +9422,7 @@ li button{flex:none;padding:5px 10px;font-size:12px}
                 var en = rpListArr[parseInt(sb.getAttribute('data-rpstart'), 10)];
                 if (en) {
                   var rest = srsTodayList().filter(function (w) { return w.key !== en.key; });
-                  irStartWith([en].concat(rest));
+                  if (window.__vocabPage) window.__vocabPage.open('due', [en].concat(rest));
                 }
                 return;
               }
@@ -9440,11 +9430,23 @@ li button{flex:none;padding:5px 10px;font-size:12px}
               if (ex) {
                 var item = ex.closest('.rp-item');
                 if (item) {
-                  item.classList.toggle('expanded');
-                  ex.textContent = item.classList.contains('expanded') ? '收起详情' : '查看详情';
+                  var open = !item.classList.contains('expanded');
+                  if (open) {
+                    var dbox = item.querySelector('.rp-detail');
+                    var en2 = rpListArr[parseInt(ex.getAttribute('data-rpexp'), 10)];
+                    if (dbox && en2 && !dbox.childNodes.length) dbox.innerHTML = rpDetailHtml(en2);
+                  }
+                  item.classList.toggle('expanded', open);
+                  ex.textContent = open ? '收起详情' : '查看详情';
                 }
               }
             });
+            // 詞彙資料變動時，若複習計劃正顯示就輕量刷新（不干擾進行中的閃卡會話）
+            window.__rpRefresh = function () {
+              var ri = document.getElementById('reviewInline');
+              if (!ri || ri.hidden || !planBody || planBody.hidden) return;
+              rpRenderHead(); rpRenderWeek(); rpRenderChips(); rpRenderList();
+            };
             var chipsEl = irE('rpChips');
             if (chipsEl) chipsEl.addEventListener('click', function (e) {
               var b = e.target.closest('button[data-f]'); if (!b) return;
@@ -9458,45 +9460,6 @@ li button{flex:none;padding:5px 10px;font-size:12px}
               syncRiMode();
               rpRenderList();
             });
-            var backBtn = irE('rpBackBtn');
-            if (backBtn) backBtn.addEventListener('click', function () { showPlan(); });
-            var irHint = irE('irHint'); if (irHint) irHint.addEventListener('click', irReveal);
-            var irThinkBtn = irE('irThink'); if (irThinkBtn) irThinkBtn.addEventListener('click', irThink);
-            var irNextBtn = irE('irNext'); if (irNextBtn) irNextBtn.addEventListener('click', irNext);
-            var irFl = irE('irFlash');
-            if (irFl) irFl.addEventListener('click', function (e) {
-              if (e.target.closest('#irSpeak, #irSpeakClip')) return;
-              if (irE('irAnswer').hidden) irReveal();
-              else if (graded) irNext();
-            });
-            var irSp = irE('irSpeak');
-            if (irSp) irSp.addEventListener('click', function (e) {
-              e.stopPropagation();
-              var en = queue[pos]; if (!en) return;
-              var t = (en.note || '').split('\n')[0] || en.sentence || '';
-              if (!t) return;
-              var tmp = document.createElement('span'); tmp.setAttribute('data-text', t); window.speakText(tmp);
-            });
-            var irClp = irE('irSpeakClip');
-            if (irClp) irClp.addEventListener('click', function (e) {
-              e.stopPropagation();
-              var en = queue[pos]; if (!en || !en.clip) return;
-              playClip(en.key, irClp);
-            });
-            var mg = irE('irGrades');
-            if (mg) mg.addEventListener('click', function (e) {
-              var b = e.target.closest('.rv2-mood'); if (!b) return;
-              b.classList.add('picked'); graded = true;
-              irGrade(parseInt(b.getAttribute('data-g'), 10) - 1);
-            });
-            document.addEventListener('keydown', function (e) {
-              if (ri.hidden) return;
-              if (sessBody && sessBody.hidden) return;   // 計劃列表視圖時不攔截鍵盤
-              if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
-              if (e.key === 'Enter' || e.keyCode === 13) { if (irE('irAnswer').hidden) irReveal(); else irNext(); return; }
-              var gmap = { '1': 0, '2': 1, '3': 2, '4': 3, '5': 4 };
-              if (!irE('irGrades').hidden && Object.prototype.hasOwnProperty.call(gmap, e.key)) irGrade(gmap[e.key]);
-            });
             // 右欄「複習模式」單選（同名 name="rvMode"，與生詞本同步）：切換時立即重建右欄複習佇列
             Array.prototype.forEach.call(ri.querySelectorAll('input[name="rvMode"]'), function (r) {
               r.addEventListener('change', function () {
@@ -9505,23 +9468,23 @@ li button{flex:none;padding:5px 10px;font-size:12px}
                 var sortEl = irE('rpSort');
                 if (sortEl) sortEl.value = rpSort;
                 rpRenderList();
-                if (!ri.hidden) { queue = irBuildQueue(); pos = 0; irShowCard(); }
+                if (window.__vocabSession && !document.getElementById('vbSession').hidden) window.__vocabSession.rescope();
               });
             });
+            function showContainer() {
+              if (!ri) return;
+              if (window.__vocabInline) window.__vocabInline.hide();
+              var sub = document.getElementById('subtitles');
+              var es = document.getElementById('emptyState');
+              var ss = document.getElementById('scrollSentinel');
+              if (sub) { if (sub.style.display !== 'none') sub.__savedScroll = sub.scrollTop; sub.style.display = 'none'; }
+              if (es) es.style.display = 'none';
+              if (ss) ss.style.display = 'none';
+              ri.hidden = false;
+            }
             window.__reviewInline = {
-              show: function () {
-                if (!ri) return;
-                close();   // 確保完整生詞本頁已關閉
-                if (window.__vocabInline) window.__vocabInline.hide();
-                var sub = document.getElementById('subtitles');
-                var es = document.getElementById('emptyState');
-                var ss = document.getElementById('scrollSentinel');
-                if (sub) { if (sub.style.display !== 'none') sub.__savedScroll = sub.scrollTop; sub.style.display = 'none'; }
-                if (es) es.style.display = 'none';
-                if (ss) ss.style.display = 'none';
-                ri.hidden = false;
-                irStart();
-              },
+              show: function () { if (window.__vocabPage) window.__vocabPage.open('due'); else showContainer(); },
+              showContainer: showContainer,
               hide: function () {
                 if (!ri) return;
                 ri.hidden = true;
@@ -9534,8 +9497,69 @@ li button{flex:none;padding:5px 10px;font-size:12px}
                 }
                 syncEmptyState();
                 if (ss) ss.style.display = '';
-              }
+              },
+              showPlan: function () { showContainer(); showPlan(); }
             };
+          })();
+
+          // ============ 單一詞彙頁路由層（P1 階段 0-1／階段 2）：入口統一，閃卡唯一 ============
+          (function setupVocabPageRouter() {
+            var page = document.getElementById('vocabPage');
+            if (!page) return;
+            var cur = 'all';
+            function setNavOn(act) {
+              var nav = document.getElementById('mainSideNav');
+              if (nav) Array.prototype.forEach.call(nav.querySelectorAll('.msn-item'), function (b) {
+                b.classList.toggle('on', b.getAttribute('data-msn') === act);
+              });
+            }
+            function setOn(tab) {
+              cur = tab;
+              // 「全部 + 數字」分頁已移除：左欄「笔记」保持高亮即可
+              setNavOn('vocab');
+            }
+            function refreshCounts() {
+              try { updateMsnBadges(); } catch (e) { }
+            }
+            function hideSession() {
+              var s = document.getElementById('vbSession');
+              if (s) s.hidden = true;
+            }
+            // 各分支的 hide()/show() 會動到字幕區，最後統一收起一次，避免首頁空狀態卡在面板上方
+            function hideSubtitleArea() {
+              var sub = document.getElementById('subtitles');
+              var es = document.getElementById('emptyState');
+              var ss = document.getElementById('scrollSentinel');
+              if (sub) { if (sub.style.display !== 'none') sub.__savedScroll = sub.scrollTop; sub.style.display = 'none'; }
+              if (es) es.style.display = 'none';
+              if (ss) ss.style.display = 'none';
+            }
+            function open(tab, arr) {
+              // 複習相關入口（due 今日複習／plan 複習計劃／cat 分類）先停用：一律回到「全部」詞彙清單。
+              // 底層閃卡會話 #vbSession、複習計劃視圖 #reviewInline、rv*/rp* 邏輯完整保留，日後可接回。
+              tab = 'all';
+              setOn(tab);
+              page.hidden = false;
+              refreshCounts();
+              hideSession();
+              if (window.__reviewInline) window.__reviewInline.hide();
+              if (window.__vocabInline) window.__vocabInline.show();
+              hideSubtitleArea();
+            }
+            function close() {
+              hideSession();
+              if (window.__vocabInline) window.__vocabInline.hide();
+              if (window.__reviewInline) window.__reviewInline.hide();
+              page.hidden = true;
+              setNavOn('home');
+            }
+            function openFull() { open('all'); }   // 相容別名：全屏頁刪除後，所有入口一律進詞彙頁
+            var vpBack = document.getElementById('vpBackBtn');
+            if (vpBack) vpBack.addEventListener('click', close);   // 手機端返回字幕
+            document.addEventListener('visibilitychange', function () {
+              if (!document.hidden && !page.hidden) refreshCounts();
+            });
+            window.__vocabPage = { open: open, close: close, openFull: openFull, refreshCounts: refreshCounts, current: function () { return cur; } };
           })();
 
           // ============ 記憶曲線複習模式 2.0：分頁＋閃卡＋五級自評 ============
@@ -9588,7 +9612,7 @@ li button{flex:none;padding:5px 10px;font-size:12px}
             msnReviewRender();
           }
           function msnReviewRender() {
-            // 進度環（irRing）由右欄內嵌複習的 irUpdateRing 負責；此處只刷新右欄「記憶曲線」
+            // ir* 閃卡側欄與 #riCurve 已移除；保留函式供舊呼叫點容錯（有曲線時才畫）
             var svg = document.getElementById('riCurve'); if (svg) {
               var all = rvAllArr(), tot = all.length || 1;
               var learned = all.filter(function (en) { return srsGet(en).reps > 0; });
@@ -9681,6 +9705,21 @@ li button{flex:none;padding:5px 10px;font-size:12px}
             renderVocabBook();
           }
           function rvRescope() { rvQueue = rvBuildQueue(); rvPos = 0; rvGraded = false; if (!rvQueue.length) rvFinish(true); else rvShowCard(); }
+          // ---- 單一詞彙頁「今日複習」唯一會話入口（rv* 邏輯；ir* 那套已移除） ----
+          function vpStartSession(arr, scope) {
+            rvScope = scope || 'due';
+            rvQueue = rvSortArr((arr || rvBuildQueue()).slice());
+            rvPos = 0; rvGraded = false;
+            var sess = rvE('vbSession'); if (sess) sess.hidden = false;
+            if (!rvQueue.length) { rvFinish(true); return; }
+            rvShowCard();
+          }
+          window.__vocabSession = {
+            start: vpStartSession,
+            rescope: rvRescope,
+            showCard: rvShowCard,
+            hide: function () { var s = rvE('vbSession'); if (s) s.hidden = true; }
+          };
           // ---- 生詞本 3.0：中央分頁（今日複習/全部詞彙/按分類）＋左導航欄 ----
           function vbShowSession() { var s = rvE('vbSession'), l = rvE('vbListView'); if (s) s.hidden = false; if (l) l.hidden = true; }
           function vbShowList() { var s = rvE('vbSession'), l = rvE('vbListView'); if (s) s.hidden = true; if (l) l.hidden = false; }
@@ -9697,6 +9736,8 @@ li button{flex:none;padding:5px 10px;font-size:12px}
             if (tabs) Array.prototype.forEach.call(tabs.querySelectorAll('button'), function (b) { b.classList.toggle('on', b.getAttribute('data-rtab') === t); });
             var cs = rvE('rvCatSel'); if (cs) cs.hidden = t !== 'cat';
             if (t === 'all') { rvScope = 'all'; vbShowList(); return; }
+            // 閃卡會話已搬到單一詞彙頁：全屏生詞本頁的「今日複習／按分類」都交給詞彙頁路由
+            if (window.__vocabPage) { window.__vocabPage.open(t === 'cat' ? 'cat' : 'due'); return; }
             if (t === 'cat') { rvScope = 'cat'; rvBuildCats(); } else { rvScope = 'due'; }
             vbShowSession();
             rvQueue = rvBuildQueue(); rvPos = 0; rvGraded = false;
@@ -9704,6 +9745,7 @@ li button{flex:none;padding:5px 10px;font-size:12px}
           }
           function openReview() {
             if (!rvAllArr().length) { showGlobalStatus('生詞本還是空的，先在字幕的筆記框寫點東西吧 ♡', 2800); return; }
+            if (window.__vocabPage) { window.__vocabPage.open('due'); return; }
             var cr = document.querySelector('input[name="rvMode"]:checked');
             if (cr && cr.value !== 'cat') rvOrder = cr.value;
             vbTab('due');
@@ -9792,22 +9834,16 @@ li button{flex:none;padding:5px 10px;font-size:12px}
           list.addEventListener('click', function (e) {
             var srsOk = e.target.getAttribute('data-srsok');
             var srsNo = e.target.getAttribute('data-srsno');
-            if (srsOk) { srsGrade(srsOk, 2); renderVocabBook(); return; }
-            if (srsNo) { srsGrade(srsNo, 0); renderVocabBook(); return; }
+            if (srsOk) { srsGrade(srsOk, 2); vbAfterMutation(srsOk, 'update'); return; }
+            if (srsNo) { srsGrade(srsNo, 0); vbAfterMutation(srsNo, 'update'); return; }
             var delKey = e.target.getAttribute('data-del');
             if (delKey) {
               deleteVocabEntry(delKey);
-              renderVocabBook();
+              vbAfterMutation(delKey, 'remove');
               return;
             }
             var clipEl = e.target.closest('[data-clip]');
             if (clipEl) { e.stopPropagation(); playClip(clipEl.getAttribute('data-clip'), clipEl); return; }
-            var item = e.target.closest('.vocab-item');
-            if (!item) return;
-            var mood = e.target.closest('.vb-flip-mood');
-            if (mood) { srsGrade(item.getAttribute('data-key'), parseInt(mood.getAttribute('data-g'), 10) - 1); renderVocabBook(); return; }
-            if (e.target.closest('.vocab-cat, .vocab-srs, .vocab-meta')) return;
-            item.classList.toggle('flipped');
           });
 
           list.addEventListener('change', function (e) {
@@ -9824,7 +9860,7 @@ li button{flex:none;padding:5px 10px;font-size:12px}
             } else {
               setVocabCategory(key, val);
             }
-            renderVocabBook();   // 重新渲染（分類 chip 與清單會同步）
+            vbAfterMutation(key, 'update');   // 單筆改分類：局部換卡＋同步 chips
           });
 
           // ============ 分类管理面板 ============
@@ -9865,10 +9901,8 @@ li button{flex:none;padding:5px 10px;font-size:12px}
               }
             });
           }
-          // ============ 生词本匯出 PDF ============
-          var pdfBtn = document.getElementById('vocabPdfBtn');
+          // ============ 「汇出笔记」弹窗：导出范围（复习卡／备份共用） ============
           var pdfModal = document.getElementById('vocabPdfModal');
-          var pdfGo = document.getElementById('vpdfGo');
           var pickGroup = document.getElementById('vpdfPickGroup');
           var pickCat = document.getElementById('vpdfPickCat');
           var groupListEl = document.getElementById('vpdfGroupList');
@@ -9883,97 +9917,37 @@ li button{flex:none;padding:5px 10px;font-size:12px}
             var fileNames = Object.keys(files).sort(function (a, b) { return a.localeCompare(b); });
             groupListEl.innerHTML = fileNames.length
               ? fileNames.map(function (f) { return '<label class="vpdf-opt"><input type="checkbox" value="' + escapeHtml(f) + '" /> ' + escapeHtml(f) + ' <span style="color:#a89e8e;margin-left:4px;">(' + files[f] + ')</span></label>'; }).join('')
-              : '<div class="vpdf-empty">还没有按來源檔分組的生詞</div>';
+              : '<div class="vpdf-empty">还没有按来源档分组的笔记</div>';
             var catsAll = getAllCategories();
             catListEl.innerHTML = catsAll.length
               ? catsAll.map(function (c) { return '<label class="vpdf-opt"><input type="checkbox" value="' + escapeHtml(c) + '" /> ' + escapeHtml(c) + '</label>'; }).join('')
-              : '<div class="vpdf-empty">还没有分類</div>';
+              : '<div class="vpdf-empty">还没有分类</div>';
             var rb = pdfModal.querySelector('input[name="vpdfScope"][value="all"]'); if (rb) rb.checked = true;
             pickGroup.hidden = true; pickCat.hidden = true;
             pdfModal.hidden = false;
+            vpdfSyncDeckScope();
+          }
+          // 让复习卡按钮旁的范围提示跟着 radio／勾选即时更新
+          function vpdfSyncDeckScope() {
+            var el = document.getElementById('vpdfDeckScope'); if (!el) return;
+            var sc = (pdfModal.querySelector('input[name="vpdfScope"]:checked') || {}).value || 'all';
+            var txt;
+            if (sc === 'group') txt = '自选分组 · 已选 ' + groupListEl.querySelectorAll('input:checked').length + ' 个来源档';
+            else if (sc === 'cat') txt = '自选分类 · 已选 ' + catListEl.querySelectorAll('input:checked').length + ' 个';
+            else txt = '全部笔记（' + Object.keys(vocabMap).length + ' 条）';
+            el.textContent = '范围：' + txt;
           }
           function vpdfScopeChange() {
             var sc = (pdfModal.querySelector('input[name="vpdfScope"]:checked') || {}).value;
             pickGroup.hidden = sc !== 'group';
             pickCat.hidden = sc !== 'cat';
+            vpdfSyncDeckScope();
           }
-          if (pdfBtn) pdfBtn.addEventListener('click', vpdfOpen);
           if (pdfModal) {
             Array.prototype.forEach.call(pdfModal.querySelectorAll('[data-vpdf-close]'), function (el) { el.addEventListener('click', vpdfClose); });
             Array.prototype.forEach.call(pdfModal.querySelectorAll('input[name="vpdfScope"]'), function (el) { el.addEventListener('change', vpdfScopeChange); });
+            [groupListEl, catListEl].forEach(function (el) { if (el) el.addEventListener('change', vpdfSyncDeckScope); });
           }
-          function vpdfEntryHtml(en) {
-            var lines = String(en.note == null ? '' : en.note).split('\n').filter(function (l) { return l.trim() !== ''; });
-            var word = lines.length ? lines[0].trim() : '（未填筆記）';
-            var gloss = lines.slice(1).join('<br>');
-            var meta = [];
-            if (en.sourceFile) meta.push(escapeHtml(en.sourceFile));
-            if (en.time) meta.push(escapeHtml(en.time));
-            var cat = en.category ? ' · 🏷 ' + escapeHtml(en.category) : '';
-            return '<div class="vpdf-card">'
-              + '<div class="vpdf-word">' + escapeHtml(word) + '</div>'
-              + (gloss ? '<div class="vpdf-gloss">' + gloss + '</div>' : '')
-              + (en.sentence ? '<div class="vpdf-jp">' + escapeHtml(en.sentence) + '</div>' : '')
-              + (en.sentenceZh ? '<div class="vpdf-zh">' + escapeHtml(en.sentenceZh) + '</div>' : '')
-              + (meta.length ? '<div class="vpdf-meta">📁 ' + meta.join(' · ') + cat + '</div>' : '')
-              + '</div>';
-          }
-          function gatherVocabEntries() {
-            var sc = (pdfModal.querySelector('input[name="vpdfScope"]:checked') || {}).value || 'all';
-            var entries;
-            if (sc === 'group') {
-              var files = Array.prototype.slice.call(groupListEl.querySelectorAll('input:checked')).map(function (c) { return c.value; });
-              if (!files.length) { alert('請勾選至少一個來源檔'); return null; }
-              entries = Object.keys(vocabMap).map(function (k) { return vocabMap[k]; }).filter(function (en) { return files.indexOf(en.sourceFile || '未知文件') >= 0; });
-            } else if (sc === 'cat') {
-              var cats = Array.prototype.slice.call(catListEl.querySelectorAll('input:checked')).map(function (c) { return c.value; });
-              if (!cats.length) { alert('請勾選至少一個分類'); return null; }
-              entries = Object.keys(vocabMap).map(function (k) { return vocabMap[k]; }).filter(function (en) { return cats.indexOf(en.category || '') >= 0; });
-            } else {
-              entries = Object.keys(vocabMap).map(function (k) { return vocabMap[k]; });
-            }
-            if (!entries.length) { alert('没有可匯出的生詞'); return null; }
-            entries.sort(function (a, b) { return (b.updatedAt || '').localeCompare(a.updatedAt || ''); });
-            return { entries: entries, sc: sc };
-          }
-          function vpdfGoExport() {
-            var g = gatherVocabEntries(); if (!g) return;
-            var entries = g.entries, sc = g.sc, groupBy = (sc === 'cat') ? 'cat' : 'file';
-            entries.sort(function (a, b) { return (b.updatedAt || '').localeCompare(a.updatedAt || ''); });
-            var groups = {};
-            entries.forEach(function (en) {
-              var g = groupBy === 'cat' ? (en.category || '未分類') : (en.sourceFile || '未知文件');
-              (groups[g] = groups[g] || []).push(en);
-            });
-            var gkeys = Object.keys(groups).sort(function (a, b) { return a.localeCompare(b); });
-            var body = gkeys.map(function (g) {
-              var head = groupBy === 'cat' ? '🏷 ' + escapeHtml(g) : '📁 ' + escapeHtml(g);
-              return '<div class="vpdf-grouphead">' + head + ' <span class="vpdf-gn">(' + groups[g].length + ')</span></div>' + groups[g].map(vpdfEntryHtml).join('');
-            }).join('');
-            var scopeLabel = sc === 'all' ? '全部生詞' : (sc === 'group' ? '自選分組' : '自選分類');
-            var total = entries.length;
-            var html = '<!doctype html><html lang="zh"><head><meta charset="utf-8"><title>生詞本筆記 - ' + escapeHtml(scopeLabel) + '</title>'
-              + '<style>@page{margin:18mm 14mm;}'
-              + 'body{font-family:"Hiragino Sans","Microsoft YaHei",sans-serif; color:#3a342b; line-height:1.6; margin:0; padding:14px;}'
-              + '.doc-title{text-align:center; font-size:22px; color:#9a2a20; margin:0 0 6px;}'
-              + '.doc-sub{text-align:center; color:#888; font-size:12px; margin:0 0 18px;}'
-              + '.doc-rule{border:0; border-top:2px solid #c9a15f; margin:0 0 18px;}'
-              + '.vpdf-grouphead{font-size:15px; font-weight:700; color:#7c6f56; border-bottom:1px solid #e3d8c2; padding:8px 0 4px; margin-top:14px;}'
-              + '.vpdf-gn{font-weight:400; color:#a89e8e; font-size:12px;}'
-              + '.vpdf-card{background:#fffdf9; border:1px solid #f0e8d8; border-left:4px solid #c9a15f; border-radius:8px; padding:10px 14px; margin:10px 0; page-break-inside:avoid; -webkit-print-color-adjust:exact; print-color-adjust:exact;}'
-              + '.vpdf-word{font-size:17px; font-weight:700; color:#2c3e50;}'
-              + '.vpdf-gloss{font-size:14px; color:#b02430; margin-top:2px; white-space:pre-wrap;}'
-              + '.vpdf-jp{font-size:14px; color:#3a342b; margin-top:6px; white-space:pre-wrap;}'
-              + '.vpdf-zh{font-size:13.5px; color:#6b6156; margin-top:2px; white-space:pre-wrap;}'
-              + '.vpdf-meta{font-size:12px; color:#a89e8e; margin-top:6px;}'
-              + '</style></head><body>'
-              + '<h1 class="doc-title">生詞本筆記</h1>'
-              + '<p class="doc-sub">' + escapeHtml(scopeLabel) + ' · 共 ' + total + ' 條 · 匯出時間 ' + new Date().toLocaleString('zh-Hant') + '</p>'
-              + '<hr class="doc-rule"/>' + body + '</body></html>';
-            vpdfClose();
-            triggerPrint(html);
-          }
-          if (pdfGo) pdfGo.addEventListener('click', vpdfGoExport);
 
 
           function jumpToSource(key) {
